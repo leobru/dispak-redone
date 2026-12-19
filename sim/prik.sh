@@ -3,6 +3,7 @@
 # (проверка ПРИК1-ПРИК8). Протокол пульта - sim/run/prik.txt, он же
 # без времени и даты - sim/run/prik.norm.
 #   sim/prik.sh [сценарий]
+# EXTRA=файл - команды SIMH в конец прогона (отладка: e, set cpu debug).
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
 scr=$(realpath "${1:-$here/prik.scr}")
@@ -22,12 +23,18 @@ touch input.txt
         @onl)
             # Включение АЦПУ (ONL A0), как в boot.ini.
             printf 'd 6 10\nd 5 1\nset cpu req\nstep 20000000\n' ;;
+        @pult\ *)
+            # Приказ с тумблерных регистров пульта: номер, ТР5, ТР4 (восьм.).
+            set -- ${line#@pult }
+            printf 'echo\necho #### ПУЛЬТ %s %s %s\nd 6 %s\nd 5 %s\nd 4 %s\nset cpu req\nstep 20000000\n' \
+                "$1" "$2" "${3:-0}" "$1" "$2" "${3:-0}" ;;
         @step\ *)
             printf 'step %s\n' "${line#@step }" ;;
         *)
             printf 'echo\necho #### %s\nsend "%s\\r"\nstep 20000000\n' "$line" "$line" ;;
         esac
     done
+    [ -n "$EXTRA" ] && cat "$EXTRA"
     echo quit
 } > prik-run.ini
 timeout "${TIMEOUT:-300}" "$besm6" prik-run.ini < /dev/null > sim.out 2>&1 || {
