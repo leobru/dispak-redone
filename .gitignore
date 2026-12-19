@@ -1,0 +1,61 @@
+# Prerequisites
+*.d
+
+# Compiled Object files
+*.slo
+*.lo
+*.o
+*.obj
+__pycache__
+
+# Precompiled Headers
+*.gch
+*.pch
+
+# Compiled Dynamic libraries
+*.so
+*.dylib
+*.dll
+
+# Fortran module files
+*.mod
+*.smod
+
+# Compiled Static libraries
+*.lai
+*.la
+*.a
+*.lib
+
+# Executables
+*.exe
+*.out
+*.app
+
+# Listings and generated files
+*.lst
+*.txt
+*.b6
+!sim/boot_dispak.b6
+*~
+
+# Symbol tables
+*.tab
+*.sym
+
+# Binary dumps
+[GS]*-L*
+*.bin
+*.obj
+
+# Scratch disk
+2222
+
+# Disk images and runs
+2053.bin
+sbor2053.orig
+sim/run/
+*.log
+
+# Build artifacts
+build/
