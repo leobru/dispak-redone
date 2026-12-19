@@ -1,0 +1,41 @@
+#!/bin/sh
+# Директивы оператора по сценарию sim/prik.scr на собранном 2053.bin
+# (проверка ПРИК1-ПРИК8). Протокол пульта - sim/run/prik.txt, он же
+# без времени и даты - sim/run/prik.norm.
+#   sim/prik.sh [сценарий]
+set -e
+here=$(cd "$(dirname "$0")" && pwd)
+scr=$(realpath "${1:-$here/prik.scr}")
+ini=$here/prik.ini
+. "$here/setup.sh"
+touch input.txt
+{
+    cat boot.ini
+    grep -v '^#' "$scr" | while IFS= read -r line; do
+        [ -n "$line" ] || continue
+        case $line in
+        @job\ *)
+            # Ввод колоды с ФС8, как в boot.ini.
+            job=${line#@job }
+            cp "$here/$job" .
+            printf 'det fs0\nat -t fs0 %s\nd 6 1\nd 5 10\nset cpu req\nstep 20000000\n' "$job" ;;
+        @onl)
+            # Включение АЦПУ (ONL A0), как в boot.ini.
+            printf 'd 6 10\nd 5 1\nset cpu req\nstep 20000000\n' ;;
+        @step\ *)
+            printf 'step %s\n' "${line#@step }" ;;
+        *)
+            printf 'echo\necho #### %s\nsend "%s\\r"\nstep 20000000\n' "$line" "$line" ;;
+        esac
+    done
+    echo quit
+} > prik-run.ini
+timeout "${TIMEOUT:-300}" "$besm6" prik-run.ini < /dev/null > sim.out 2>&1 || {
+    tail -c 600 sim.out; echo "### PRIK TIMEOUT"; exit 1; }
+sed -n '/^### BOOTED/,$p' sim.out | grep -av -e '^Step expired' -e '^\./prik-run.ini-' -e '^Unit not attached' | tr -d '\r' > prik.txt
+sed -E -e 's/[0-9]{2}\.[0-9]{2}\.[0-9]{2}/HH.MM.SS/g' \
+    -e 's/[0-9]{2}\.[0-9]{2}( M=)/HH.MM\1/g' \
+    -e 's/(Д.T.:|BPEMЯ:|B.EM.:)[^ ]*/\1*/g' prik.txt > prik.norm
+sed -E -e 's/[0-9]{2}\.[0-9]{2}\.[0-9]{2}/HH.MM.SS/g' \
+    -e 's/^( СНЯТА ОПЕРАТОРОМ +).*/\1*/' output.txt > output.norm
+echo "### PRIK DONE"

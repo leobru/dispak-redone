@@ -4,6 +4,8 @@
 labels.py > labels.base        - снимок
 labels.py --check labels.base  - метки, сменившие адрес (код возврата 1),
                                  и исчезнувшие/новые метки по модулям
+labels.py --check labels.base --allow М1,М2 - то же без модулей М1, М2
+                                 (переписанные модули, их метки свободны)
 """
 import glob
 import sys
@@ -30,13 +32,16 @@ def main():
     for line in open(sys.argv[2], encoding="utf-8"):
         mod, name, addr = line.split()
         base[(mod, name)] = addr
-    moved = [(k, base[k], cur[k]) for k in sorted(base) if k in cur and base[k] != cur[k]]
+    free = set(sys.argv[4].split(",")) if len(sys.argv) > 4 and sys.argv[3] == "--allow" else set()
+    keys = [k for k in sorted(set(base) | set(cur)) if k[0] not in free]
+    moved = [(k, base[k], cur[k]) for k in keys if k in cur and k in base and base[k] != cur[k]]
     for (mod, name), a, b in moved:
         print(f"MOVED {mod} {name} {a} -> {b}")
-    for k in sorted(set(base) - set(cur)):
-        print(f"gone  {k[0]} {k[1]} {base[k]}")
-    for k in sorted(set(cur) - set(base)):
-        print(f"new   {k[0]} {k[1]} {cur[k]}")
+    for k in keys:
+        if k not in cur:
+            print(f"gone  {k[0]} {k[1]} {base[k]}")
+        elif k not in base:
+            print(f"new   {k[0]} {k[1]} {cur[k]}")
     return 1 if moved else 0
 
 
