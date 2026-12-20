@@ -4,7 +4,7 @@
 # сеансы на КОНСУЛАХ T031/T032, операторский терминал на АС при ТМГУ НЕТ
 # (sim/as.sh), директивы ПРИК1-ПРИК8 с пульта против эталона (tools/prikcheck.sh),
 # экстракод печати Э64 против эталона (tools/e64check.sh).
-REWRITTEN=prik1,prik2,prik3,prik4,prik5,prik6,prik7,prik8,prikaz
+REWRITTEN=prik1,prik2,prik3,prik4,prik5,prik6,prik7,prik8,prikaz,cirkul
 cd "$(dirname "$0")/.." || exit 1
 make build > build.log 2>&1 || { tail -20 build.log; echo "### BUILD FAILED"; exit 1; }
 bad=$(grep -L 'ОШИБОК=0000' build/lst/*.lst)

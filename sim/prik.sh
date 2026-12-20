@@ -31,10 +31,16 @@ touch input.txt
         @step\ *)
             printf 'step %s\n' "${line#@step }" ;;
         @set\ *)
-            # Запись в ячейку ДИСП70 по имени: @set ИМЯ ЗНАЧЕНИЕ (восьм.).
+            # Запись в ячейку по имени: @set ИМЯ ЗНАЧЕНИЕ (восьм.). Имя ищется
+            # в ДИСП70 (там Е-константы, повторяемые модулями), затем в
+            # остальных модулях - оно должно быть единственным.
             set -- ${line#@set }
             addr=$(grep -a " $1 entry ДИСП70\$" "$top"/build/tab/disp70.tab | cut -d' ' -f1)
-            [ -n "$addr" ] || { echo "### NO SYMBOL $1" >&2; exit 1; }
+            [ -n "$addr" ] || addr=$(cat "$top"/build/tab/*.tab |
+                grep -a " $1 entry " | cut -d' ' -f1 | sort -u)
+            case $addr in
+            *[!0-7]*|'') echo "### NO SYMBOL $1" >&2; exit 1 ;;
+            esac
             printf 'd %s %s\n' "$addr" "$2" ;;
         *)
             printf 'echo\necho #### %s\nsend "%s\\r"\nstep 20000000\n' "$line" "$line" ;;
