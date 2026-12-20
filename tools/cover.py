@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""Какие команды модуля проходит сценарий директив (sim/prik.sh).
+
+    tools/cover.py МОДУЛЬ [--load АДРЕС] [СЦЕНАРИЙ]
+        прогон, затем список непройденных команд листинга build/lst/МОДУЛЬ.lst
+    tools/cover.py МОДУЛЬ [--load АДРЕС] --list
+        только список по прошлому прогону
+
+АДРЕС (восьм.) - где модуль работает; по умолчанию - адрес сборки (НАМ).
+Модули директив ПРИКАЗа работают в окне П+01400: --load 11400.
+Эмулятор со счётчиком и правило засчёта - как в tools/e64cover.py: команда
+засчитывается, если подряд не меньше 6 команд совпали с листингом по смещению
+в листе, регистру и коду операции. В окне по очереди работают все ПРИК*,
+поэтому одинаковые куски разных модулей тоже засчитываются.
+"""
+import os
+import re
+import subprocess
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from e64cover import HEAD, TOP, simulator  # noqa: E402
+
+
+def listing(mod):
+    """НАМ и {(адрес, половина): (регистр и код операции, строка исходника)}"""
+    res, addr, half, base = {}, None, 0, None
+    for ln in open(f"{TOP}/build/lst/{mod}.lst", encoding="utf-8"):
+        ln = ln.rstrip("\n")
+        m = re.search(r"НАМ=([0-7]+)", ln)
+        if m:
+            base = int(m.group(1), 8)
+        if "‾" in ln[:31] or "_" in ln[:31]:
+            continue
+        a = ln[25:30]
+        if re.fullmatch(r"[0-7]{5}", a):
+            addr, half = int(a, 8), 0
+        elif addr is None:
+            continue
+        else:
+            half = 1
+        m = HEAD.match(ln[31:])
+        if not m or re.search(r"\s(КОНК|КОНД|ТЕКСТ)\s", ln[49:], re.I):
+            continue
+        f = ln[31:].split()
+        op = int(f[1], 8) << 3 if len(f[1]) == 2 else int(f[1], 8) & 0o77
+        res[addr, half] = (int(f[0], 8) << 8 | op, ln[49:].strip())
+    return base, res
+
+
+def main():
+    args = sys.argv[1:]
+    mod = args.pop(0)
+    load = None
+    if "--load" in args:
+        i = args.index("--load")
+        load = int(args[i + 1], 8)
+        del args[i:i + 2]
+    only_list = "--list" in args
+    args = [a for a in args if a != "--list"]
+    scen = os.path.abspath(args[0]) if args else f"{TOP}/sim/prik.scr"
+    base, code = listing(mod)
+    shift = (load if load is not None else base) - base
+    work = f"{TOP}/build/cover-{mod}"
+    save = f"{work}/hit.txt"
+    if not only_list:
+        os.makedirs(work, exist_ok=True)
+        with open(f"{work}/table", "w") as f:
+            for (a, h), c in code.items():
+                f.write(f"{((a + shift) & 0o1777) << 1 | h} {c[0]}\n")
+        out = f"{work}/hit.raw"
+        env = dict(os.environ, BESM6=simulator(), COVER_TAB=f"{work}/table", COVER_OUT=out)
+        subprocess.run([f"{TOP}/sim/prik.sh", scen], env=env, check=True,
+                       stdout=subprocess.DEVNULL)
+        hit = set()
+        for a, h in map(str.split, open(out)):
+            off = (int(a, 8) - 0o10000 - shift) & 0o1777
+            hit.add((base + off, int(h)))
+        open(save, "w").write("".join(f"{a:05o} {h}\n" for a, h in sorted(hit)))
+    hit = {(int(a, 8), int(h)) for a, h in (ln.split() for ln in open(save))}
+    code = {k: c for k, c in code.items() if c[1]}
+    print(f"### {mod}: пройдено {len(hit & code.keys())} из {len(code)}")
+    for k in sorted(code):
+        if k not in hit:
+            print(f"{k[0]:05o}{'ЛП'[k[1]]} {code[k][1]}")
+
+
+if __name__ == "__main__":
+    main()

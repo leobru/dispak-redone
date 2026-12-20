@@ -30,6 +30,12 @@ touch input.txt
                 "$1" "$2" "${3:-0}" "$1" "$2" "${3:-0}" ;;
         @step\ *)
             printf 'step %s\n' "${line#@step }" ;;
+        @set\ *)
+            # Запись в ячейку ДИСП70 по имени: @set ИМЯ ЗНАЧЕНИЕ (восьм.).
+            set -- ${line#@set }
+            addr=$(grep -a " $1 entry ДИСП70\$" "$top"/build/tab/disp70.tab | cut -d' ' -f1)
+            [ -n "$addr" ] || { echo "### NO SYMBOL $1" >&2; exit 1; }
+            printf 'd %s %s\n' "$addr" "$2" ;;
         *)
             printf 'echo\necho #### %s\nsend "%s\\r"\nstep 20000000\n' "$line" "$line" ;;
         esac

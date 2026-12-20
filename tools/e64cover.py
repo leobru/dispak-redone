@@ -20,7 +20,8 @@ import sys
 
 TOP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORK = f"{TOP}/build/cover"
-HEAD = re.compile(r'^(\d\d) (\d\d \d{5}|\d\d  \d{4}|\d{3} \d{4}|\d\d )')
+# Последняя альтернатива - заполнитель правой половины слова ("00 22" без адреса).
+HEAD = re.compile(r'^(\d\d) (\d\d \d{5}|\d\d  \d{4}|\d{3} \d{4}|\d\d |\d\d$)')
 
 
 def listing():
@@ -28,10 +29,7 @@ def listing():
     res, addr, half = {}, None, 0
     for ln in open(f"{TOP}/build/lst/e64.lst", encoding="utf-8"):
         ln = ln.rstrip("\n")
-        if len(ln) < 40 or "‾" in ln[:31] or "_" in ln[:31]:
-            continue
-        m = HEAD.match(ln[31:])
-        if not m:
+        if "‾" in ln[:31] or "_" in ln[:31]:
             continue
         a = ln[25:30]
         if re.fullmatch(r"[0-7]{5}", a):
@@ -40,6 +38,9 @@ def listing():
             continue
         else:
             half = 1
+        m = HEAD.match(ln[31:])
+        if not m:
+            continue
         f = ln[31:].split()
         op = int(f[1], 8) << 3 if len(f[1]) == 2 else int(f[1], 8) & 0o77
         res[addr, half] = (int(f[0], 8) << 8 | op, ln[49:].strip())
@@ -124,7 +125,8 @@ def main():
                 hit |= h
         open(save, "w").write("".join(f"{a:05o} {h}\n" for a, h in sorted(hit)))
     hit = {(int(a, 8), int(h)) for a, h in (ln.split() for ln in open(save))}
-    print(f"### пройдено {len(hit)} из {len(code)}")
+    code = {k: c for k, c in code.items() if c[1]}
+    print(f"### пройдено {len(hit & code.keys())} из {len(code)}")
     for k in sorted(code):
         if k not in hit:
             print(f"{k[0]:05o}{'ЛП'[k[1]]} {code[k][1]}")
