@@ -16,11 +16,15 @@ from e64deck import Deck, info
 
 # Функция -> список значений сумматора; "BUF" - адрес буфера колоды.
 # Значения подобраны по tools/deckcover.py из 0, 1, BUF, 0o40000000 и ALL:
-# оставлены те, что проходят новые команды. 126, 132, 144, 166, 174 (и
-# часть других) - только для АРФА (Е48-1(М2) = ЕЗАР), здесь лишь отказ.
+# оставлены те, что проходят новые команды. 126, 132, 144, 166 (и
+# часть других) - только для АРФА (Е48-1(М2) = ЕЗАР), здесь лишь отказ;
+# 174 запрещен всегда.
 ALL = 0o7777777777777777
 DISK = "ЛЕНТ 40(2063)^"
 SYSDISK = "ЛЕНТ 40(2048)^"
+V2063 = 0x2063
+PW = [(0o120, V2063, {0o15: 0o1234})]
+PWR = [(0o120, V2063, {0o15: 0o41234})]
 CALLS = {
     # ЭК2
     0o104: [0, 1, ("BUF", "", [0x4199]), ("BUF", "", [0x1234])],
@@ -42,8 +46,20 @@ CALLS = {
     0o150: [0, ALL, 1 << 24, 2 << 24, 3 << 24],
     0o151: [0, 1, 0o56], 0o152: [0],
     0o154: [0, ALL, 1 << 40, 2 << 40, 3 << 40],
-    # ЭК4
-    0o120: [0, 1], 0o121: [0, "BUF"], 0o123: [0], 0o144: [0], 0o166: [0],
+    # ЭК4. Э73 - запрос массива N+1 входного потока; пароли - на том 2063
+    # (двоично-десятичный номер), PW - поставить пароль на запись перед вызовом
+    0o73: [0, 1, 2, 0o66, 0o67],
+    0o120: [0, 1, (V2063, "", (), {0o15: 0o1234}),
+            (V2063, "", (), {0o15: 0o41234}),
+            (0o321 << 36 | V2063, "", (), {0o15: 0o777}, None, PW),
+            (0o1234 << 36 | V2063, "", (), {0o15: 0o777}, None, PW),
+            (0o1234 << 36 | V2063, "", (), {0o15: 0o40777}, None, PWR)],
+    0o121: [0, "BUF", (V2063, DISK), (V2063, DISK, (), {0o15: 0o1234}, None, PW),
+            (V2063, DISK, (), {0o15: 0o321}, None, PW),
+            (V2063, "", (), {0o15: 0o1234}, None, PW),
+            (V2063, DISK, (), {0o15: 0o41234}, None, PWR)],
+    0o123: [0, (V2063, DISK), (V2063, DISK, (), None, None, PW)],
+    0o144: [0], 0o166: [0],
     0o174: [0],
     # ЭК5
     0o140: [0], 0o147: [0, 1], 0o176: [0, "BUF"], 0o177: [0, 1, ALL],
@@ -59,21 +75,32 @@ CALLS = {
 NBUF = 8
 
 
-def deck(fn, k, acc, passport="", buf=(), regs=None, mask=None):
+def deck(fn, k, acc, passport="", buf=(), regs=None, mask=None, pre=()):
     """regs: регистр -> значение или "BUF" (адрес буфера); mask - что
-    оставить от ответа, если остальное зависит от времени прогона."""
+    оставить от ответа, если остальное зависит от времени прогона; pre -
+    вызовы (функция, сумматор, регистры) перед проверяемым, без печати.
+    fn < 0100 - сам экстракод fn с исполнительным адресом acc (Э73)."""
     d = Deck(f"EK{fn:o}{'' if k == 0 else f'_{k}'}", passport)
-    d.title(f"Э50 {fn:o} {'БУФ' if acc == 'BUF' else format(acc, 'o')}")
+    op = "Э50" if fn >= 0o100 else f"Э{fn:o}"
+    d.title(f"{op} {fn:o} {'БУФ' if acc == 'BUF' else format(acc, 'o')}")
     buf = d.label((list(buf) + [0] * NBUF)[:NBUF])
-    par = buf if acc == "BUF" else d.label([acc])
+    par = buf if acc == "BUF" or fn < 0o100 else d.label([acc])
     res = d.label([0] * 4)
+    for pfn, pacc, pregs in pre:
+        for r, v in pregs.items():
+            d.code.append(f"      {r:2d} ,VTM , {v}")
+        d.code += [f"         ,XTA , {d.label([pacc])}",
+                   f"         ,*50 , {pfn:o}B"]
     for r, v in (regs or {}).items():
         d.code.append(f"      {r:2d} ,VTM , {buf if v == 'BUF' else v}")
-    if acc == "BUF":
-        d.code += [f"       1 ,VTM , {buf}", "         ,ITA , 1"]
+    if fn < 0o100:
+        d.code += ["         ,XTA ,", f"         ,*{fn:o} , {acc:o}B"]
     else:
-        d.code.append(f"         ,XTA , {par}")
-    d.code.append(f"         ,*50 , {fn:o}B")
+        if acc == "BUF":
+            d.code += [f"       1 ,VTM , {buf}", "         ,ITA , 1"]
+        else:
+            d.code.append(f"         ,XTA , {par}")
+        d.code.append(f"         ,*50 , {fn:o}B")
     if mask is not None:
         d.code.append(f"         ,AAX , {d.label([mask])}")
     d.code.append(f"         ,ATX , {res}")
