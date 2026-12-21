@@ -1,0 +1,56 @@
+#!/bin/sh
+# Проверка по колодам: колоды sim/ИМЯdeck.py решаются на собранном 2053.bin,
+# печать сравнивается с эталоном sim/ИМЯ-out.ref.
+#   tools/deckcheck.sh ИМЯ         - прогон и сравнение
+#   tools/deckcheck.sh ИМЯ --save  - прогон и запись эталона
+# IMAGE=образ - другой образ вместо build/2053.bin.
+# Колоды идут одновременно, каждая в своей копии sim (build/ИМЯ/КОЛОДА/sim).
+name=$1
+shift
+NAME=$(echo "$name" | tr a-z A-Z)
+cd "$(dirname "$0")/.." || exit 1
+image=$(realpath "${IMAGE:-build/2053.bin}")
+work=$PWD/build/$name
+rm -rf "$work"
+mkdir -p "$work"
+"sim/${name}deck.py" "$work" || exit 1
+run() {
+    n=$(basename "$1" .job)
+    mkdir -p "$work/$n/sim"
+    cp sim/*.sh sim/*.ini sim/boot_dispak.b6 "$work/$n/sim/"
+    # Ввод в неудачный момент искажается (STYLE.md), поэтому одна попытка ещё.
+    for try in 1 2; do
+        IMAGE=$image TIMEOUT=${TIMEOUT:-120} "$work/$n/sim/run.sh" "$1" > "$work/$n.log" 2>&1
+        grep -q '^### PRINTED' "$work/$n.log" && return
+        echo "#### $n: попытка $try не удалась"
+    done
+}
+# Не больше JOBS колод сразу (по умолчанию - по числу процессоров).
+jobs=${JOBS:-$(nproc)}
+i=0
+for deck in "$work"/*.job; do
+    run "$deck" &
+    i=$((i + 1))
+    [ $((i % jobs)) -eq 0 ] && wait
+done
+wait
+for deck in "$work"/*.job; do
+    n=$(basename "$deck" .job)
+    grep -q '^### PRINTED' "$work/$n.log" || { echo "### $NAME $n FAILED"; continue; }
+    echo "#### $n"
+    # Время и дата - из часов хоста; сумматор и РМР после Э64 не определены
+    # (КОНЕЦ ЗАДАЧИ), авост ДАЙ МЕТРЫ асинхронный; десятичная запись слова из
+    # одних единиц в строке авоста от прогона к прогону разная.
+    sed -E -e 's/[0-9]{2}\.[0-9]{2}\.[0-9]{2}/DD.DD.DD/g' \
+        -e 's/^( ДАЙ МЕТРЫ АЦПУ! +| КОНЕЦ ЗАДАЧИ +).*/\1*/' \
+        -e 's/-?[0-9]+⏨[+-][0-9]+( +7777777777777777)$/*\1/' \
+        "$work/$n/sim/run/output.txt"
+done > "$work/all.norm"
+grep '^### ' "$work/all.norm"
+grep -q '^### ' "$work/all.norm" && exit 1
+if [ "$1" = --save ]; then
+    cp "$work/all.norm" "sim/$name-out.ref"
+    echo "### $NAME REFERENCE SAVED"
+    exit 0
+fi
+diff "sim/$name-out.ref" "$work/all.norm" && echo "### $NAME OK" || { echo "### $NAME DIFFERS"; exit 1; }
