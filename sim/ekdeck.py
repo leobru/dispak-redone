@@ -34,8 +34,14 @@ CALLS = {
     0o164: [0],
     0o170: [0],
     # ЭК3
-    0o142: [0], 0o143: [0, ALL], 0o146: [0, 1], 0o150: [0, ALL],
-    0o151: [0, 1], 0o152: [0], 0o154: [0, ALL],
+    0o142: [0, 0o77],
+    0o143: [0, ALL, 0x120100, 0x120600, 0x121100, 0x121600, 0x129999],
+    # 056 - канал занятой задачи; ее время зависит от прогона, печатается
+    # только 24-13 р. остатка
+    0o146: [0, 1, (0o56, "", (), None, 0o77770000)],
+    0o150: [0, ALL, 1 << 24, 2 << 24, 3 << 24],
+    0o151: [0, 1, 0o56], 0o152: [0],
+    0o154: [0, ALL, 1 << 40, 2 << 40, 3 << 40],
     # ЭК4
     0o120: [0, 1], 0o121: [0, "BUF"], 0o123: [0], 0o144: [0], 0o166: [0],
     0o174: [0],
@@ -53,8 +59,9 @@ CALLS = {
 NBUF = 8
 
 
-def deck(fn, k, acc, passport="", buf=(), regs=None):
-    """regs: регистр -> значение или "BUF" (адрес буфера)."""
+def deck(fn, k, acc, passport="", buf=(), regs=None, mask=None):
+    """regs: регистр -> значение или "BUF" (адрес буфера); mask - что
+    оставить от ответа, если остальное зависит от времени прогона."""
     d = Deck(f"EK{fn:o}{'' if k == 0 else f'_{k}'}", passport)
     d.title(f"Э50 {fn:o} {'БУФ' if acc == 'BUF' else format(acc, 'o')}")
     buf = d.label((list(buf) + [0] * NBUF)[:NBUF])
@@ -67,6 +74,8 @@ def deck(fn, k, acc, passport="", buf=(), regs=None):
     else:
         d.code.append(f"         ,XTA , {par}")
     d.code.append(f"         ,*50 , {fn:o}B")
+    if mask is not None:
+        d.code.append(f"         ,AAX , {d.label([mask])}")
     d.code.append(f"         ,ATX , {res}")
     for i, r in enumerate((0o15, 0o16, 0o17), 1):
         d.code += [f"         ,ITA , {r}", f"         ,ATX , {res}+{i}"]
