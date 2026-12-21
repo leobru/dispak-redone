@@ -1,0 +1,14 @@
+ШИФР 419999 ЗС5^
+ЛЕНТ 30(1234)^
+EEВ1А3
+*NAME TAPE
+*FTN
+        PROGRAM MAIN
+        N=0
+10      N=N+1
+        IF (N .GT. 0) GOTO 10
+        STOP
+        END
+*EXECUTE
+*END FILE
+ЕКОНЕЦ
