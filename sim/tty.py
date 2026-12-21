@@ -81,7 +81,7 @@ class Term:
 
 def main():
     port = int(sys.argv[1])
-    t = Term(port, float(sys.argv[3]) if len(sys.argv) > 3 else 20)
+    t = Term(port, float(sys.argv[3]) if len(sys.argv) > 3 else 10)
     for line in open(sys.argv[2], encoding="utf-8"):
         line = os.path.expandvars(line.rstrip("\n"))
         if not line or line.startswith("#"):

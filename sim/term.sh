@@ -26,9 +26,11 @@ fi
 PORT=$port PORT25=$port25 PORT26=$port26 \
     "$besm6" boot.ini < /dev/null > sim.out 2>&1 &
 pid=$!
-deadline=$(( $(date +%s) + ${TIMEOUT:-60} ))
+deadline=$(( $(date +%s) + ${TIMEOUT:-40} ))
 stop() {
     kill $pid 2>/dev/null || true
+    sleep 0.3
+    kill -9 $pid 2>/dev/null || true
     wait $pid 2>/dev/null || true
 }
 until grep -q '^### BOOTED' sim.out 2>/dev/null; do

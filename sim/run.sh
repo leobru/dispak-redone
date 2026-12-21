@@ -11,11 +11,14 @@ cp "$job" input.txt
 "$besm6" boot.ini < /dev/null &
 pid=$!
 # Распечатка задачи кончается строкой из пятёрок.
-deadline=$(( $(date +%s) + ${TIMEOUT:-60} ))
+deadline=$(( $(date +%s) + ${TIMEOUT:-40} ))
 while kill -0 $pid 2>/dev/null; do
     if grep -q '^55555555555555555555' output.txt 2>/dev/null; then
         sleep 2
+        # SIGTERM прерывает только текущую команду SIMH; если он не вышел - -9.
         kill $pid
+        sleep 0.3
+        kill -9 $pid 2>/dev/null || true
         wait $pid 2>/dev/null || true
         echo "### PRINTED"
         exit 0
@@ -27,6 +30,6 @@ while kill -0 $pid 2>/dev/null; do
         echo "### TIMEOUT"
         exit 124
     fi
-    sleep 2
+    sleep 1
 done
 wait $pid

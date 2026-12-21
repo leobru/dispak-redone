@@ -20,7 +20,7 @@ run() {
     cp sim/*.sh sim/*.ini sim/boot_dispak.b6 "$work/$n/sim/"
     # Ввод в неудачный момент искажается (STYLE.md), поэтому одна попытка ещё.
     for try in 1 2; do
-        IMAGE=$image TIMEOUT=${TIMEOUT:-120} "$work/$n/sim/run.sh" "$1" > "$work/$n.log" 2>&1
+        IMAGE=$image TIMEOUT=${TIMEOUT:-40} "$work/$n/sim/run.sh" "$1" > "$work/$n.log" 2>&1
         grep -q '^### PRINTED' "$work/$n.log" && return
         echo "#### $n: попытка $try не удалась"
     done

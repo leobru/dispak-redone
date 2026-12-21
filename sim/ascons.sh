@@ -19,6 +19,8 @@ pid=$!
 deadline=$(( $(date +%s) + ${TIMEOUT:-100} ))
 stop() {
     kill $pid 2>/dev/null
+    sleep 0.3
+    kill -9 $pid 2>/dev/null
     wait $pid 2>/dev/null
 }
 until grep -aq '^### ВРЕ OK' sim.out 2>/dev/null; do
