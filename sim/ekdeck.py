@@ -9,6 +9,7 @@
 печатает свой номер, затем сумматор после экстракода (восьм. 16 цифр) и
 буфер BUF; сумматор перед вызовом - параметр ACC.
 """
+import os
 import sys
 
 from e64deck import Deck, info
@@ -18,10 +19,20 @@ from e64deck import Deck, info
 # оставлены те, что проходят новые команды. 126, 132, 144, 166, 174 (и
 # часть других) - только для АРФА (Е48-1(М2) = ЕЗАР), здесь лишь отказ.
 ALL = 0o7777777777777777
+DISK = "ЛЕНТ 40(2063)^"
+SYSDISK = "ЛЕНТ 40(2048)^"
 CALLS = {
     # ЭК2
-    0o104: [0, 1], 0o153: [0], 0o155: [0, ALL], 0o156: [0], 0o161: [0],
-    0o162: [0], 0o163: [0], 0o164: [0], 0o170: [0],
+    0o104: [0, 1, ("BUF", "", [0x4199]), ("BUF", "", [0x1234])],
+    0o153: [0], 0o155: [0, ALL, (0, "", (), {0o15: 1, 0o17: "BUF"}),
+                         (0x4199, "", (), {0o17: "BUF"})],
+    0o156: [0, (1 << 23 | 0o40 << 12, DISK), (1 << 23 | 0o41 << 12, DISK),
+            (1 << 23 | 0o40 << 12, SYSDISK)],
+    0o161: [0, 1, 0o10],
+    0o162: [0, (0o40 << 12, DISK), (0o41 << 12, DISK), (0o40 << 12, SYSDISK)],
+    0o163: [0, (0o40 << 12, DISK)],
+    0o164: [0],
+    0o170: [0],
     # ЭК3
     0o142: [0], 0o143: [0, ALL], 0o146: [0, 1], 0o150: [0, ALL],
     0o151: [0, 1], 0o152: [0], 0o154: [0, ALL],
@@ -42,26 +53,34 @@ CALLS = {
 NBUF = 8
 
 
-def deck(fn, k, acc):
-    d = Deck(f"EK{fn:o}{'' if k == 0 else f'_{k}'}")
+def deck(fn, k, acc, passport="", buf=(), regs=None):
+    """regs: регистр -> значение или "BUF" (адрес буфера)."""
+    d = Deck(f"EK{fn:o}{'' if k == 0 else f'_{k}'}", passport)
     d.title(f"Э50 {fn:o} {'БУФ' if acc == 'BUF' else format(acc, 'o')}")
-    buf = d.label([0] * NBUF)
+    buf = d.label((list(buf) + [0] * NBUF)[:NBUF])
     par = buf if acc == "BUF" else d.label([acc])
-    res = d.label([0])
+    res = d.label([0] * 4)
+    for r, v in (regs or {}).items():
+        d.code.append(f"      {r:2d} ,VTM , {buf if v == 'BUF' else v}")
     if acc == "BUF":
         d.code += [f"       1 ,VTM , {buf}", "         ,ITA , 1"]
     else:
         d.code.append(f"         ,XTA , {par}")
     d.code.append(f"         ,*50 , {fn:o}B")
     d.code.append(f"         ,ATX , {res}")
-    d.call(res, res, [info(2, l=16, last=1)])
+    for i, r in enumerate((0o15, 0o16, 0o17), 1):
+        d.code += [f"         ,ITA , {r}", f"         ,ATX , {res}+{i}"]
+    d.call(res, f"{res}+3", [info(2, l=16, d=20, k=4, last=1)])
     d.call(buf, f"{buf}+{NBUF - 1}", [info(2, l=16, d=20, k=4, last=1)])
     return d
 
 
 if __name__ == "__main__":
     out = sys.argv[1]
+    only = os.environ.get("EKONLY")
     for fn, accs in CALLS.items():
+        if only and f"{fn:o}" not in only.split(","):
+            continue
         for k, acc in enumerate(accs):
-            d = deck(fn, k, acc)
+            d = deck(fn, k, *acc) if isinstance(acc, tuple) else deck(fn, k, acc)
             open(f"{out}/{d.name.lower()}.job", "w", encoding="utf-8").write(d.job())
