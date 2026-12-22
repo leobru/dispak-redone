@@ -11,7 +11,7 @@ run=${RUNDIR:-$here/run}
 # в том числе уже удалённый sim/run), убиваются безусловно; прогоны в RUNDIR
 # (build/run-*) и обычный прогон друг друга не трогают.
 for p in $(pgrep -x besm6); do
-    cwd=$(readlink "/proc/$p/cwd" 2>/dev/null)
+    cwd=$(readlink "/proc/$p/cwd" 2>/dev/null) || continue # уже кончился
     case $cwd in
     "$run"|"$run"/*|"$run "*) kill -9 "$p" 2>/dev/null || true ;;
     "$top"/build/run-*) ;;

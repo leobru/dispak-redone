@@ -3,13 +3,13 @@
 # печати АЦПУ (*-out.ref) с эталонами. Сценарии идут одновременно:
 #   sim/prik.scr            - ПРИК1-ПРИК8 и ЦИРКУЛ (каталог sim/run)
 #   sim/prik2.scr           - ветви ПРИКАЗа (build/run-prik2)
-#   sim/upr.scr, upr2.scr   - УПРЯЧЬ (build/run-upr, build/run-upr2)
+#   sim/upr.scr, upr2.scr, upr3.scr - УПРЯЧЬ (build/run-upr*)
 #   tools/prikcheck.sh         - прогон и сравнение
 #   tools/prikcheck.sh --save  - прогон и запись эталонов
 # IMAGE=образ - вместо build/2053.bin; ONLY="upr upr2" - только эти сценарии.
 cd "$(dirname "$0")/.." || exit 1
 top=$PWD
-all=${ONLY:-prik prik2 upr upr2}
+all=${ONLY:-prik prik2 upr upr2 upr3}
 dir() { [ "$1" = prik ] && echo "$top/sim/run" || echo "$top/build/run-$1"; }
 pids=
 for s in $all; do
