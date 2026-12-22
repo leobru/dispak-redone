@@ -4,12 +4,14 @@
 #   sim/prik.scr            - ПРИК1-ПРИК8 и ЦИРКУЛ (каталог sim/run)
 #   sim/prik2.scr           - ветви ПРИКАЗа (build/run-prik2)
 #   sim/upr.scr, upr2.scr, upr3.scr - УПРЯЧЬ (build/run-upr*)
+#   sim/consul.scr, consul2.scr - КОНСУЛ (build/run-consul*); сравнивается и его
+#                             протокол на барабане (tools/conslog.py)
 #   tools/prikcheck.sh         - прогон и сравнение
 #   tools/prikcheck.sh --save  - прогон и запись эталонов
 # IMAGE=образ - вместо build/2053.bin; ONLY="upr upr2" - только эти сценарии.
 cd "$(dirname "$0")/.." || exit 1
 top=$PWD
-all=${ONLY:-prik prik2 upr upr2 upr3}
+all=${ONLY:-prik prik2 upr upr2 upr3 consul consul2}
 dir() { [ "$1" = prik ] && echo "$top/sim/run" || echo "$top/build/run-$1"; }
 pids=
 for s in $all; do
@@ -20,11 +22,14 @@ for p in $pids; do wait $p || ok=0; done
 [ $ok = 1 ] || { echo "### PRIK FAILED"; exit 1; }
 for s in $all; do
     d=$(dir $s)
+    [ "${s#consul}" != "$s" ] && tools/conslog.py $d > $d/conslog.txt
     if [ "$1" = --save ]; then
         cp $d/prik.norm sim/$s.ref; cp $d/output.norm sim/$s-out.ref
+        [ "${s#consul}" != "$s" ] && cp $d/conslog.txt sim/$s-log.ref
         continue
     fi
     diff sim/$s.ref $d/prik.norm || ok=0
+    [ "${s#consul}" = "$s" ] || diff sim/$s-log.ref $d/conslog.txt || ok=0
     diff sim/$s-out.ref $d/output.norm > /dev/null || {
         echo "### PRINTOUT DIFFERS ($d/output.norm)"; ok=0; }
 done
