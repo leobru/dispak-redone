@@ -6,16 +6,21 @@
 #   sim/upr.scr, upr2.scr, upr3.scr - УПРЯЧЬ (build/run-upr*)
 #   sim/consul.scr, consul2.scr - КОНСУЛ (build/run-consul*); сравнивается и его
 #                             протокол на барабане (tools/conslog.py)
+#   sim/tele.scr            - диалоговая задача с Э71 (build/run-tele*): tele -
+#                             видеотон на пульте, tele-ВИД - с TTY=ВИД
+#   sim/teletype.scr        - она же покороче с телетайпа (TTY=tt)
 #   tools/prikcheck.sh         - прогон и сравнение
 #   tools/prikcheck.sh --save  - прогон и запись эталонов
 # IMAGE=образ - вместо build/2053.bin; ONLY="upr upr2" - только эти сценарии.
 cd "$(dirname "$0")/.." || exit 1
 top=$PWD
-all=${ONLY:-prik prik2 upr upr2 upr3 consul consul2}
+all=${ONLY:-prik prik2 upr upr2 upr3 consul consul2 tele teletype tele-as tele-vidi tele-consul}
 dir() { [ "$1" = prik ] && echo "$top/sim/run" || echo "$top/build/run-$1"; }
 pids=
 for s in $all; do
-    RUNDIR=$(dir $s) sim/prik.sh sim/$s.scr > /dev/null & pids="$pids $!"
+    tty=; scr=$s
+    case $s in tele-*) tty=${s#tele-}; scr=tele ;; teletype) tty=tt ;; esac
+    TTY=$tty RUNDIR=$(dir $s) sim/prik.sh sim/$scr.scr > /dev/null & pids="$pids $!"
 done
 ok=1
 for p in $pids; do wait $p || ok=0; done

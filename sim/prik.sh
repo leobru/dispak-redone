@@ -4,6 +4,11 @@
 # без времени и даты - sim/run/prik.norm.
 #   sim/prik.sh [сценарий]
 # RUNDIR=каталог - прогон там вместо sim/run.
+# TTY=вид - другой терминал вместо видеотона на пульте (образ правится в копии):
+#   tt - пульт-телетайп (sim/teletype.scr);
+#   as - ОТАС за аппаратурой сопряжения (ТМГУ НЕТ), tty11;
+#   vidi, consul - пульт прежний, а строка @line сценария переводит клавиатуру
+#   на T031 (tty25): видеотон на канале КОНСУЛА или КОНСУЛ.
 # EXTRA=файл - команды SIMH в конец прогона (отладка: e, set cpu debug).
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
@@ -11,16 +16,41 @@ scr=$(realpath "${1:-$here/prik.scr}")
 ini=$here/prik.ini
 . "$here/setup.sh"
 touch input.txt
+pace=20000000 delay=    # delay - пауза между знаками на линиях КОНСУЛА
+case ${TTY:=} in
+'') ;;
+tt) # Телетайп печатает заставку русскими Н и М, видеотон - латинскими.
+    "$here/ttline.py" 2053.bin 2053.bin
+    sed -i 's/^load boot_dispak/set tty1 tt\n&/; s/^expect .*/expect -r "2(H|Н)(M|М)Б.*\\n"/' boot.ini ;;
+as) "$here/muxvt.py" 2053.bin 2053.bin 13
+    sed -i "s/^set tty turbo=on/&\nset tty mux/; s/^attach tty1 console/set tty11 mux\nattach tty11 console/
+        s/^set tty1 authbs/set tty11 authbs/; s/^set -n tty1 /set -n tty11 /" boot.ini
+    printf 'send "\\r"\nstep 20000000\n' >> boot.ini ;;
+vidi) "$here/consuls.py" 2053.bin 2053.bin; delay='delay=300000 ' ;;
+consul) "$here/consuls.py" 2053.bin 2053.bin --consul; delay='delay=300000 ' ;;
+*) echo "### TTY=$TTY?" >&2; exit 1 ;;
+esac
 {
     cat boot.ini
     grep -v '^#' "$scr" | while IFS= read -r line; do
         [ -n "$line" ] || continue
         case $line in
         @job\ *)
-            # Ввод колоды с ФС8, как в boot.ini.
-            job=${line#@job }
+            # Ввод колоды с ФС8, как в boot.ini: @job ФАЙЛ [ШАГОВ]. Ввод должен
+            # уложиться в один step: остановка SIMH посреди него портит колоду.
+            set -- ${line#@job }
+            job=$1
             cp "$here/$job" .
-            printf 'det fs0\nat -t fs0 %s\nd 6 1\nd 5 10\nset cpu req\nstep 20000000\n' "$job" ;;
+            printf 'det fs0\nat -t fs0 %s\nd 6 1\nd 5 10\nset cpu req\nstep %s\n' "$job" "${2:-20000000}" ;;
+        @pace\ *)
+            # Шагов на каждую следующую директиву.
+            pace=${line#@pace } ;;
+        @line)
+            # Раньше tty25 не включать: обе линии разбирали бы один ввод.
+            type=vt; [ "$TTY" = vidi ] || type=consul
+            case $TTY in vidi|consul)
+                printf 'attach tty1 none\nset tty25 %s\nset tty25 authbs\nattach tty25 console\nsend "\\r"\nstep 20000000\n' $type ;;
+            esac ;;
         @onl)
             # Включение АЦПУ (ONL A0), как в boot.ini.
             printf 'd 6 10\nd 5 1\nset cpu req\nstep 20000000\n' ;;
@@ -63,7 +93,7 @@ touch input.txt
             printf 'd drum1 %o-%o 20000000000000000\n' $((z + 8)) $((z + 263))
             printf 'd drum1 %o 2%016o\n' $((z + 8)) $((0$2)) $((z + 9)) $((0$3)) ;;
         *)
-            printf 'echo\necho #### %s\nsend "%s\\r"\nstep 20000000\n' "$line" "$line" ;;
+            printf 'echo\necho #### %s\nsend %s"%s\\r"\nstep %s\n' "$line" "$delay" "$line" "$pace" ;;
         esac
     done
     [ -n "$EXTRA" ] && cat "$EXTRA"
@@ -75,6 +105,8 @@ sed -n '/^### BOOTED/,$p' sim.out | grep -av -e '^Step expired' -e '^\./prik-run
 sed -E -e 's/[0-9]{2}\.[0-9]{2}\.[0-9]{2}/HH.MM.SS/g' \
     -e 's/[0-9]{2}\.[0-9]{2}( M=)/HH.MM\1/g' \
     -e 's/(Д.T.:|BPEMЯ:|B.EM.:)[^ ]*/\1*/g' prik.txt > prik.norm
+# С телетайпом время работы ОС в строке CM1П зависит от скорости прогона.
+[ "$TTY" != tt ] || sed -i -E '/CM1П:/s/[0-9]+\.[0-9]{2}/HH.MM/g; s/^(ДАТА:.*  )[0-9.]+$/\1HH.MM/' prik.norm
 sed -E -e 's/[0-9]{2}\.[0-9]{2}\.[0-9]{2}/HH.MM.SS/g' \
     -e 's/^( СНЯТА ОПЕРАТОРОМ +).*/\1*/' \
     -e '/^ +АП +Э +РК /{n;s/^([0-7]{5} [0-7]{5} )[0-7]{5}/\1*****/}' output.txt > output.norm
