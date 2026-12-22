@@ -27,9 +27,10 @@ run() {
     n=$(basename "$1" .job)
     mkdir -p "$work/$n/sim"
     cp sim/*.sh sim/*.ini sim/boot_dispak.b6 "$work/$n/sim/"
-    # Ввод в неудачный момент искажается (STYLE.md), поэтому одна попытка ещё.
-    for try in 1 2; do
-        IMAGE=$image TIMEOUT=${TIMEOUT:-40} "$work/$n/sim/run.sh" "$1" > "$work/$n.log" 2>&1
+    # Ввод в неудачный момент искажается (STYLE.md): так срывается до 8 %
+    # прогонов, поэтому до трёх попыток. Удачный прогон - не больше 12 с.
+    for try in 1 2 3; do
+        IMAGE=$image TIMEOUT=${TIMEOUT:-25} "$work/$n/sim/run.sh" "$1" > "$work/$n.log" 2>&1
         grep -q '^### PRINTED' "$work/$n.log" && return
         echo "#### $n: попытка $try не удалась"
     done
