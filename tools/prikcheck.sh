@@ -1,30 +1,32 @@
 #!/bin/sh
-# Директивы ПРИК1-ПРИК8 с пульта (sim/prik.sh) и сравнение протокола пульта и
-# печати АЦПУ с эталоном sim/prik.ref, sim/prik-out.ref; одновременно - ветви
-# ПРИКАЗа по sim/prik2.scr (каталог build/run-prik2) с эталоном sim/prik2*.ref.
+# Директивы с пульта (sim/prik.sh) и сравнение протокола пульта (*.ref) и
+# печати АЦПУ (*-out.ref) с эталонами. Сценарии идут одновременно:
+#   sim/prik.scr            - ПРИК1-ПРИК8 и ЦИРКУЛ (каталог sim/run)
+#   sim/prik2.scr           - ветви ПРИКАЗа (build/run-prik2)
+#   sim/upr.scr, upr2.scr   - УПРЯЧЬ (build/run-upr, build/run-upr2)
 #   tools/prikcheck.sh         - прогон и сравнение
 #   tools/prikcheck.sh --save  - прогон и запись эталонов
-# IMAGE=образ - вместо build/2053.bin.
+# IMAGE=образ - вместо build/2053.bin; ONLY="upr upr2" - только эти сценарии.
 cd "$(dirname "$0")/.." || exit 1
 top=$PWD
-sim/prik.sh > /dev/null & p1=$!
-RUNDIR=$top/build/run-prik2 sim/prik.sh sim/prik2.scr > /dev/null & p2=$!
-wait $p1; r1=$?
-wait $p2; r2=$?
-[ $r1 = 0 ] && [ $r2 = 0 ] || { echo "### PRIK FAILED"; exit 1; }
-if [ "$1" = --save ]; then
-    cp sim/run/prik.norm sim/prik.ref
-    cp sim/run/output.norm sim/prik-out.ref
-    cp build/run-prik2/prik.norm sim/prik2.ref
-    cp build/run-prik2/output.norm sim/prik2-out.ref
-    echo "### PRIK REFERENCE SAVED"
-    exit 0
-fi
+all=${ONLY:-prik prik2 upr upr2}
+dir() { [ "$1" = prik ] && echo "$top/sim/run" || echo "$top/build/run-$1"; }
+pids=
+for s in $all; do
+    RUNDIR=$(dir $s) sim/prik.sh sim/$s.scr > /dev/null & pids="$pids $!"
+done
 ok=1
-diff sim/prik.ref sim/run/prik.norm || ok=0
-diff sim/prik2.ref build/run-prik2/prik.norm || ok=0
-diff sim/prik-out.ref sim/run/output.norm > /dev/null || {
-    echo "### PRINTOUT DIFFERS (sim/run/output.norm)"; ok=0; }
-diff sim/prik2-out.ref build/run-prik2/output.norm > /dev/null || {
-    echo "### PRINTOUT DIFFERS (build/run-prik2/output.norm)"; ok=0; }
+for p in $pids; do wait $p || ok=0; done
+[ $ok = 1 ] || { echo "### PRIK FAILED"; exit 1; }
+for s in $all; do
+    d=$(dir $s)
+    if [ "$1" = --save ]; then
+        cp $d/prik.norm sim/$s.ref; cp $d/output.norm sim/$s-out.ref
+        continue
+    fi
+    diff sim/$s.ref $d/prik.norm || ok=0
+    diff sim/$s-out.ref $d/output.norm > /dev/null || {
+        echo "### PRINTOUT DIFFERS ($d/output.norm)"; ok=0; }
+done
+[ "$1" = --save ] && { echo "### PRIK REFERENCE SAVED"; exit 0; }
 [ $ok = 1 ] && echo "### PRIK OK" || { echo "### PRIK DIFFERS"; exit 1; }
