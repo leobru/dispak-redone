@@ -4,8 +4,9 @@
 # сеансы на КОНСУЛАХ T031/T032, операторский терминал на АС при ТМГУ НЕТ
 # (sim/as.sh), директивы ПРИК1-ПРИК8 и УПРЯЧЬ с пульта против эталона (tools/prikcheck.sh),
 # экстракод печати Э64 и экстракоды оверлеев ЭК2-ЭК6, ЭКСТ против эталонов
-# (tools/e64check.sh, tools/deckcheck.sh ek).
-REWRITTEN=prik1,prik2,prik3,prik4,prik5,prik6,prik7,prik8,prikaz,cirkul,priskv,ek2,ek3,ek4,ek5,ekvvod,ek6,ekst,upryach,tupr
+# (tools/e64check.sh, tools/deckcheck.sh ek), раздел паспорта ПЕЧ (БОП2,
+# tools/deckcheck.sh bop).
+REWRITTEN=prik1,prik2,prik3,prik4,prik5,prik6,prik7,prik8,prikaz,cirkul,priskv,ek2,ek3,ek4,ek5,ekvvod,ek6,ekst,upryach,tupr,bop2
 cd "$(dirname "$0")/.." || exit 1
 make build > build.log 2>&1 || { tail -20 build.log; echo "### BUILD FAILED"; exit 1; }
 bad=$(grep -L 'ОШИБОК=0000' build/lst/*.lst)
@@ -28,7 +29,7 @@ wait
 out=$( { cat build/run-job.out
           grep -q 'КОНЕЦ ЗАДАЧИ' build/run-job/output.txt || echo "### JOB FAILED"
           cat build/run-term.out build/run-cons.out build/run-as.out build/run-prik.out
-          tools/e64check.sh; tools/deckcheck.sh ek; } 2>&1 )
+          tools/e64check.sh; tools/deckcheck.sh ek; tools/deckcheck.sh bop; } 2>&1 )
 echo "$out" | grep '^###'
 echo "$out" | grep -q -E 'TIMEOUT|FAILED|DIFFERS' && { echo "### SIM TEST FAILED"; exit 1; }
 echo "### ALL CHECKS OK"
