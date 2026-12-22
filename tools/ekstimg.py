@@ -2,7 +2,8 @@
 """Образ для веток ЭКСТ, до которых колоды на обычном диске не доходят, и
 сравнение зон, записанных колодами.
 
-    tools/ekstimg.py ОБРАЗ НОВЫЙ      образ с заполненными таблицами
+    tools/ekstimg.py ОБРАЗ НОВЫЙ [N]  образ с заполненными таблицами; N - номер
+                                      пары таблицы Э117, которая пуста
     tools/ekstimg.py --cmp КАТ1 КАТ2  зоны ZONES дисков 2053 каждой колоды
                                       двух прогонов deckcheck.sh (build/ek
                                       первого переименовать до второго);
@@ -31,7 +32,7 @@ def words(img, zone):
     return list(struct.unpack_from(f"<{ZONE_WORDS}Q", img, (zone + PHYS_OFFSET) * ZONE))
 
 
-def fill(src, dst):
+def fill(src, dst, hole=None):
     img = bytearray(open(src, "rb").read())
     new = {z: words(img, z) for z in ZONES}
 
@@ -40,6 +41,9 @@ def fill(src, dst):
     for k in range(512):
         put(-1, 2 * k, 0o1000000 + k)
         put(-1, 2 * k + 1, 0o2000000 + k)
+    if hole is not None:
+        put(-1, 2 * int(hole), 0)
+        put(-1, 2 * int(hole) + 1, 0)
     for i in range(24):
         put(0o545, 0o1710 + i, 0o3000 + i)
     both = 1 << 47 | 1 << 23
@@ -73,4 +77,4 @@ def cmp(a, b):
 if __name__ == "__main__":
     if sys.argv[1] == "--cmp":
         sys.exit(cmp(*sys.argv[2:4]))
-    fill(*sys.argv[1:3])
+    fill(*sys.argv[1:4])
