@@ -3,6 +3,8 @@
 # печать сравнивается с эталоном sim/ИМЯ-out.ref.
 #   tools/deckcheck.sh ИМЯ         - прогон и сравнение
 #   tools/deckcheck.sh ИМЯ --save  - прогон и запись эталона
+#   tools/deckcheck.sh ИМЯ --rerun - дорешать только неудавшиеся колоды прошлого
+#                                    прогона (образ тот же) и сравнить все
 # IMAGE=образ - другой образ вместо build/2053.bin.
 # Колоды идут одновременно, каждая в своей копии sim (build/ИМЯ/КОЛОДА/sim).
 name=$1
@@ -11,9 +13,16 @@ NAME=$(echo "$name" | tr a-z A-Z)
 cd "$(dirname "$0")/.." || exit 1
 image=$(realpath "${IMAGE:-build/2053.bin}")
 work=$PWD/build/$name
-rm -rf "$work"
-mkdir -p "$work"
-"sim/${name}deck.py" "$work" || exit 1
+sum=$(md5sum < "$image")
+if [ "$1" = --rerun ]; then
+    [ "$sum" = "$(cat "$work/image.md5" 2>/dev/null)" ] || {
+        echo "### $NAME: прошлый прогон был на другом образе"; exit 1; }
+else
+    rm -rf "$work"
+    mkdir -p "$work"
+    "sim/${name}deck.py" "$work" || exit 1
+    echo "$sum" > "$work/image.md5"
+fi
 run() {
     n=$(basename "$1" .job)
     mkdir -p "$work/$n/sim"
@@ -30,6 +39,9 @@ run() {
 jobs=${JOBS:-$(nproc)}
 i=0
 for deck in "$work"/*.job; do
+    if [ "$1" = --rerun ]; then
+        grep -q '^### PRINTED' "${deck%.job}.log" && continue
+    fi
     [ $i -ge "$jobs" ] && wait -n
     run "$deck" &
     i=$((i + 1))

@@ -15,10 +15,20 @@ REWRITTEN=$REWRITTEN,e64
 tools/labels.py --check labels.base --allow $REWRITTEN || { echo "### LABELS MOVED"; exit 1; }
 tools/modsize.py --base sizes.base
 tools/modsize.py --base sizes.base e64
-out=$( { sim/run.sh
-          grep -q 'КОНЕЦ ЗАДАЧИ' sim/run/output.txt || echo "### JOB FAILED"
-          sim/term.sh; sim/term.sh consuls; sim/as.sh; tools/prikcheck.sh; tools/e64check.sh
-          tools/deckcheck.sh ek; } 2>&1 )
+# Задача, сеансы и директивы идут одновременно, каждый прогон в своем каталоге
+# build/run-*; колоды - после них: они сами занимают все процессоры.
+one() {
+    d=$PWD/build/run-$1; shift
+    RUNDIR=$d "$@" > "$d.out" 2>&1
+}
+one job sim/run.sh & one term sim/term.sh & one cons sim/term.sh consuls &
+one as sim/as.sh &
+tools/prikcheck.sh > build/run-prik.out 2>&1 &
+wait
+out=$( { cat build/run-job.out
+          grep -q 'КОНЕЦ ЗАДАЧИ' build/run-job/output.txt || echo "### JOB FAILED"
+          cat build/run-term.out build/run-cons.out build/run-as.out build/run-prik.out
+          tools/e64check.sh; tools/deckcheck.sh ek; } 2>&1 )
 echo "$out" | grep '^###'
 echo "$out" | grep -q -E 'TIMEOUT|FAILED|DIFFERS' && { echo "### SIM TEST FAILED"; exit 1; }
 echo "### ALL CHECKS OK"

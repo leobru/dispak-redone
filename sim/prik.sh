@@ -3,6 +3,7 @@
 # (проверка ПРИК1-ПРИК8). Протокол пульта - sim/run/prik.txt, он же
 # без времени и даты - sim/run/prik.norm.
 #   sim/prik.sh [сценарий]
+# RUNDIR=каталог - прогон там вместо sim/run.
 # EXTRA=файл - команды SIMH в конец прогона (отладка: e, set cpu debug).
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
@@ -31,10 +32,12 @@ touch input.txt
         @step\ *)
             printf 'step %s\n' "${line#@step }" ;;
         @set\ *)
-            # Запись в ячейку по имени: @set ИМЯ ЗНАЧЕНИЕ (восьм.). Имя ищется
+            # Запись в ячейку: @set ИМЯ ЗНАЧЕНИЕ (восьм.); вместо имени может
+            # быть восьмеричный адрес. Имя ищется
             # в ДИСП70 (там Е-константы, повторяемые модулями), затем в
             # остальных модулях - оно должно быть единственным.
             set -- ${line#@set }
+            case $1 in *[!0-7]*) ;; *) printf 'd %s %s\n' "$1" "$2"; continue ;; esac
             addr=$(grep -a " $1 entry ДИСП70\$" "$top"/build/tab/disp70.tab | cut -d' ' -f1)
             [ -n "$addr" ] || addr=$(cat "$top"/build/tab/*.tab |
                 grep -a " $1 entry " | cut -d' ' -f1 | sort -u)

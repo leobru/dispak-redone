@@ -1,16 +1,23 @@
 # Общая часть sim/run.sh и sim/term.sh: каталог прогона sim/run с дисками.
 # На входе $here (каталог sim), $ini; на выходе текущий каталог - sim/run.
+# RUNDIR - другой каталог прогона, build/run-* (одновременные прогоны check.sh).
 # IMAGE - другой образ вместо build/2053.bin (например, штатный sbor2053.bin).
 top=$(dirname "$here")
 disks=${DISKS:-$HOME/git/besm6.github.io/download/disks}
 besm6=${BESM6:-$HOME/git/besm6/simh/BIN/besm6}
 
-run=$here/run
+run=${RUNDIR:-$here/run}
 # Симуляторы, оставшиеся от прошлых прогонов (их каталог - внутри проекта,
-# в том числе уже удалённый sim/run), убиваются безусловно.
+# в том числе уже удалённый sim/run), убиваются безусловно; прогоны в RUNDIR
+# (build/run-*) и обычный прогон друг друга не трогают.
 for p in $(pgrep -x besm6); do
-    case $(readlink "/proc/$p/cwd" 2>/dev/null) in
+    cwd=$(readlink "/proc/$p/cwd" 2>/dev/null)
+    case $cwd in
+    "$run"|"$run"/*|"$run "*) kill -9 "$p" 2>/dev/null || true ;;
+    "$top"/build/run-*) ;;
+    *) [ -n "$RUNDIR" ] || case $cwd in
     "$top"|"$top"/*) kill -9 "$p" 2>/dev/null || true ;;
+        esac ;;
     esac
 done
 rm -rf "$run"
