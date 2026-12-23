@@ -172,6 +172,7 @@ GUS, KEY = num[sym["ГУС"]] & 0o77777, num[sym["КЛЮЧАР"]]
 # ИНФСЛП - адрес, совпадающий со смещением в ИПЗ
 assert KEY and GUS and not TAF <= GUS < IPZ + 1024, (v, sym["ГУС"])
 
+RUU = "d RUU 100"                       # режим экстракода, левая команда: сам d pc признак правой не гасит
 ex = ENTER + [f"break {sym[x]:o}" for x in EXITS]
 prev = {}
 WATCH = [sym["ИНФСЛП"] + GUS, sym["ШКЭ70А"], *range(TAF + 6, TAF + 0o400)]
@@ -182,7 +183,7 @@ for name, k, o in CASES:
     ex += [f"echo #### {name}"] + [f"d {a:o} {w:o}" for a, w in m.items() if a not in range(TAF, IPZ) or prev.get(a) != w or a >= TAF + CAT]
     prev = m
     ex += [f"d {r} {0o1000 + i:o}" for i, r in enumerate(REGS[1:-3], 1)]
-    ex += [f"d M16 {GUS:o}", "d M27 1111", "d M33 2222", f"d {sym['И15']:o} 3333", "d M21 2003", "d MGRP 0", "d GRP 0",
+    ex += [f"d M16 {GUS:o}", "d M27 1111", "d M33 2222", f"d {sym['И15']:o} 3333", RUU, "d M21 2003", "d MGRP 0", "d GRP 0",
            f"d pc {sym['Э70АРХ']:o}", "step 3000",
            "echo ==", "ex pc"] + [f"ex {r}" for r in REGS]
     ex += [f"ex -o {sym['ИНФСЛП'] + GUS:o}", f"ex -o {sym['ШКЭ70А']:o}", f"ex -o {TAF + DSC:o}-{TAF + DSC + 3:o}"]

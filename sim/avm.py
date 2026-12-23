@@ -135,7 +135,8 @@ for name in STUBS:
 ex.append(f"break {sym['ЗН']:o}")
 data = min(a for n, a in own.items() if n in ("СОХПР",)) - START
 ex += [f"d {BASE + i:o} {w:o}" for i, w in enumerate(code)]
-prologue = ex + [f"d {BASE + 1000:o} {cmd1(2, 0o20) << 24:o}", f"d ACC {PAGES:o}", f"d pc {BASE + 1000:o}", "step 1"]
+RUU = "d RUU 100"                       # режим экстракода, левая команда: сам d pc признак правой не гасит
+prologue = ex + [f"d {BASE + 1000:o} {cmd1(2, 0o20) << 24:o}", f"d ACC {PAGES:o}", RUU, f"d pc {BASE + 1000:o}", "step 1"]
 CASES = [(m5, k) for m5 in [*range(18), 64] for k in range(count)]
 
 
@@ -149,7 +150,7 @@ def batch(part):
         ex += [f"d {a:o} {w:o}" for a, w in m.items()]
         ex += [f"d M{r:o} {v:o}" for r, v in regs.items()]
         # модуль разрешает прерывания, а система стоит: маски погашены
-        ex += ["d M21 2003", "d MGRP 0", "d GRP 0", f"d pc {BASE:o}", "step 30000", "echo == ВЫХОД", "ex pc", *(f"ex {r}" for r in REGS)]
+        ex += [RUU, "d M21 2003", "d MGRP 0", "d GRP 0", f"d pc {BASE:o}", "step 30000", "echo == ВЫХОД", "ex pc", *(f"ex {r}" for r in REGS)]
         ex += [f"ex -o {sym[n]:o}-{sym[n] + c - 1:o}" for n, c in CELLS.items()]
         ex += [f"ex -o {IPZ:o}-{IPZ + 0o777:o}", f"ex -o {sym['ИПЗМЛ'] + 31:o}"]
     return simulate(ex, str(part)).split("#### ")[1:]
