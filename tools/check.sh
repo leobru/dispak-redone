@@ -9,7 +9,14 @@
 # экстракод печати Э64 и экстракоды оверлеев ЭК2-ЭК6, ЭКСТ против эталонов
 # (tools/e64check.sh, tools/deckcheck.sh ek), раздел паспорта ПЕЧ (БОП2,
 # tools/deckcheck.sh bop).
-REWRITTEN=prik1,prik2,prik3,prik4,prik5,prik6,prik7,prik8,prikaz,cirkul,priskv,ek2,ek3,ek4,ek5,ekvvod,ek6,ekst,upryach,tupr,bop2,consul,term,termas,mott,rezarkh,diski,avml,avmd,khlam,dmlmb,gens,gens1,gens2,nombob,stat1s,stat2s
+#
+# Проверка идет по частям: пройденный тест не повторяется, пока не изменились
+# образ и файлы самого теста (ключ - tools/checkkey.py, отметки - build/ok).
+# После неудачи достаточно запустить снова: пойдут только непройденные тесты,
+# а из колод - только несработавшие.
+#   tools/check.sh         - что еще не пройдено
+#   tools/check.sh --full  - все заново
+REWRITTEN=prik1,prik2,prik3,prik4,prik5,prik6,prik7,prik8,prikaz,cirkul,priskv,ek2,ek3,ek4,ek5,ekvvod,ek6,ekst,upryach,tupr,bop2,consul,term,termas,mott,rezarkh,diski,avml,avmd,khlam,dmlmb,gens,gens1,gens2,nombob,stat1s,stat2s,vzu
 cd "$(dirname "$0")/.." || exit 1
 make build > build.log 2>&1 || { tail -20 build.log; echo "### BUILD FAILED"; exit 1; }
 bad=$(grep -L 'ОШИБОК=0000' build/lst/*.lst)
@@ -19,27 +26,76 @@ REWRITTEN=$REWRITTEN,e64
 tools/labels.py --check labels.base --allow $REWRITTEN || { echo "### LABELS MOVED"; exit 1; }
 tools/modsize.py --base sizes.base
 tools/modsize.py --base sizes.base e64
-# Задача и сеансы идут одновременно, каждый прогон в своем каталоге
-# build/run-*; колоды - после них: они сами занимают все процессоры.
+[ "$1" != --full ] || rm -rf build/ok
+mkdir -p build/ok
+# test_ ИМЯ "ФАЙЛЫ ДЛЯ КЛЮЧА" КОМАНДА... - прогнать, если с этим ключом не пройден.
+# build/ok/ИМЯ.key - ключ пройденного, .try - ключ и число неудач, .out - вывод.
+test_() {
+    t=$1 deps=$2; shift 2
+    o=build/ok/$t
+    key=$(tools/checkkey.py $deps) || { echo "### $t FAILED (ключ)" > $o.out; return; }
+    if [ "$key" = "$(cat $o.key 2>/dev/null)" ]; then
+        grep -q '^### .* (пройден раньше)$' $o.out || sed -i '/^### /s/$/ (пройден раньше)/' $o.out
+        return
+    fi
+    was= bad=0
+    [ ! -f $o.try ] || read -r was bad < $o.try
+    [ "$was" = "$key" ] || bad=0
+    rm -f $o.key
+    BAD=$bad "$@" > $o.out 2>&1
+    rc=$?
+    if [ $rc != 0 ] && ! grep -q -E '^###.*(TIMEOUT|FAILED|DIFFERS)' $o.out; then
+        echo "### $t FAILED (код $rc)" >> $o.out
+    fi
+    if grep -q -E 'TIMEOUT|FAILED|DIFFERS' $o.out; then
+        echo "$key $((bad + 1))" > $o.try
+    elif [ "$key" != "$(tools/checkkey.py $deps)" ]; then
+        echo "### $t FAILED (образ или тест изменились во время прогона)" >> $o.out
+    else
+        [ $bad = 0 ] || echo "### $t: до этого неудач с тем же образом: $bad" >> $o.out
+        echo "$key" > $o.key
+        rm -f $o.try
+    fi
+}
+# Каждый прогон в своем каталоге build/run-*.
 one() {
     d=$PWD/build/run-$1; shift
-    RUNDIR=$d "$@" > "$d.out" 2>&1
+    RUNDIR=$d "$@"
 }
-one job sim/run.sh & one term sim/term.sh & one cons sim/term.sh consuls &
-one as sim/as.sh &
+job() {
+    one job sim/run.sh || return
+    grep -q 'КОНЕЦ ЗАДАЧИ' build/run-job/output.txt || { echo "### JOB FAILED"; return 1; }
+}
+# Если в прошлый раз сорвались отдельные колоды, дорешать только их.
+deck() {
+    again=
+    [ "$BAD" = 0 ] || ! grep -q '^### .* FAILED' "build/$1.last" 2>/dev/null || again=--rerun
+    tools/deckcheck.sh $1 $again > build/$1.last 2>&1
+    rc=$?
+    cat build/$1.last
+    return $rc
+}
+# Задача и сеансы идут одновременно; колоды - после них: они сами занимают все
+# процессоры.
+test_ job "sim/run.sh sim/prime.job" job &
+test_ term "sim/term.sh" one term sim/term.sh &
+test_ cons "sim/term.sh" one cons sim/term.sh consuls &
+test_ as "sim/as.sh" one as sim/as.sh &
 wait
 # Сценарии - отдельно: их 18 разом, и при такой нагрузке ввод задачи портится.
-tools/prikcheck.sh > build/run-prik.out 2>&1
-tools/tmgucheck.sh > build/run-tmgu.out 2>&1 &
-tools/rezarkhcheck.sh > build/run-rezarkh.out 2>&1 &
-tools/avmcheck.sh > build/run-avm.out 2>&1 &
+test_ prik "tools/prikcheck.sh sim/*.scr sim/*.job sim/prik*.ref sim/upr*.ref sim/consul*.ref sim/tele*.ref" tools/prikcheck.sh
+test_ tmgu "tools/tmgucheck.sh" tools/tmgucheck.sh &
+test_ rezarkh "tools/rezarkhcheck.sh" tools/rezarkhcheck.sh &
+test_ avm "tools/avmcheck.sh sim/avm.py sim/avmd.py sim/avm.sum sim/avmd.sum" tools/avmcheck.sh &
 wait
-tools/statcheck.sh > build/run-stat.out 2>&1
-out=$( { cat build/run-job.out
-          grep -q 'КОНЕЦ ЗАДАЧИ' build/run-job/output.txt || echo "### JOB FAILED"
-          cat build/run-term.out build/run-cons.out build/run-as.out build/run-prik.out build/run-tmgu.out \
-              build/run-rezarkh.out build/run-avm.out build/run-stat.out
-          tools/e64check.sh; tools/deckcheck.sh ek; tools/deckcheck.sh bop; } 2>&1 )
-echo "$out" | grep '^###'
-echo "$out" | grep -q -E 'TIMEOUT|FAILED|DIFFERS' && { echo "### SIM TEST FAILED"; exit 1; }
+test_ stat "tools/statcheck.sh" tools/statcheck.sh
+for d in e64 ek bop; do
+    test_ $d "tools/deckcheck.sh sim/run.sh sim/${d}deck.py sim/$d-out.ref" deck $d
+done
+bad=0
+for t in job term cons as prik tmgu rezarkh avm stat e64 ek bop; do
+    grep '^###' build/ok/$t.out
+    [ -f build/ok/$t.key ] || { bad=1; echo "### НЕ ПРОЙДЕН: $t"; }
+done
+[ $bad = 0 ] || { echo "### SIM TEST FAILED"; exit 1; }
 echo "### ALL CHECKS OK"

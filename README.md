@@ -32,6 +32,7 @@ make build        # собрать модули и образ build/2053.bin
 make boot         # загрузить ОС в SIMH и решить задачу
 make term         # сеансы с терминалов T002, T031, T032
 tools/check.sh    # все проверки; в конце должно быть ### ALL CHECKS OK
+                  # пройденное на том же образе не повторяется; --full - все заново
 make clean        # удалить build/ и sim/run/
 ```
 
