@@ -37,14 +37,16 @@ def table(name):
     return res
 
 
-# Модули группы КАЧКИ РВС кладет подряд, адрес в их СТАРТ - только для листинга.
-shift, addr = {}, None
-for name in ("kachka", "kit", "gruppa", "diski"):
-    text = open(f"{tabs}/../lst/{name}.lst", encoding="utf-8", errors="replace").read()
-    start, length = (int(re.search(rf"{key}=([0-7]+)", text)[1], 8) for key in ("НАМ", "ДЛИНА ПРОГ"))
-    addr = start if addr is None else addr
-    shift[name] = addr - start
-    addr += length
+# Модули одной группы РВС кладет подряд, адрес в их СТАРТ - только для листинга.
+shift = {}
+for group in ("dmlmb", "khlam"), ("kachka", "kit", "gruppa", "diski"):
+    addr = None
+    for name in group:
+        text = open(f"{tabs}/../lst/{name}.lst", encoding="utf-8", errors="replace").read()
+        start, length = (int(re.search(rf"{key}=([0-7]+)", text)[1], 8) for key in ("НАМ", "ДЛИНА ПРОГ"))
+        addr = start if addr is None else addr
+        shift[name] = addr - start
+        addr += length
 own = table("avmd")
 sym = {}                                # внешние
 for name in ("disp70", "diski", "kit", "khlam", "vzu", "dmlmb", "visp", "sostav", "mott"):
