@@ -41,7 +41,7 @@ for i in 1 2 3 4 5 6 7 8 9 10; do grep -q '^### END' sim.out && break; sleep 0.5
 kill -9 $pid 2>/dev/null || true
 wait $pid 2>/dev/null || true
 grep -E '^### BOOTED' sim.out || echo "### NOT BOOTED"
-echo "### CELLS (после имён МОТТ: ТАС+1 ТАС+ФИЗ ТСЛ+1 ТСЛ+25 ТНФ(1) ТНФ(25) ППКВВ ППКВЫВ)"
+echo "### CELLS (после имён МОТТ: ТАС+1 ТАС+ФИЗ ТСЛ+1 ТСЛ+25)"
 sed -n '/^### BOOTED/,$p' sim.out | grep -E '^[0-7]{4,5}:|^[^ #:]+$' | grep -v -i '^sim' || true
 echo "### TMGU"
 "$here/tmgu_decode.py" log.txt

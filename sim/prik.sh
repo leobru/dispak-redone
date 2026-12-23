@@ -7,6 +7,8 @@
 # TTY=вид - другой терминал вместо видеотона на пульте (образ правится в копии):
 #   tt - пульт-телетайп (sim/teletype.scr);
 #   as - ОТАС за аппаратурой сопряжения (ТМГУ НЕТ), tty11;
+#   tmgu - он же за концентратором ТМГУ (ТЕРМАС); TRACE=1 - обмен в log.txt
+#   (разбор - sim/tmgu_decode.py);
 #   vidi, consul - пульт прежний, а строка @line сценария переводит клавиатуру
 #   на T031 (tty25): видеотон на канале КОНСУЛА или КОНСУЛ.
 # EXTRA=файл - команды SIMH в конец прогона (отладка: e, set cpu debug).
@@ -26,6 +28,12 @@ as) "$here/muxvt.py" 2053.bin 2053.bin 13
     sed -i "s/^set tty turbo=on/&\nset tty mux/; s/^attach tty1 console/set tty11 mux\nattach tty11 console/
         s/^set tty1 authbs/set tty11 authbs/; s/^set -n tty1 /set -n tty11 /" boot.ini
     printf 'send "\\r"\nstep 20000000\n' >> boot.ini ;;
+tmgu) # Терминал за концентратором ТМГУ (ТЕРМАС), тоже tty11.
+    "$here/muxvt.py" 2053.bin 2053.bin 13
+    "$here/tmgu.py" 2053.bin 2053.bin
+    sed -i "s/^set tty turbo=on/&\nset tty tmgu${TRACE:+trace}/; s/^attach tty1 console/set tty11 mux\nattach tty11 console/
+        s/^set tty1 authbs/set tty11 authbs/; s/^set -n tty1 /set -n tty11 /" boot.ini
+    printf 'step 20000000\nsend "\\r"\nstep 20000000\n' >> boot.ini ;;
 vidi) "$here/consuls.py" 2053.bin 2053.bin; delay='delay=300000 ' ;;
 consul) "$here/consuls.py" 2053.bin 2053.bin --consul; delay='delay=300000 ' ;;
 *) echo "### TTY=$TTY?" >&2; exit 1 ;;
@@ -51,6 +59,11 @@ esac
             case $TTY in vidi|consul)
                 printf 'attach tty1 none\nset tty25 %s\nset tty25 authbs\nattach tty25 console\nsend "\\r"\nstep 20000000\n' $type ;;
             esac ;;
+        @type)
+            # TYPE=Э|D|Р - объявить терминал Электроникой, VDT-52130 или РИНом.
+            [ -z "$TYPE" ] || {
+                case $TTY in vidi|consul) n=31 ;; *) n=1 ;; esac
+                printf 'send %s"НУС %s %s\\r"\nstep %s\n' "$delay" $n "$TYPE" "$pace"; } ;;
         @onl)
             # Включение АЦПУ (ONL A0), как в boot.ini.
             printf 'd 6 10\nd 5 1\nset cpu req\nstep 20000000\n' ;;
