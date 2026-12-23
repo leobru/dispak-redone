@@ -20,6 +20,7 @@ scr=$(realpath "${1:-$here/prik.scr}")
 ini=$here/prik.ini
 . "$here/setup.sh"
 touch input.txt
+rm -f prik.txt prik.norm output.norm   # после TIMEOUT не сравнить бы прежние
 pace=20000000 vk=$VK delay=    # delay - пауза между знаками на линиях КОНСУЛА
 case ${TTY:=} in
 '') ;;
@@ -77,6 +78,9 @@ esac
                 "$1" "$2" "${3:-0}" "$1" "$2" "${3:-0}" ;;
         @step\ *)
             printf 'step %s\n' "${line#@step }" ;;
+        @simh\ *)
+            # Команда SIMH как есть (отладка): @simh break 76717
+            printf '%s\n' "${line#@simh }" ;;
         @set\ *)
             # Запись в ячейку: @set ИМЯ ЗНАЧЕНИЕ (восьм.); вместо имени может
             # быть восьмеричный адрес. Имя ищется
