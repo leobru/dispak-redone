@@ -19,7 +19,7 @@ import subprocess
 import sys
 
 image, tabs, run = map(os.path.abspath, sys.argv[1:4])
-count = int(sys.argv[4]) if len(sys.argv) > 4 else 60
+count = int(sys.argv[4]) if len(sys.argv) > 4 else 150
 sim = os.path.dirname(os.path.abspath(__file__))
 LAT = str.maketrans("ABCEHKMOPTXY", "АВСЕНКМОРТХУ")
 
@@ -94,7 +94,7 @@ JUMPS = {"СМЕ": 0, "СМЕ1": 1, "МДЕСТ": table("sme")["МДЕСТ"] - t
 REGS = ["ACC"] + [f"M{r:o}" for r in range(1, 16)]
 POINTERS = ("ТУС", "ТУСП", "НЗАД")
 # Чужие ячейки, которые модуль читает или меняет, и сколько слов в них
-CELLS = {"АЗУ": 2, "БУДАВ": 2, "ВРЕМЯ": 1, "ВЫК": 2, "ГОД": 1, "ЗАВ": 1, "ЗАНМД": 2, "ЗНЕВЫП": 1, "ЗУС": 2,
+CELLS = {"НГД": 2, "ОТВАВ": 2, "АЗУ": 2, "БУДАВ": 2, "ВРЕМЯ": 1, "ВЫК": 2, "ГОД": 1, "ЗАВ": 1, "ЗАНМД": 2, "ЗНЕВЫП": 1, "ЗУС": 2,
          "КОПЗ": 2, "КУС2": 6, "МД29М": 2, "МДНЕИС": 2, "НЕГТБ": 1, "НЗ": 2, "НЗАД": 17, "НМ": 4, "НОМЛД": 1,
          "НОММБ1": 1, "НОМРМД": 2, "ОСУ": 2, "ОЧКУСД": 17, "ОЧЛИСД": 17, "ПАВ": 1, "ПРР": 1, "РАЗЛ": 1,
          "РАЗМГ": 3, "РМД1": 2, "РМЛ": 1, "РМР": 1, "РС": 1, "РУ": 2, "РЯД": 1, "РЯД1": 1, "РЯД2": 1,
@@ -162,6 +162,8 @@ def case(name, m5, k):
         m[sym["РМД"] + m16 - 3] = d
         m[sym["РМД1"] + m16 - 3] = rnd.choice((0, d & -d))
     m[sym["ВРЕМЯ"]] = rnd.randrange(1 << 23)
+    # после ДСЛ в РМР номер (индекс СБМГМД); со случайным запись попадала в сам модуль
+    m[sym["РМР"]] = m[sym["РМР"]] >> 15 << 15 | rnd.randrange(32)
     m[RESULT["ТБУФ"]] = SME >> 8
     m[RESULT["ПЕРЕВ"]] = rnd.choice((0, 0x1234, rnd.randrange(1 << 16)))
     m[RESULT["ДСЛ"]] = rnd.choice((0, 0, 1, rnd.randrange(1, 31)))
@@ -175,7 +177,7 @@ def case(name, m5, k):
     if name in ("перест", "вкл", "нв2", "нов1", "этот"):
         i = rnd.choice((-1, 0))
         regs |= {3: i & 0o77777, 14: BASE + i, 6: SME, 2: rnd.randrange(0, 33, 32), 4: -rnd.randrange(32) & 0o77777,
-                 8: rnd.randrange(32), 10: rnd.choice((0, 32)), 9: -rnd.randrange(2) & 0o77777}
+                 8: rnd.randrange(32), 10: 32 * (i + 1), 9: -rnd.randrange(2) & 0o77777}
     if name in ("нов", "новд"):
         regs[13] = m16
     if name == "опди":
@@ -285,5 +287,6 @@ for (n, _, m5, k), part in zip(CASES, out, strict=True):
                 if a not in was and "свое" in CELL[a]:
                     was[a] = code[a - BASE]
                 if int(w, 8) != was.get(a):
-                    print(f"  {CELL[a]}: {place(w)}")
+                    # в БУДАВ разряды направлений: совпадение с адресом метки случайно
+                    print(f"  {CELL[a]}: {w if CELL[a].startswith('БУДАВ') else place(w)}")
 assert unfinished <= len(CASES) // 50, f"не кончились {unfinished} случаев"
