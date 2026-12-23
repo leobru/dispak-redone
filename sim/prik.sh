@@ -11,6 +11,8 @@
 #   (разбор - sim/tmgu_decode.py);
 #   vidi, consul - пульт прежний, а строка @line сценария переводит клавиатуру
 #   на T031 (tty25): видеотон на канале КОНСУЛА или КОНСУЛ.
+# VK='\r' (Ctrl-M, 015) или '\n' (Ctrl-J, 012) - строки кончаются этим знаком
+#   вместо ЕТХ; для РИНа (TYPE=Р) после НУС - всегда '\r'.
 # EXTRA=файл - команды SIMH в конец прогона (отладка: e, set cpu debug).
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
@@ -18,7 +20,7 @@ scr=$(realpath "${1:-$here/prik.scr}")
 ini=$here/prik.ini
 . "$here/setup.sh"
 touch input.txt
-pace=20000000 delay=    # delay - пауза между знаками на линиях КОНСУЛА
+pace=20000000 vk=$VK delay=    # delay - пауза между знаками на линиях КОНСУЛА
 case ${TTY:=} in
 '') ;;
 tt) # Телетайп печатает заставку русскими Н и М, видеотон - латинскими.
@@ -63,7 +65,8 @@ esac
             # TYPE=Э|D|Р - объявить терминал Электроникой, VDT-52130 или РИНом.
             [ -z "$TYPE" ] || {
                 case $TTY in vidi|consul) n=31 ;; *) n=1 ;; esac
-                printf 'send %s"НУС %s %s\\r"\nstep %s\n' "$delay" $n "$TYPE" "$pace"; } ;;
+                printf 'send %s"НУС %s %s\\r"\nstep %s\n' "$delay" $n "$TYPE" "$pace"; }
+            [ "$TYPE" != Р ] || vk='\r' ;;
         @onl)
             # Включение АЦПУ (ONL A0), как в boot.ini.
             printf 'd 6 10\nd 5 1\nset cpu req\nstep 20000000\n' ;;
@@ -106,7 +109,15 @@ esac
             printf 'd drum1 %o-%o 20000000000000000\n' $((z + 8)) $((z + 263))
             printf 'd drum1 %o 2%016o\n' $((z + 8)) $((0$2)) $((z + 9)) $((0$3)) ;;
         *)
-            printf 'echo\necho #### %s\nsend %s"%s\\r"\nstep %s\n' "$line" "$delay" "$line" "$pace" ;;
+            printf 'echo\necho #### %s\n' "$line"
+            if [ -z "$vk" ]; then
+                printf 'send %s"%s\\r"\nstep %s\n' "$delay" "$line" "$pace"
+            else
+                # SIMH заменяет Enter на ЕТХ везде, кроме режима raw.
+                case $TTY in as|tmgu) n=11 ;; vidi|consul) n=25 ;; *) n=1 ;; esac
+                printf 'send %s"%s"\nstep 5000000\nset tty%s raw\nsend "%s"\nstep 200000\nset tty%s unicode\nstep %s\n' \
+                    "$delay" "$line" $n "$vk" $n "$pace"
+            fi ;;
         esac
     done
     [ -n "$EXTRA" ] && cat "$EXTRA"
