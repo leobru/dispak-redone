@@ -96,6 +96,7 @@ def disk(p):
     return [w & M48 for w in struct.unpack(f"<{len(d) // 8}Q", d)]
 
 
+zone_stmd = 0o700                       # СТМД в зоне статистики
 TIME = {zone[n] + i for n, c in (("СМЕ", 7), ("ВРТАС", 0o100), ("ОСДВ", 1), ("СЧЕТЧ", 1), ("НАРМБ", 8), ("СБТКВУ", 1)) for i in range(c)}
 
 
@@ -121,7 +122,10 @@ def report(name, c, img):
     for z in range(0o34, 0o74):
         for i in range(8, Z):
             if a[z * Z + i] != b[z * Z + i] and i - 8 not in TIME:
-                out.append(f"зона {z - 4:o} {i - 8:04o} {b[z * Z + i]:016o}")
+                w = b[z * Z + i]
+                if i - 8 == zone_stmd + 7:      # системный диск: число обменов зависит от времени
+                    w &= ~(0o7777 << 24)
+                out.append(f"зона {z - 4:o} {i - 8:04o} {w:016o}")
     return out
 
 

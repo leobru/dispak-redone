@@ -279,6 +279,8 @@ for (n, _, m5, k), part in zip(CASES, out, strict=True):
                 cells[int(m[1], 8)] = last
             elif m := re.match(r"(PC|ACC|M\d+):\s+([0-7 ]+)", line):
                 v = place(m[2].strip())
+                if name == "ПЕРЕВ" and m[1] == "ACC":
+                    v = m[2].replace(" ", "")   # число: совпадение с адресом метки случайно
                 if m[1] == "PC":
                     name += " " + (v if v in PLACE.values() else f"НЕТ:{v}")
                 else:
