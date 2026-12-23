@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Обращения к таблице через имя соседней ячейки: X(Mi), где X - константа.
+"""Обращения к таблице через имя соседней ячейки: X(Mi), где X - одно слово.
 
     tools/misnamed.py МОДУЛЬ...
 
 При восстановлении исходника команда `сч 03030(М14)` могла получить имя константы,
 которая оказалась по адресу 03030, хотя имелась в виду ОЧКУСД-1(М14). Пока адреса
 не меняются, это работает; после сдвига - нет (КСБФИЗ, Е18П13 в errors.md).
-Печатаются обращения к КОНДам по индексу М1-М17, при которых за Х в памяти стоят
-другие слова: место, команда, что лежит в Х-1..Х+4. Таблицы констант (E1-Е48,
+Печатаются обращения к КОНДам и ПАМ 1 по индексу М1-М17, в том числе со смещением:
+место, команда, что лежит в Х+1..Х+4 (не печатаются обычные Х-1(Mi) и Х-3(М16)). Таблицы констант (E1-Е48,
 Е32П25 и т.п.) попадают сюда тоже - судить по списку.
 """
 import glob
@@ -37,9 +37,9 @@ for path in glob.glob("build/tab/*.tab"):
 text = {p[4:-3]: open(p, encoding="utf-8").read().split("\n") for p in glob.glob("src/*.be")}
 for mod, lines in text.items():
     for l in lines:
-        m = re.match(r"([^\s*]\S*)\s+(конд|пам|текст|конк)\b", l, re.I)
+        m = re.match(r"([^\s*]\S*)\s+(конд|пам|текст|конк)\b\s*(\d*)", l, re.I)
         if m:
-            kind[mod, norm(m[1])] = m[2].upper()
+            kind[mod, norm(m[1])] = "СЛОВО" if m[2].upper() == "КОНД" or m[3] == "1" else m[2].upper()
             addr.setdefault((mod, norm(m[1])), None)
 
 for mod in sys.argv[1:]:
@@ -56,15 +56,16 @@ for mod in sys.argv[1:]:
     for n, l in enumerate(text[mod], 1):
         if l.startswith("*"):
             continue
-        m = re.match(r"\S*\s+(\S+)\s+([^\s,()+-]+)\([MМ]([0-9]+)\)", l)
-        if not m or m[3] == "0":
+        m = re.match(r"\S*\s+(\S+)\s+([^\s,()+-]+)([+-]\d+)?\([MМ]([0-9]+)\)", l)
+        # -1(Mi) и -3(М16) - обычный счет с 1 и от каналов 3, 4
+        if not m or m[4] == "0" or m[3] == "-1" or m[3] == "-3" and m[4] == "16":
             continue
         x = norm(m[2])
         name = ext.get(x, (None, x))[1]
         homes = [mod] if (mod, x) in kind else glob_.get(name, [])
         for h in homes:
-            if kind.get((h, name)) == "КОНД" and addr.get((h, name)):
-                seen.setdefault((x, h, addr[h, name]), []).append(f"{n}:{m[1]}(М{m[3]})")
+            if kind.get((h, name)) == "СЛОВО" and addr.get((h, name)):
+                seen.setdefault((x, h, addr[h, name]), []).append(f"{n}:{m[1]}{m[3] or ''}(М{m[4]})")
     for (x, h, a), where in sorted(seen.items(), key=lambda t: t[0][2]):
         if re.fullmatch(r"Е\d+", x):
             continue
