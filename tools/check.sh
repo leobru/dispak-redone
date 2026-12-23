@@ -11,13 +11,15 @@
 # tools/deckcheck.sh bop), Э62 и Э63 (КАНАЛ, ЭКГДР: tools/deckcheck.sh gdr и
 # sim/pz.scr - над подчиненной задачей).
 #
-# Проверка идет по частям: пройденный тест не повторяется, пока не изменились
-# образ и файлы самого теста (ключ - tools/checkkey.py, отметки - build/ok).
+# Идут только тесты, которых касается правка: модуль - тесты в MAP файла
+# tools/checkkey.py (отметки о пройденных - build/ok). Для модулей, которых там
+# нет (резидент), - все. Загрузка и простая задача - всегда.
 # После неудачи достаточно запустить снова: пойдут только непройденные тесты,
 # а из колод - только несработавшие.
-#   tools/check.sh         - что еще не пройдено
+#   tools/check.sh         - нужное после правки
+#   tools/check.sh --list  - только назвать нужные тесты (образ собирается)
 #   tools/check.sh --full  - все заново
-REWRITTEN=prik1,prik2,prik3,prik4,prik5,prik6,prik7,prik8,prikaz,cirkul,priskv,ek2,ek3,ek4,ek5,ekvvod,ek6,ekst,upryach,tupr,bop2,consul,term,termas,mott,rezarkh,diski,avml,avmd,khlam,dmlmb,gens,gens1,gens2,nombob,stat1s,stat2s,vzu,boek1,visp,kanal
+REWRITTEN=prik1,prik2,prik3,prik4,prik5,prik6,prik7,prik8,prikaz,cirkul,priskv,ek2,ek3,ek4,ek5,ekvvod,ek6,ekst,upryach,tupr,bop2,consul,term,termas,mott,rezarkh,diski,avml,avmd,khlam,dmlmb,gens,gens1,gens2,nombob,stat1s,stat2s,vzu,boek1,visp,kanal,ekgdr
 cd "$(dirname "$0")/.." || exit 1
 make build > build.log 2>&1 || { tail -20 build.log; echo "### BUILD FAILED"; exit 1; }
 bad=$(grep -L 'ОШИБОК=0000' build/lst/*.lst)
@@ -29,34 +31,24 @@ tools/modsize.py --base sizes.base
 tools/modsize.py --base sizes.base e64
 [ "$1" != --full ] || rm -rf build/ok
 mkdir -p build/ok
-# test_ ИМЯ "ФАЙЛЫ ДЛЯ КЛЮЧА" КОМАНДА... - прогнать, если с этим ключом не пройден.
-# build/ok/ИМЯ.key - ключ пройденного, .try - ключ и число неудач, .out - вывод.
+# need ТЕСТ ФАЙЛЫ... - нужен ли тест; в again остается "again", если прошлый
+# прогон на том же образе был неудачен.
+need() {
+    again=$(tools/checkkey.py need "$@") || return 1
+    echo "$1" >> build/ok/needed
+}
+# run ИМЯ "ТЕСТЫ" КОМАНДА... - прогнать и отметить ТЕСТЫ пройденными.
+run() {
+    o=build/ok/$1.out tests=$2; shift 2
+    "$@" > $o 2>&1 || grep -q -E '^###.*(TIMEOUT|FAILED|DIFFERS)' $o ||
+        echo "### $tests FAILED" >> $o
+    grep -q -E '^###.*(TIMEOUT|FAILED|DIFFERS)' $o ||
+        for t in $tests; do tools/checkkey.py pass $t >> $o 2>&1; done
+}
+# test_ ИМЯ "ФАЙЛЫ" КОМАНДА...
 test_() {
     t=$1 deps=$2; shift 2
-    o=build/ok/$t
-    key=$(tools/checkkey.py $deps) || { echo "### $t FAILED (ключ)" > $o.out; return; }
-    if [ "$key" = "$(cat $o.key 2>/dev/null)" ]; then
-        grep -q '^### .* (пройден раньше)$' $o.out || sed -i '/^### /s/$/ (пройден раньше)/' $o.out
-        return
-    fi
-    was= bad=0
-    [ ! -f $o.try ] || read -r was bad < $o.try
-    [ "$was" = "$key" ] || bad=0
-    rm -f $o.key
-    BAD=$bad "$@" > $o.out 2>&1
-    rc=$?
-    if [ $rc != 0 ] && ! grep -q -E '^###.*(TIMEOUT|FAILED|DIFFERS)' $o.out; then
-        echo "### $t FAILED (код $rc)" >> $o.out
-    fi
-    if grep -q -E 'TIMEOUT|FAILED|DIFFERS' $o.out; then
-        echo "$key $((bad + 1))" > $o.try
-    elif [ "$key" != "$(tools/checkkey.py $deps)" ]; then
-        echo "### $t FAILED (образ или тест изменились во время прогона)" >> $o.out
-    else
-        [ $bad = 0 ] || echo "### $t: до этого неудач с тем же образом: $bad" >> $o.out
-        echo "$key" > $o.key
-        rm -f $o.try
-    fi
+    need $t $deps && [ -z "$list" ] && run $t $t "$@"
 }
 # Каждый прогон в своем каталоге build/run-*.
 one() {
@@ -67,15 +59,19 @@ job() {
     one job sim/run.sh || return
     grep -q 'КОНЕЦ ЗАДАЧИ' build/run-job/output.txt || { echo "### JOB FAILED"; return 1; }
 }
-# Если в прошлый раз сорвались отдельные колоды, дорешать только их.
+# deck ИМЯ [КОЛОДЫ] - если в прошлый раз сорвались отдельные колоды, только их.
 deck() {
-    again=
-    [ "$BAD" = 0 ] || ! grep -q '^### .* FAILED' "build/$1.last" 2>/dev/null || again=--rerun
-    tools/deckcheck.sh $1 $again > build/$1.last 2>&1
+    rerun=
+    [ -z "$again" ] || ! grep -q '^### .* FAILED' "build/$1.last" 2>/dev/null || rerun=--rerun
+    ONLY=$2 tools/deckcheck.sh $1 $rerun > build/$1.last 2>&1
     rc=$?
     cat build/$1.last
     return $rc
 }
+list=
+[ "$1" != --list ] || list=1
+rm -f build/ok/needed
+touch build/ok/needed
 # Задача и сеансы идут одновременно; колоды - после них: они сами занимают все
 # процессоры.
 test_ job "sim/run.sh sim/prime.job" job &
@@ -83,20 +79,37 @@ test_ term "sim/term.sh" one term sim/term.sh &
 test_ cons "sim/term.sh" one cons sim/term.sh consuls &
 test_ as "sim/as.sh" one as sim/as.sh &
 wait
-# Сценарии - отдельно: их 18 разом, и при такой нагрузке ввод задачи портится.
-test_ prik "tools/prikcheck.sh sim/*.scr sim/*.job sim/prik*.ref sim/upr*.ref sim/consul*.ref sim/tele*.ref sim/pz*.ref" tools/prikcheck.sh
+# Сценарии (p-ИМЯ) - отдельно: их бывает 20 разом, и при такой нагрузке ввод
+# задачи портится.
+only= tests=
+for s in $(tools/prikcheck.sh --list); do
+    scr=${s%%-*}
+    need p-$s sim/prik.sh sim/$scr.scr "sim/$s.ref" "sim/$s-*.ref" && only="$only $s" tests="$tests p-$s"
+done
+[ -z "$only" ] || [ -n "$list" ] || ONLY=$only run prik "$tests" tools/prikcheck.sh
 test_ tmgu "tools/tmgucheck.sh" tools/tmgucheck.sh &
 test_ rezarkh "tools/rezarkhcheck.sh" tools/rezarkhcheck.sh &
 test_ avm "tools/avmcheck.sh sim/avm.py sim/avmd.py sim/avm.sum sim/avmd.sum" tools/avmcheck.sh &
 wait
 test_ stat "tools/statcheck.sh" tools/statcheck.sh
-for d in e64 ek bop gdr; do
+for d in e64 ek bop; do
     test_ $d "tools/deckcheck.sh sim/run.sh sim/${d}deck.py sim/$d-out.ref" deck $d
 done
-bad=0
-for t in job term cons as prik tmgu rezarkh avm stat e64 ek bop gdr; do
-    grep '^###' build/ok/$t.out
-    [ -f build/ok/$t.key ] || { bad=1; echo "### НЕ ПРОЙДЕН: $t"; }
-done
-[ $bad = 0 ] || { echo "### SIM TEST FAILED"; exit 1; }
+# Э62: gdr1 - функции ЭКГДР (1-57), gdr2 - КАНАЛа (60-136) и Э63.
+only= tests= gdr="tools/deckcheck.sh sim/run.sh sim/gdrdeck.py sim/gdr-out.ref"
+need gdr1 $gdr && only='g[0-5]?[0-7](_.*)?' tests=gdr1
+one=$again
+need gdr2 $gdr && only="${only:+$only|}(g0|g[67][0-7]|g1[0-3][0-7])(_.*)?|w.*" tests="$tests gdr2"
+again=$one$again
+[ -z "$tests" ] || [ -n "$list" ] || run gdr "$tests" deck gdr "$only"
+echo "### НУЖНЫ:" $(cat build/ok/needed)
+[ -z "$list" ] || exit 0
+for t in $(cat build/ok/needed); do
+    [ ! -f build/ok/$t.now ] || { echo "### НЕ ПРОЙДЕН: $t"; }
+    case $t in p-*) t=prik ;; gdr?) t=gdr ;; esac
+    echo $t
+done > build/ok/names
+grep '^###' build/ok/names
+for t in $(grep -v '^###' build/ok/names | sort -u); do grep '^###' build/ok/$t.out; done
+grep -q '^###' build/ok/names && { echo "### SIM TEST FAILED"; exit 1; }
 echo "### ALL CHECKS OK"

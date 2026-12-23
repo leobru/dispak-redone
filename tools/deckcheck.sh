@@ -5,7 +5,8 @@
 #   tools/deckcheck.sh ИМЯ --save  - прогон и запись эталона
 #   tools/deckcheck.sh ИМЯ --rerun - дорешать только неудавшиеся колоды прошлого
 #                                    прогона (образ тот же) и сравнить все
-# IMAGE=образ - другой образ вместо build/2053.bin.
+# IMAGE=образ - другой образ вместо build/2053.bin; ONLY=ВЫРАЖЕНИЕ (egrep) - только
+# колоды с такими именами.
 # Колоды идут одновременно, каждая в своей копии sim (build/ИМЯ/КОЛОДА/sim).
 name=$1
 shift
@@ -13,7 +14,7 @@ NAME=$(echo "$name" | tr a-z A-Z)
 cd "$(dirname "$0")/.." || exit 1
 image=$(realpath "${IMAGE:-build/2053.bin}")
 work=$PWD/build/$name
-sum=$(md5sum < "$image")
+sum="$(md5sum < "$image") $ONLY"
 if [ "$1" = --rerun ]; then
     [ "$sum" = "$(cat "$work/image.md5" 2>/dev/null)" ] || {
         echo "### $NAME: прошлый прогон был на другом образе"; exit 1; }
@@ -21,6 +22,9 @@ else
     rm -rf "$work"
     mkdir -p "$work"
     "sim/${name}deck.py" "$work" || exit 1
+    [ -z "$ONLY" ] || for deck in "$work"/*.job; do
+        basename "$deck" .job | grep -qxE "$ONLY" || rm "$deck"
+    done
     echo "$sum" > "$work/image.md5"
 fi
 run() {
@@ -63,8 +67,11 @@ done > "$work/all.norm"
 grep '^### ' "$work/all.norm"
 grep -q '^### ' "$work/all.norm" && exit 1
 if [ "$1" = --save ]; then
+    [ -z "$ONLY" ] || { echo "### $NAME: --save только без ONLY"; exit 1; }
     cp "$work/all.norm" "sim/$name-out.ref"
     echo "### $NAME REFERENCE SAVED"
     exit 0
 fi
-diff "sim/$name-out.ref" "$work/all.norm" && echo "### $NAME OK" || { echo "### $NAME DIFFERS"; exit 1; }
+awk -v only="$ONLY" '/^#### /{p = only == "" || $2 ~ "^(" only ")$"} p' \
+    "sim/$name-out.ref" > "$work/ref.norm"
+diff "$work/ref.norm" "$work/all.norm" && echo "### $NAME OK" || { echo "### $NAME DIFFERS"; exit 1; }
