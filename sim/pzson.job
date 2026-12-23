@@ -1,0 +1,25 @@
+ШИФР 419998 ЗС5^
+EEВ1А3
+*NAME PZSON
+*NO LIST
+*NO LOAD
+*ASSEM
+ PROGRAM: ,NAME,
+         ,XTA , D002
+         ,*62 , 44B
+ W:      ,XTA , D003
+         ,*50 , 7700B
+         ,XTA , D001
+         ,*53 , 25B
+         ,AOX ,
+         ,U1A , W
+         ,*53 , 27B
+         ,UJ  , W
+         ,*74 ,
+ D001:   ,LOG , 2031463100000000
+ D002:   ,LOG , 0000000001000000
+ D003:   ,LOG , 0000000000000002
+         ,END ,
+*EXECUTE
+*END FILE
+ЕКОНЕЦ

@@ -8,7 +8,8 @@
 # (tools/rezarkhcheck.sh), почасовая статистика (tools/statcheck.sh),
 # экстракод печати Э64 и экстракоды оверлеев ЭК2-ЭК6, ЭКСТ против эталонов
 # (tools/e64check.sh, tools/deckcheck.sh ek), раздел паспорта ПЕЧ (БОП2,
-# tools/deckcheck.sh bop).
+# tools/deckcheck.sh bop), Э62 и Э63 (КАНАЛ, ЭКГДР: tools/deckcheck.sh gdr и
+# sim/pz.scr - над подчиненной задачей).
 #
 # Проверка идет по частям: пройденный тест не повторяется, пока не изменились
 # образ и файлы самого теста (ключ - tools/checkkey.py, отметки - build/ok).
@@ -83,17 +84,17 @@ test_ cons "sim/term.sh" one cons sim/term.sh consuls &
 test_ as "sim/as.sh" one as sim/as.sh &
 wait
 # Сценарии - отдельно: их 18 разом, и при такой нагрузке ввод задачи портится.
-test_ prik "tools/prikcheck.sh sim/*.scr sim/*.job sim/prik*.ref sim/upr*.ref sim/consul*.ref sim/tele*.ref" tools/prikcheck.sh
+test_ prik "tools/prikcheck.sh sim/*.scr sim/*.job sim/prik*.ref sim/upr*.ref sim/consul*.ref sim/tele*.ref sim/pz*.ref" tools/prikcheck.sh
 test_ tmgu "tools/tmgucheck.sh" tools/tmgucheck.sh &
 test_ rezarkh "tools/rezarkhcheck.sh" tools/rezarkhcheck.sh &
 test_ avm "tools/avmcheck.sh sim/avm.py sim/avmd.py sim/avm.sum sim/avmd.sum" tools/avmcheck.sh &
 wait
 test_ stat "tools/statcheck.sh" tools/statcheck.sh
-for d in e64 ek bop; do
+for d in e64 ek bop gdr; do
     test_ $d "tools/deckcheck.sh sim/run.sh sim/${d}deck.py sim/$d-out.ref" deck $d
 done
 bad=0
-for t in job term cons as prik tmgu rezarkh avm stat e64 ek bop; do
+for t in job term cons as prik tmgu rezarkh avm stat e64 ek bop gdr; do
     grep '^###' build/ok/$t.out
     [ -f build/ok/$t.key ] || { bad=1; echo "### НЕ ПРОЙДЕН: $t"; }
 done

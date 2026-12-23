@@ -11,13 +11,14 @@
 #                             (tele-tmgu - через ТЕРМАС), tele-ВИД-ТИП - после
 #                             НУС (опознание): e - Электроника, d - VDT, r - РИН
 #   sim/teletype.scr        - она же покороче с телетайпа (TTY=tt)
+#   sim/pz.scr              - функции Э62 над подчиненной задачей (sim/pzdeck.py)
 #   tools/prikcheck.sh         - прогон и сравнение
 #   tools/prikcheck.sh --save  - прогон и запись эталонов
 # IMAGE=образ - вместо build/2053.bin; ONLY="upr upr2" - только эти сценарии.
 cd "$(dirname "$0")/.." || exit 1
 top=$PWD
 all=${ONLY:-prik prik2 upr upr2 upr3 consul consul2 tele teletype tele-as tele-vidi tele-consul \
-    tele-pult-e tele-as-e tele-tmgu tele-tmgu-e tele-tmgu-d tele-tmgu-r tele-as-r}
+    tele-pult-e tele-as-e tele-tmgu tele-tmgu-e tele-tmgu-d tele-tmgu-r tele-as-r pz}
 dir() { [ "$1" = prik ] && echo "$top/sim/run" || echo "$top/build/run-$1"; }
 pids=
 for s in $all; do
