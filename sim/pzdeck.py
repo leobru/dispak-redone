@@ -97,6 +97,9 @@ def dad():
         d.code += [f"         ,XTA , {son if acc is None else lit(acc)}",
                    f"         ,*62 , {fn:o}B", *(["         ,ATX , RES", "         ,XTA , RES+3", "         ,ATI , 15", "         ,XTA , RES"]
                      if fn == 0o121 else []),
+                   # М20 подчиненной случаен (остается от ОС) - не печатать
+                   *(["         ,ATX , RES", "         ,XTA ,", "         ,ATX , BUF+10", "         ,XTA , RES"]
+                     if fn == 0o51 and where else []),
                    "      12 ,VJM , PRINT"]
     for c in CALLS:
         call(*c)

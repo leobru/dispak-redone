@@ -41,6 +41,16 @@ vidi) "$here/consuls.py" 2053.bin 2053.bin; delay='delay=300000 ' ;;
 consul) "$here/consuls.py" 2053.bin 2053.bin --consul; delay='delay=300000 ' ;;
 *) echo "### TTY=$TTY?" >&2; exit 1 ;;
 esac
+# Адрес имени: ДИСП70 (там Е-константы, повторяемые модулями), затем остальные
+# модули - оно должно быть единственным.
+symbol() {
+    addr=$(grep -a " $1 entry ДИСП70\$" "$top"/build/tab/disp70.tab | cut -d' ' -f1)
+    [ -n "$addr" ] || addr=$(cat "$top"/build/tab/*.tab |
+        grep -a " $1 entry " | cut -d' ' -f1 | sort -u)
+    case $addr in
+    *[!0-7]*|'') echo "### NO SYMBOL $1" >&2; exit 1 ;;
+    esac
+}
 {
     cat boot.ini
     grep -v '^#' "$scr" | while IFS= read -r line; do
@@ -83,18 +93,18 @@ esac
             printf '%s\n' "${line#@simh }" ;;
         @set\ *)
             # Запись в ячейку: @set ИМЯ ЗНАЧЕНИЕ (восьм.); вместо имени может
-            # быть восьмеричный адрес. Имя ищется
-            # в ДИСП70 (там Е-константы, повторяемые модулями), затем в
-            # остальных модулях - оно должно быть единственным.
+            # быть восьмеричный адрес.
             set -- ${line#@set }
             case $1 in *[!0-7]*) ;; *) printf 'd %s %s\n' "$1" "$2"; continue ;; esac
-            addr=$(grep -a " $1 entry ДИСП70\$" "$top"/build/tab/disp70.tab | cut -d' ' -f1)
-            [ -n "$addr" ] || addr=$(cat "$top"/build/tab/*.tab |
-                grep -a " $1 entry " | cut -d' ' -f1 | sort -u)
-            case $addr in
-            *[!0-7]*|'') echo "### NO SYMBOL $1" >&2; exit 1 ;;
-            esac
+            symbol "$1"
             printf 'd %s %s\n' "$addr" "$2" ;;
+        @ex\ *)
+            # Показать ячейки: @ex ИМЯ[:ЧИСЛО] ... (число десятичное)
+            for w in ${line#@ex }; do
+                n=1; case $w in *:*) n=${w#*:} ;; esac
+                symbol "${w%%:*}"
+                printf 'echo %s\nex %s-%o\n' "$w" "$addr" $((0$addr + n - 1))
+            done ;;
         @fill\ *)
             # @fill АДРЕС ШАГ ЧИСЛО ЗНАЧЕНИЕ (число десятичное, остальное восьм.)
             set -- ${line#@fill }

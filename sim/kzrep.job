@@ -1,0 +1,22 @@
+ШИФР 419994 ЗС5^
+ПОВ^
+EEВ1А3
+*NAME KZREP
+*NO LIST
+*NO LOAD
+*ASSEM
+ PROGRAM: ,NAME,
+         ,*64 , D002
+         ,XTA ,
+         ,*53 , 53B
+         ,*74 ,
+ D001:   ,LOG , 1440000103620042
+         ,LOG , 1343046236407417
+ D002:    ,   , D001
+          ,   , D001
+         ,LOG , 0000000040000000
+ RES:    ,BSS , 1
+         ,END ,
+*EXECUTE
+*END FILE
+ЕКОНЕЦ

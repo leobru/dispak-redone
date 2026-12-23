@@ -1,0 +1,22 @@
+ШИФР 419996 ЗС5^
+ЖДЕМ 419997^
+EEВ1А3
+*NAME KZWAIT
+*NO LIST
+*NO LOAD
+*ASSEM
+ PROGRAM: ,NAME,
+         ,*64 , D002
+         ,XTA ,
+         ,*74 ,
+ D001:   ,LOG , 1440000103622056
+         ,LOG , 1142204012620061
+         ,LOG , 1667501703607417
+ D002:    ,   , D001
+          ,   , D001
+         ,LOG , 0000000040000000
+ RES:    ,BSS , 1
+         ,END ,
+*EXECUTE
+*END FILE
+ЕКОНЕЦ

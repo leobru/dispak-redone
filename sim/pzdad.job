@@ -486,6 +486,10 @@ EEВ1А3
       13 ,VTM , BUF
          ,XTA , D001
          ,*62 , 51B
+         ,ATX , RES
+         ,XTA ,
+         ,ATX , BUF+10
+         ,XTA , RES
       12 ,VJM , PRINT
          ,*64 , D158
       12 ,VJM , FILL

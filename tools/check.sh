@@ -10,7 +10,7 @@
 # (tools/e64check.sh, tools/deckcheck.sh ek), раздел паспорта ПЕЧ (БОП2,
 # tools/deckcheck.sh bop), Э62 и Э63 (КАНАЛ, ЭКГДР: tools/deckcheck.sh gdr и
 # sim/pz.scr - над подчиненной задачей), Э53 (ПРОЦЕС: tools/deckcheck.sh ev и
-# sim/pe.scr).
+# sim/pe.scr), конец задачи (КЗ, КЗ1: sim/kz.scr).
 #
 # Идут только тесты, которых касается правка: модуль - тесты в MAP файла
 # tools/checkkey.py (отметки о пройденных - build/ok). Для модулей, которых там
@@ -20,7 +20,7 @@
 #   tools/check.sh         - нужное после правки
 #   tools/check.sh --list  - только назвать нужные тесты (образ собирается)
 #   tools/check.sh --full  - все заново
-REWRITTEN=prik1,prik2,prik3,prik4,prik5,prik6,prik7,prik8,prikaz,cirkul,priskv,ek2,ek3,ek4,ek5,ekvvod,ek6,ekst,upryach,tupr,bop2,consul,term,termas,mott,rezarkh,diski,avml,avmd,khlam,dmlmb,gens,gens1,gens2,nombob,stat1s,stat2s,vzu,boek1,visp,kanal,ekgdr,proces
+REWRITTEN=prik1,prik2,prik3,prik4,prik5,prik6,prik7,prik8,prikaz,cirkul,priskv,ek2,ek3,ek4,ek5,ekvvod,ek6,ekst,upryach,tupr,bop2,consul,term,termas,mott,rezarkh,diski,avml,avmd,khlam,dmlmb,gens,gens1,gens2,nombob,stat1s,stat2s,vzu,boek1,visp,kanal,ekgdr,proces,kz,kz1
 cd "$(dirname "$0")/.." || exit 1
 make build > build.log 2>&1 || { tail -20 build.log; echo "### BUILD FAILED"; exit 1; }
 bad=$(grep -L 'ОШИБОК=0000' build/lst/*.lst)
