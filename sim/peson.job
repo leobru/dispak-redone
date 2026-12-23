@@ -1,0 +1,96 @@
+ШИФР 419998 ЗС5^
+EEВ1А3
+*NAME PESON
+*NO LIST
+*NO LOAD
+*ASSEM
+ PROGRAM: ,NAME,
+         ,UJ  , START
+ LOG:    ,BSS , 8
+ SAV:    ,BSS , 16
+ DEC:    ,ATX , LOG+1
+         ,XTA , LOG
+         ,ARX , D001
+         ,ATX , LOG
+         ,XTA , LOG+1
+         ,AOX , LOG+2
+         ,ATX , LOG+2
+         ,XTA ,
+         ,*53 , 15B
+         ,BSS , 3
+ RB:     ,BSS , 8
+ SB:     ,BSS , 8
+ TP:     ,BSS , 8
+ START:  ,XTA , D002
+         ,*62 , 44B
+         ,XTA , D003
+         ,ATX , TP
+      14 ,VTM , RB
+         ,ITA , 14
+         ,AOX , D004
+         ,ATX , TP+3
+      14 ,VTM , SB
+         ,ITA , 14
+         ,AOX , D004
+         ,ATX , TP+4
+      14 ,VTM , RB
+         ,ITA , 14
+         ,AOX , D005
+         ,ATX , TP+5
+      14 ,VTM , SB
+         ,ITA , 14
+         ,AOX , D004
+         ,ATX , TP+6
+      14 ,VTM , TP
+         ,ITA , 14
+         ,*53 , 22B
+      14 ,VTM , DEC
+         ,ITA , 14
+         ,*53 , 11B
+         ,XTA , D006
+         ,ATX , SB+0
+         ,XTA , D007
+         ,ATX , SB+1
+         ,XTA , D008
+         ,ATX , SB+2
+         ,XTA , D009
+         ,ATX , SB+3
+         ,XTA , D010
+         ,ATX , SB+4
+      14 ,VTM , 30000B
+         ,XTA , D011
+      14 ,ATX ,
+ W:      ,BSS ,
+         ,XTA , D012
+         ,*50 , 7700B
+         ,XTA , D013
+         ,*53 , 25B
+         ,AOX ,
+         ,U1A , W
+         ,XTA , D006
+         ,*53 , 26B
+         ,XTA , D013
+         ,*53 , 46B
+ P:      ,BSS ,
+         ,XTA , D014
+         ,*50 , 7700B
+         ,UJ  , P
+         ,*74 ,
+ D001:   ,LOG , 0000000000000001
+ D002:   ,LOG , 0000000001000000
+ D003:   ,LOG , 6000000000000000
+ D004:   ,LOG , 0000000000600000
+ D005:   ,LOG , 0000000000200000
+ D006:   ,LOG , 0000000000000000
+ D007:   ,LOG , 0003000000000000
+ D008:   ,LOG , 0000000000000111
+ D009:   ,LOG , 0000000000000222
+ D010:   ,LOG , 0000000000000333
+ D011:   ,LOG , 0000000000005151
+ D012:   ,LOG , 0000000000000002
+ D013:   ,LOG , 2031463100000000
+ D014:   ,LOG , 0000000000000003
+         ,END ,
+*EXECUTE
+*END FILE
+ЕКОНЕЦ

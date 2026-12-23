@@ -1,0 +1,863 @@
+ШИФР 419999 ЗС5^
+EEВ1А3
+*NAME PEDAD
+*NO LIST
+*NO LOAD
+*ASSEM
+ PROGRAM: ,NAME,
+         ,XTA , D001
+         ,ATX , TP
+      14 ,VTM , RB
+         ,ITA , 14
+         ,AOX , D002
+         ,ATX , TP+3
+      14 ,VTM , SB
+         ,ITA , 14
+         ,AOX , D002
+         ,ATX , TP+4
+      14 ,VTM , RB
+         ,ITA , 14
+         ,AOX , D003
+         ,ATX , TP+5
+      14 ,VTM , SB
+         ,ITA , 14
+         ,AOX , D002
+         ,ATX , TP+6
+      14 ,VTM , TP
+         ,ITA , 14
+         ,*53 , 22B
+ W1:     ,BSS ,
+         ,XTA , D004
+         ,*50 , 7700B
+         ,XTA , D005
+         ,*62 , 101B
+         ,AOX ,
+         ,UZA , W1
+         ,XTA , D006
+         ,ATX , RES
+      13 ,VTM , BUF
+         ,XTA , D007
+         ,*53 , 24B
+      12 ,VJM , PRINT
+         ,XTA , D008
+         ,ATX , RES
+      13 ,VTM , BUF
+         ,XTA , D009
+         ,*53 , 24B
+      12 ,VJM , PRINT
+         ,XTA , D010
+         ,ATX , RES
+      13 ,VTM , BUF
+         ,XTA , D011
+         ,*53 , 24B
+      12 ,VJM , PRINT
+         ,XTA , D012
+         ,ATX , RES
+      13 ,VTM , BUF
+         ,XTA , D007
+         ,*53 , 36B
+      12 ,VJM , PRINT
+         ,XTA , D013
+         ,ATX , RES
+      13 ,VTM , BUF
+         ,XTA , D007
+         ,*53 , 36B
+      12 ,VJM , PRINT
+         ,XTA , D014
+         ,ATX , RES
+         ,XTA , D015
+         ,ATX , BUF+0
+      13 ,VTM , BUF
+         ,XTA , D007
+         ,*53 , 34B
+      12 ,VJM , PRINT
+         ,XTA , D016
+         ,ATX , RES
+      13 ,VTM , BUF
+         ,XTA , D007
+         ,*53 , 24B
+      12 ,VJM , PRINT
+         ,XTA , D017
+         ,ATX , RES
+      13 ,VTM , 76000B
+         ,XTA , D007
+         ,*53 , 34B
+      12 ,VJM , PRINT
+         ,XTA , D018
+         ,ATX , RES
+      13 ,VTM , 76000B
+         ,XTA , D007
+         ,*53 , 32B
+      12 ,VJM , PRINT
+         ,XTA , D019
+         ,ATX , RES
+         ,XTA , D020
+         ,ATX , BUF+0
+      13 ,VTM , BUF
+         ,XTA , D007
+         ,*53 , 32B
+      12 ,VJM , PRINT
+         ,XTA , D021
+         ,ATX , RES
+         ,XTA , D022
+         ,ATX , BUF+0
+      13 ,VTM , BUF
+         ,XTA , D007
+         ,*53 , 32B
+      12 ,VJM , PRINT
+         ,XTA , D023
+         ,ATX , RES
+      13 ,VTM , BUF
+         ,XTA , D007
+         ,*53 , 36B
+      12 ,VJM , PRINT
+         ,XTA , D024
+         ,ATX , RES
+      13 ,VTM , BUF
+         ,XTA , D007
+         ,*53 , 36B
+      12 ,VJM , PRINT
+         ,XTA , D025
+         ,ATX , RES
+         ,XTA , D026
+         ,ATX , BUF+0
+      13 ,VTM , BUF
+         ,XTA , D007
+         ,*53 , 32B
+      12 ,VJM , PRINT
+         ,XTA , D027
+         ,ATX , RES
+      13 ,VTM , BUF
+         ,XTA , D007
+         ,*53 , 36B
+      12 ,VJM , PRINT
+         ,XTA , D028
+         ,ATX , RES
+      13 ,VTM , BUF
+         ,XTA , D007
+         ,*53 , 42B
+      12 ,VJM , PRINT
+         ,XTA , D029
+         ,ATX , RES
+      13 ,VTM , BUF
+         ,XTA , D007
+         ,*53 , 24B
+      12 ,VJM , PRINT
+         ,XTA , D030
+         ,ATX , RES
+      13 ,VTM , BUF
+         ,XTA , D007
+         ,*53 , 40B
+      12 ,VJM , PRINT
+         ,XTA , D031
+         ,ATX , RES
+      13 ,VTM , BUF
+         ,XTA , D007
+         ,*53 , 24B
+      12 ,VJM , PRINT
+         ,XTA , D032
+         ,ATX , RES
+      13 ,VTM , 1100B
+         ,XTA , D007
+         ,*53 , 43B
+      12 ,VJM , PRINT
+         ,XTA , D033
+         ,ATX , RES
+      13 ,VTM , BUF
+         ,XTA , D007
+         ,*53 , 24B
+      12 ,VJM , PRINT
+         ,XTA , D034
+         ,ATX , RES
+      13 ,VTM , 76000B
+         ,XTA , D007
+         ,*53 , 43B
+      12 ,VJM , PRINT
+         ,XTA , D035
+         ,ATX , RES
+      13 ,VTM , 1031B
+         ,XTA , D007
+         ,*53 , 43B
+      12 ,VJM , PRINT
+         ,XTA , D036
+         ,ATX , RES
+      13 ,VTM , BUF
+         ,XTA , D007
+         ,*53 , 24B
+      12 ,VJM , PRINT
+         ,XTA , D037
+         ,ATX , RES
+         ,XTA , D038
+         ,ATX , BUF+0
+      13 ,VTM , BUF
+         ,XTA , D007
+         ,*53 , 32B
+      12 ,VJM , PRINT
+         ,XTA , D039
+         ,ATX , RES
+      13 ,VTM , BUF
+         ,XTA , D007
+         ,*53 , 31B
+      12 ,VJM , PRINT
+         ,XTA , D020
+         ,*50 , 7700B
+         ,XTA , D040
+         ,ATX , RES
+      13 ,VTM , BUF
+         ,XTA , D007
+         ,*53 , 31B
+      12 ,VJM , PRINT
+         ,XTA , D041
+         ,ATX , RES
+         ,XTA , D042
+       9 ,VTM , -2
+      12 ,VJM , PEEK
+         ,XTA , D043
+         ,ATX , RES
+         ,XTA , D044
+         ,ATX , BUF+0
+      13 ,VTM , BUF
+         ,XTA , D007
+         ,*53 , 32B
+      12 ,VJM , PRINT
+         ,XTA , D020
+         ,*50 , 7700B
+         ,XTA , D045
+         ,ATX , RES
+         ,XTA , D042
+       9 ,VTM , -2
+      12 ,VJM , PEEK
+         ,XTA , D046
+         ,ATX , RES
+      13 ,VTM , BUF
+         ,XTA , D007
+         ,*53 , 47B
+      12 ,VJM , PRINT
+         ,XTA , D047
+         ,ATX , RES
+      13 ,VTM , BUF
+         ,XTA , D007
+         ,*53 , 30B
+      12 ,VJM , PRINT
+         ,XTA , D048
+         ,ATX , RES
+      13 ,VTM , BUF
+         ,XTA , D007
+         ,*53 , 30B
+      12 ,VJM , PRINT
+         ,XTA , D049
+         ,ATX , RES
+      13 ,VTM , BUF
+         ,XTA , D007
+         ,*53 , 47B
+      12 ,VJM , PRINT
+         ,XTA , D050
+         ,ATX , RES
+         ,XTA , D005
+         ,ATX , SB
+         ,XTA , D051
+         ,ATX , SB+1
+         ,XTA , D052
+         ,*53 , 23B
+      12 ,VJM , PRINT
+         ,XTA , D053
+         ,ATX , RES
+         ,XTA , D054
+       9 ,VTM , -5
+      12 ,VJM , PEEK
+         ,XTA , D055
+         ,ATX , RES
+         ,XTA , D056
+       9 ,VTM , -2
+      12 ,VJM , PEEK
+         ,XTA , D057
+         ,ATX , RES
+         ,XTA , D005
+         ,ATX , SB
+         ,XTA , D051
+         ,ATX , SB+1
+         ,XTA , D052
+         ,*53 , 23B
+      12 ,VJM , PRINT
+         ,XTA , D058
+         ,ATX , RES
+         ,XTA , D005
+         ,ATX , SB
+         ,XTA , D059
+         ,ATX , SB+1
+         ,XTA , D052
+         ,*53 , 23B
+      12 ,VJM , PRINT
+         ,XTA , D060
+         ,ATX , RES
+         ,XTA , D005
+         ,ATX , SB
+         ,XTA , D061
+         ,ATX , SB+1
+         ,XTA , D062
+         ,*53 , 23B
+      12 ,VJM , PRINT
+         ,XTA , D063
+         ,ATX , RES
+         ,XTA , D054
+       9 ,VTM , -5
+      12 ,VJM , PEEK
+         ,XTA , D064
+         ,ATX , RES
+         ,XTA , D056
+       9 ,VTM , -2
+      12 ,VJM , PEEK
+         ,XTA , D065
+         ,ATX , RES
+         ,XTA , D007
+         ,ATX , SB
+         ,XTA , D066
+         ,ATX , SB+1
+         ,XTA , D004
+         ,*53 , 23B
+      12 ,VJM , PRINT
+         ,XTA , D067
+         ,ATX , RES
+         ,XTA , D054
+       9 ,VTM , -5
+      12 ,VJM , PEEK
+         ,XTA , D068
+         ,ATX , RES
+         ,XTA , D007
+         ,ATX , SB
+         ,XTA , D069
+         ,ATX , SB+1
+         ,XTA , D052
+         ,*53 , 23B
+      12 ,VJM , PRINT
+         ,XTA , D070
+         ,ATX , RES
+         ,XTA , D071
+         ,ATX , SB
+         ,XTA , D072
+         ,ATX , SB+1
+         ,XTA , D052
+         ,*53 , 23B
+      12 ,VJM , PRINT
+         ,XTA , D073
+         ,ATX , RES
+         ,XTA , D005
+         ,ATX , SB
+         ,XTA , D074
+         ,ATX , SB+1
+         ,XTA , D052
+         ,*53 , 23B
+      12 ,VJM , PRINT
+         ,XTA , D075
+         ,ATX , RES
+         ,XTA , D005
+         ,ATX , SB
+         ,XTA , D076
+         ,ATX , SB+1
+         ,XTA , D052
+         ,*53 , 23B
+      12 ,VJM , PRINT
+         ,XTA , D077
+         ,ATX , RES
+      13 ,VTM , BUF
+         ,XTA , D007
+         ,*53 , 36B
+      12 ,VJM , PRINT
+         ,XTA , D078
+         ,ATX , RES
+      13 ,VTM , BUF
+         ,XTA , D005
+         ,*53 , 16B
+      12 ,VJM , PRINT
+         ,XTA , D079
+         ,ATX , RES
+         ,XTA , D005
+         ,ATX , SB
+         ,XTA , D080
+         ,ATX , SB+1
+         ,XTA , D081
+         ,*53 , 45B
+      12 ,VJM , PRINT
+         ,XTA , D082
+         ,ATX , RES
+         ,XTA , D005
+         ,ATX , SB
+         ,XTA , D080
+         ,ATX , SB+1
+         ,XTA , D081
+         ,*53 , 45B
+      12 ,VJM , PRINT
+         ,XTA , D083
+         ,ATX , RES
+         ,XTA , D005
+         ,ATX , SB
+         ,XTA , D080
+         ,ATX , SB+1
+         ,XTA , D084
+         ,*53 , 45B
+      12 ,VJM , PRINT
+      11 ,VTM , RB
+      12 ,VJM , SHOW12
+      11 ,VTM , TP
+      12 ,VJM , SHOW12
+         ,XTA , D085
+         ,ATX , RES
+         ,XTA , D054
+       9 ,VTM , -5
+      12 ,VJM , PEEK
+         ,XTA , D086
+         ,ATX , RES
+      13 ,VTM , BUF
+         ,XTA , D005
+         ,*53 , 16B
+      12 ,VJM , PRINT
+         ,XTA , D087
+         ,ATX , RES
+      13 ,VTM , BUF
+         ,XTA , D052
+         ,*53 , 41B
+      12 ,VJM , PRINT
+         ,XTA , D088
+         ,ATX , RES
+      13 ,VTM , BUF
+         ,XTA , D005
+         ,*53 , 16B
+      12 ,VJM , PRINT
+      14 ,VTM , 30000B
+         ,XTA , D089
+      14 ,ATX ,
+         ,XTA , D090
+         ,ATX , RES
+         ,XTA , D005
+         ,ATX , BUF+0
+         ,XTA , D091
+         ,ATX , BUF+1
+         ,XTA , D005
+         ,ATX , BUF+2
+         ,XTA , D005
+         ,ATX , BUF+3
+      13 ,VTM , BUF
+         ,XTA , D007
+         ,*53 , 35B
+      12 ,VJM , PRINT
+      11 ,VTM , 30000B
+      12 ,VJM , SHOW4
+         ,XTA , D092
+         ,ATX , RES
+         ,XTA , D093
+       9 ,VTM , 0
+      12 ,VJM , PEEK
+         ,XTA , D094
+         ,ATX , RES
+         ,XTA , D005
+         ,ATX , BUF+0
+         ,XTA , D095
+         ,ATX , BUF+1
+         ,XTA , D005
+         ,ATX , BUF+2
+         ,XTA , D005
+         ,ATX , BUF+3
+      13 ,VTM , BUF
+         ,XTA , D007
+         ,*53 , 35B
+      12 ,VJM , PRINT
+         ,XTA , D096
+         ,ATX , RES
+         ,XTA , D097
+       9 ,VTM , 0
+      12 ,VJM , PEEK
+         ,XTA , D098
+         ,ATX , RES
+         ,XTA , D005
+         ,ATX , BUF+0
+         ,XTA , D095
+         ,ATX , BUF+1
+         ,XTA , D005
+         ,ATX , BUF+2
+         ,XTA , D005
+         ,ATX , BUF+3
+      13 ,VTM , BUF
+         ,XTA , D007
+         ,*53 , 35B
+      12 ,VJM , PRINT
+      11 ,VTM , 30000B
+      12 ,VJM , SHOW4
+         ,XTA , D099
+         ,ATX , RES
+         ,XTA , D005
+         ,ATX , BUF+0
+         ,XTA , D005
+         ,ATX , BUF+1
+         ,XTA , D005
+         ,ATX , BUF+2
+         ,XTA , D100
+         ,ATX , BUF+3
+      13 ,VTM , BUF
+         ,XTA , D007
+         ,*53 , 35B
+      12 ,VJM , PRINT
+         ,XTA , D101
+         ,ATX , RES
+         ,XTA , D005
+         ,ATX , BUF+0
+         ,XTA , D102
+         ,ATX , BUF+1
+         ,XTA , D005
+         ,ATX , BUF+2
+         ,XTA , D005
+         ,ATX , BUF+3
+      13 ,VTM , BUF
+         ,XTA , D007
+         ,*53 , 35B
+      12 ,VJM , PRINT
+         ,XTA , D103
+         ,ATX , RES
+         ,XTA , D005
+         ,ATX , BUF+0
+         ,XTA , D102
+         ,ATX , BUF+1
+         ,XTA , D005
+         ,ATX , BUF+2
+         ,XTA , D005
+         ,ATX , BUF+3
+      13 ,VTM , BUF
+         ,XTA , D007
+         ,*53 , 35B
+      12 ,VJM , PRINT
+         ,XTA , D104
+         ,ATX , RES
+      13 ,VTM , 76000B
+         ,XTA , D007
+         ,*53 , 35B
+      12 ,VJM , PRINT
+         ,XTA , D105
+         ,ATX , RES
+      13 ,VTM , BUF
+         ,XTA , D007
+         ,*53 , 36B
+      12 ,VJM , PRINT
+         ,XTA , D106
+         ,ATX , RES
+      13 ,VTM , 20B
+         ,XTA , D007
+         ,*53 , 37B
+      12 ,VJM , PRINT
+         ,XTA , D107
+         ,ATX , RES
+      13 ,VTM , 40020B
+         ,XTA , D007
+         ,*53 , 37B
+      12 ,VJM , PRINT
+         ,XTA , D108
+         ,ATX , RES
+      13 ,VTM , 30B
+         ,XTA , D007
+         ,*53 , 37B
+      12 ,VJM , PRINT
+         ,XTA , D109
+         ,ATX , RES
+      13 ,VTM , 40030B
+         ,XTA , D007
+         ,*53 , 37B
+      12 ,VJM , PRINT
+         ,XTA , D110
+         ,ATX , RES
+      13 ,VTM , 0B
+         ,XTA , D007
+         ,*53 , 37B
+      12 ,VJM , PRINT
+         ,XTA , D111
+         ,ATX , RES
+      13 ,VTM , 77B
+         ,XTA , D007
+         ,*53 , 37B
+      12 ,VJM , PRINT
+         ,XTA , D112
+         ,ATX , RES
+      13 ,VTM , 10030B
+         ,XTA , D007
+         ,*53 , 37B
+      12 ,VJM , PRINT
+         ,XTA , D113
+         ,ATX , RES
+      13 ,VTM , DFL+9
+         ,XTA , D007
+         ,*62 , 63B
+      12 ,VJM , PRINT
+         ,XTA , D114
+         ,ATX , RES
+         ,XTA , D015
+         ,ATX , BUF+0
+      13 ,VTM , BUF
+         ,XTA , D007
+         ,*62 , 64B
+      12 ,VJM , PRINT
+         ,XTA , D115
+         ,ATX , RES
+      13 ,VTM , BUF
+         ,XTA , D007
+         ,*53 , 31B
+      12 ,VJM , PRINT
+         ,XTA , D116
+         ,*50 , 7700B
+         ,XTA , D117
+         ,ATX , RES
+         ,XTA , D116
+         ,ATX , BUF+0
+      13 ,VTM , BUF
+         ,XTA , D007
+         ,*53 , 32B
+      12 ,VJM , PRINT
+         ,XTA , D020
+         ,*50 , 7700B
+         ,XTA , D118
+         ,ATX , RES
+      13 ,VTM , BUF
+         ,XTA , D005
+         ,*62 , 101B
+      12 ,VJM , PRINT
+         ,XTA , D119
+         ,ATX , RES
+      13 ,VTM , BUF
+         ,XTA , D007
+         ,*62 , 65B
+      12 ,VJM , PRINT
+         ,XTA , D120
+         ,ATX , RES
+      13 ,VTM , BUF
+         ,XTA , D005
+         ,*53 , 16B
+      12 ,VJM , PRINT
+         ,XTA , DFL+4
+         ,AAX , D121
+         ,ATX , DFL+4
+      11 ,VTM , DFL
+      12 ,VJM , SHOW12
+         ,XTA , D122
+         ,ATX , RES
+      13 ,VTM , BUF
+         ,XTA , D007
+         ,*53 , 31B
+      12 ,VJM , PRINT
+         ,XTA , D123
+         ,ATX , RES
+      13 ,VTM , BUF
+         ,XTA , D007
+         ,*53 , 30B
+      12 ,VJM , PRINT
+         ,XTA , D124
+         ,ATX , RES
+      13 ,VTM , BUF
+         ,XTA , D007
+         ,*53 , 33B
+      12 ,VJM , PRINT
+         ,XTA , D125
+         ,*50 , 7700B
+         ,XTA , D126
+         ,ATX , RES
+      13 ,VTM , BUF
+         ,XTA , D007
+         ,*53 , 33B
+      12 ,VJM , PRINT
+         ,XTA , D127
+         ,ATX , RES
+      13 ,VTM , BUF
+         ,XTA , D007
+         ,*53 , 24B
+      12 ,VJM , PRINT
+         ,*74 ,
+ PRINT:  ,ATX , RES+1
+         ,*64 , D128
+      12 ,UJ  ,
+ PEEK:   ,ATX , WRD+1
+       8 ,VTM , BUF
+ PK:     ,ITA , 8
+         ,ASN , 64-15
+         ,AOX , WRD+1
+         ,ATX , WRD
+      13 ,VTM , WRD
+         ,XTA , D007
+         ,*62 , 52B
+         ,XTA , WRD+1
+         ,ARX , D052
+         ,ATX , WRD+1
+       8 ,UTM , 1
+       9 ,VLM , PK
+      11 ,VTM , BUF
+         ,XTA , RES
+         ,ATX , RES+1
+         ,UJ  , SHOW12
+ SHOW12: ,BSS ,
+      10 ,VTM , -11
+ SH12:   ,BSS ,
+      11 ,XTA ,
+      10 ,ATX , VIEW+11
+      11 ,UTM , 1
+      10 ,VLM , SH12
+         ,*64 , D129
+      12 ,UJ  ,
+ SHOW4:  ,BSS ,
+      10 ,VTM , -3
+ SH4:   ,BSS ,
+      11 ,XTA ,
+      10 ,ATX , VIEW+3
+      11 ,UTM , 1
+      10 ,VLM , SH4
+         ,*64 , D130
+      12 ,UJ  ,
+         ,*74 ,
+ D001:   ,LOG , 6000000000000000
+ D002:   ,LOG , 0000000000600000
+ D003:   ,LOG , 0000000000200000
+ D004:   ,LOG , 0000000000000002
+ D005:   ,LOG , 0000000000000000
+ D006:   ,LOG , 0001000053000024
+ D007:   ,LOG , 2031463000000000
+ D008:   ,LOG , 0002000053000024
+ D009:   ,LOG , 0000000000000056
+ D010:   ,LOG , 0003000053000024
+ D011:   ,LOG , 0000000000000055
+ D012:   ,LOG , 0004000053000036
+ D013:   ,LOG , 0005000053000036
+ D014:   ,LOG , 0006000053000034
+ D015:   ,LOG , 0000000077777777
+ D016:   ,LOG , 0007000053000024
+ D017:   ,LOG , 0010000053000034
+ D018:   ,LOG , 0011000053000032
+ D019:   ,LOG , 0012000053000032
+ D020:   ,LOG , 0000000000000006
+ D021:   ,LOG , 0013000053000032
+ D022:   ,LOG , 4000000000000002
+ D023:   ,LOG , 0014000053000036
+ D024:   ,LOG , 0015000053000036
+ D025:   ,LOG , 0016000053000032
+ D026:   ,LOG , 0000000001000000
+ D027:   ,LOG , 0017000053000036
+ D028:   ,LOG , 0020000053000042
+ D029:   ,LOG , 0021000053000024
+ D030:   ,LOG , 0022000053000040
+ D031:   ,LOG , 0023000053000024
+ D032:   ,LOG , 0024000053000043
+ D033:   ,LOG , 0025000053000024
+ D034:   ,LOG , 0026000053000043
+ D035:   ,LOG , 0027000053000043
+ D036:   ,LOG , 0030000053000024
+ D037:   ,LOG , 0031000053000032
+ D038:   ,LOG , 0000000000000010
+ D039:   ,LOG , 0032000053000031
+ D040:   ,LOG , 0033000053000031
+ D041:   ,LOG , 0034000052001001
+ D042:   ,LOG , 4000010000001001
+ D043:   ,LOG , 0035000053000032
+ D044:   ,LOG , 0000000000000020
+ D045:   ,LOG , 0036000052001001
+ D046:   ,LOG , 0037000053000047
+ D047:   ,LOG , 0040000053000030
+ D048:   ,LOG , 0041000053000030
+ D049:   ,LOG , 0042000053000047
+ D050:   ,LOG , 0043000053000023
+ D051:   ,LOG , 0004000013400001
+ D052:   ,LOG , 0000000000000001
+ D053:   ,LOG , 0044000052001041
+ D054:   ,LOG , 4000010000001041
+ D055:   ,LOG , 0045000052001061
+ D056:   ,LOG , 4000010000001061
+ D057:   ,LOG , 0046000053000023
+ D058:   ,LOG , 0047000053000023
+ D059:   ,LOG , 0003000013400002
+ D060:   ,LOG , 0050000053000023
+ D061:   ,LOG , 0001000153400002
+ D062:   ,LOG , 0000000100000001
+ D063:   ,LOG , 0051000052001041
+ D064:   ,LOG , 0052000052001061
+ D065:   ,LOG , 0053000053000023
+ D066:   ,LOG , 0002000040000002
+ D067:   ,LOG , 0054000052001041
+ D068:   ,LOG , 0055000053000023
+ D069:   ,LOG , 0001000053400002
+ D070:   ,LOG , 0056000053000023
+ D071:   ,LOG , 3567356700000000
+ D072:   ,LOG , 0001000013400002
+ D073:   ,LOG , 0057000053000023
+ D074:   ,LOG , 0001000013400003
+ D075:   ,LOG , 0060000053000023
+ D076:   ,LOG , 0001000013400000
+ D077:   ,LOG , 0061000053000036
+ D078:   ,LOG , 0062000053000016
+ D079:   ,LOG , 0063000053000045
+ D080:   ,LOG , 0001000000000000
+ D081:   ,LOG , 1340000113600001
+ D082:   ,LOG , 0064000053000045
+ D083:   ,LOG , 0065000053000045
+ D084:   ,LOG , 1360000113400002
+ D085:   ,LOG , 0066000052001041
+ D086:   ,LOG , 0067000053000016
+ D087:   ,LOG , 0070000053000041
+ D088:   ,LOG , 0071000053000016
+ D089:   ,LOG , 0000000000004242
+ D090:   ,LOG , 0072000053000035
+ D091:   ,LOG , 0000005400000000
+ D092:   ,LOG , 0073000052030000
+ D093:   ,LOG , 4000010000030000
+ D094:   ,LOG , 0074000053000035
+ D095:   ,LOG , 0000007300000000
+ D096:   ,LOG , 0075000052066000
+ D097:   ,LOG , 4000010000066000
+ D098:   ,LOG , 0076000053000035
+ D099:   ,LOG , 0077000053000035
+ D100:   ,LOG , 0000007500000000
+ D101:   ,LOG , 0100000053000035
+ D102:   ,LOG , 0000004000000000
+ D103:   ,LOG , 0101000053000035
+ D104:   ,LOG , 0102000053000035
+ D105:   ,LOG , 0103000053000036
+ D106:   ,LOG , 0104000053000037
+ D107:   ,LOG , 0105000053000037
+ D108:   ,LOG , 0106000053000037
+ D109:   ,LOG , 0107000053000037
+ D110:   ,LOG , 0110000053000037
+ D111:   ,LOG , 0111000053000037
+ D112:   ,LOG , 0112000053000037
+ D113:   ,LOG , 0113000062000063
+ D114:   ,LOG , 0114000062000064
+ D115:   ,LOG , 0115000053000031
+ D116:   ,LOG , 0000000000000004
+ D117:   ,LOG , 0116000053000032
+ D118:   ,LOG , 0117000062000101
+ D119:   ,LOG , 0120000062000065
+ D120:   ,LOG , 0121000053000016
+ D121:   ,LOG , 7777777700000000
+ D122:   ,LOG , 0122000053000031
+ D123:   ,LOG , 0123000053000030
+ D124:   ,LOG , 0124000053000033
+ D125:   ,LOG , 0000000000000024
+ D126:   ,LOG , 0125000053000033
+ D127:   ,LOG , 0126000053000024
+ D128:    ,   , RES
+          ,   , RES+1
+         ,LOG , 1000002040240003
+ D129:    ,   , VIEW
+          ,   , VIEW+11
+         ,LOG , 1000002040240003
+ D130:    ,   , VIEW
+          ,   , VIEW+3
+         ,LOG , 1000002040240003
+ VIEW:   ,BSS , 12
+ BUF:    ,BSS , 12
+ RES:    ,BSS , 2
+ WRD:    ,BSS , 2
+ DFL:    ,BSS , 24
+ RB:     ,BSS , 12
+ SB:     ,LOG , 4000
+         ,LOG , 4001
+         ,LOG , 4002
+         ,LOG , 4003
+         ,LOG , 4004
+         ,LOG , 4005
+         ,LOG , 4006
+         ,LOG , 4007
+ TP:     ,BSS , 12
+         ,END ,
+*EXECUTE
+*END FILE
+ЕКОНЕЦ

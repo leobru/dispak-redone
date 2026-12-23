@@ -31,6 +31,7 @@ MAP = {  # модуль: тесты; job (загрузка и задача) ид
     **dict.fromkeys(["ek2", "ek3", "ek4", "ek5", "ek6", "ekst"], ["ek"]),
     "ekgdr": ["gdr1", "p-pz"],
     "kanal": ["gdr2", "p-pz"],
+    "proces": ["ev", "p-pe", "p-pz"],
     **dict.fromkeys(["gens", "gens1", "gens2"], []),  # генерация: tools/genscfg.sh
 }
 OK = "build/ok"
