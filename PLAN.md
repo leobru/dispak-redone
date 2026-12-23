@@ -506,6 +506,10 @@ address of their own in `rvs.src` and are packed one after another behind
 below its `СТАРТ '75370'`, and the job ended with «ДАЙ ТРАКТЫ». The 12 words
 are therefore one reserve at the end of ДИСКИ's code (`пам 12`, before the
 constant pool).
+(Superseded: the shift itself was harmless, РВС relocates the entry labels. What broke
+was БОЭК1 and ВЗУ using the addresses of РЕЗАРХ's constants `Е18П13` and `КСБФИЗ` as
+numeric indices. These are now label differences and the reserve is gone, see
+`errors.md`.)
 
 Result: 215 ДИСКИ labels move by up to 12 words (the ДИСКИ entries in
 `labels.base` are rebased); its importers are relinked; РЕЗАРХ and ДИСКИ's

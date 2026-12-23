@@ -18,11 +18,19 @@ import sys
 image, tabs, run = map(os.path.abspath, sys.argv[1:4])
 sim = os.path.dirname(os.path.abspath(__file__))
 sym = {}
+# Модули группы КАЧКИ РВС кладет подряд, адрес в их СТАРТ - только для листинга.
+shift, addr = {}, None
+for name in ("kachka", "kit", "gruppa", "diski", "rezarkh"):
+    text = open(f"{tabs}/../lst/{name}.lst", encoding="utf-8", errors="replace").read()
+    start, length = (int(re.search(rf"{key}=([0-7]+)", text)[1], 8) for key in ("НАМ", "ДЛИНА ПРОГ"))
+    addr = start if addr is None else addr
+    shift[name] = addr - start
+    addr += length
 for name in ("sostav", "kit", "visp", "vzu", "disp70", "rezarkh"):
     for line in open(f"{tabs}/{name}.tab", encoding="utf-8", errors="replace"):
         f = line.split()
         if len(f) >= 3 and re.fullmatch("[0-7]{5}", f[0]) and f[0] != "00000":
-            sym[f[2]] = int(f[0], 8)
+            sym[f[2]] = int(f[0], 8) + shift.get(name, 0)
 
 
 def e(n):
@@ -130,6 +138,7 @@ def memory(kusw, o):
     m[sym["ТУСП"] + 0o37] = IPZ
     m[sym["НЗАД"]] = TASK
     m[sym["ВРЕМЯ"]] = 0o1234567
+    m[sym["ГУС"]] = GUS
     m[sym["ИНФСЛП"] + GUS] = kusw
     for c in ("СЕМАРХ", "ШКЭ70А", "ШМАРС"):
         m[sym[c]] = 0
@@ -157,7 +166,9 @@ ENTER = ["d 6 1", "d 5 10", "set cpu req", f"break {sym['АНВО1Е'] + 2:o}", 
          f"ex -o {sym['КЛЮЧАР']:o}"]
 v = values(simulate(ENTER, "0").split("#### START")[1])
 num = {int(a, 8): int(w.replace(" ", ""), 8) for a, w in v.items() if re.fullmatch("[0-7]+", a)}
-GUS, KEY = num[sym["ГУС"]], num[sym["КЛЮЧАР"]]
+# В старших разрядах ГУСа бывают признаки: на загруженной машине остановка
+# приходится на другой Э70
+GUS, KEY = num[sym["ГУС"]] & 0o77777, num[sym["КЛЮЧАР"]]
 # ИНФСЛП - адрес, совпадающий со смещением в ИПЗ
 assert KEY and GUS and not TAF <= GUS < IPZ + 1024, (v, sym["ГУС"])
 
@@ -171,7 +182,8 @@ for name, k, o in CASES:
     ex += [f"echo #### {name}"] + [f"d {a:o} {w:o}" for a, w in m.items() if a not in range(TAF, IPZ) or prev.get(a) != w or a >= TAF + CAT]
     prev = m
     ex += [f"d {r} {0o1000 + i:o}" for i, r in enumerate(REGS[1:-3], 1)]
-    ex += [f"d M16 {GUS:o}", "d M27 1111", "d M33 2222", f"d {sym['И15']:o} 3333", f"d pc {sym['Э70АРХ']:o}", "step 3000",
+    ex += [f"d M16 {GUS:o}", "d M27 1111", "d M33 2222", f"d {sym['И15']:o} 3333", "d M21 2003", "d MGRP 0", "d GRP 0",
+           f"d pc {sym['Э70АРХ']:o}", "step 3000",
            "echo ==", "ex pc"] + [f"ex {r}" for r in REGS]
     ex += [f"ex -o {sym['ИНФСЛП'] + GUS:o}", f"ex -o {sym['ШКЭ70А']:o}", f"ex -o {TAF + DSC:o}-{TAF + DSC + 3:o}"]
 out = simulate(ex, "1")
