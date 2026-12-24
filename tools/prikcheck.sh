@@ -15,6 +15,10 @@
 #   sim/pe.scr              - функции Э53 над подчиненной задачей (sim/pedeck.py)
 #   sim/kz.scr              - конец задачи: КЗ и КЗ1 (sim/kzdeck.py)
 #   sim/bon.scr             - разбор директив БОНБОТом
+#   sim/per.scr, per2.scr ... per4.scr, pertele.scr - перехват вывода (ПЕРЕХ, sim/perdeck.py) с
+#                             архивом: диски делает tools/mkarch.py в build/arch
+#                             (с IMAGE - build/arch-image), сравнивается и
+#                             записанное в области (tools/regions.py)
 #   tools/prikcheck.sh         - прогон и сравнение
 #   tools/prikcheck.sh --save  - прогон и запись эталонов
 # IMAGE=образ - вместо build/2053.bin; ONLY="upr upr2" - только эти сценарии;
@@ -22,16 +26,23 @@
 cd "$(dirname "$0")/.." || exit 1
 top=$PWD
 all=${ONLY:-prik prik2 upr upr2 upr3 consul consul2 tele teletype tele-as tele-vidi tele-consul \
-    tele-pult-e tele-as-e tele-tmgu tele-tmgu-e tele-tmgu-d tele-tmgu-r tele-as-r pz pe kz bon}
+    tele-pult-e tele-as-e tele-tmgu tele-tmgu-e tele-tmgu-d tele-tmgu-r tele-as-r pz pe kz bon per per2 per3 per4 pertele}
 [ "$1" != --list ] || { echo $all; exit 0; }
 dir() { [ "$1" = prik ] && echo "$top/sim/run" || echo "$top/build/run-$1"; }
+case " $all " in *" per"*)
+    arch=$top/build/arch${IMAGE:+-image}
+    mkdir -p build/tmp
+    python3 tools/mkarch.py --image "${IMAGE:-build/2053.bin}" --out $arch > build/tmp/mkarch.log || {
+        cat build/tmp/mkarch.log; echo "### PRIK FAILED (ARCH)"; exit 1; } ;;
+esac
 pids=
 for s in $all; do
+    ARCH=; case $s in per*) ARCH=$arch ;; esac
     tty=; scr=$s; type=
     case $s in *-e) type=Э ;; *-d) type=D ;; *-r) type=Р ;; esac
     case $s in tele-*) tty=${s#tele-}; tty=${tty%-?}; scr=tele ;; teletype) tty=tt ;; esac
     [ "$tty" != pult ] || tty=
-    TYPE=$type TTY=$tty RUNDIR=$(dir $s) sim/prik.sh sim/$scr.scr > /dev/null & pids="$pids $!"
+    ARCH=$ARCH TYPE=$type TTY=$tty RUNDIR=$(dir $s) sim/prik.sh sim/$scr.scr > /dev/null & pids="$pids $!"
 done
 ok=1
 for p in $pids; do wait $p || ok=0; done
@@ -39,11 +50,15 @@ for p in $pids; do wait $p || ok=0; done
 for s in $all; do
     d=$(dir $s)
     [ "${s#consul}" != "$s" ] && tools/conslog.py $d > $d/conslog.txt
+    # M= в сообщениях КЗ и ОЗ зависит от того, что успел напечатать АЦПУ
+    case $s in per*) sed -i 's/ M=[0-9]*$/ M=*/' $d/prik.norm; tools/regions.py $arch/2054.bin $d/2054.bin > $d/regions.txt ;; esac
     if [ "$1" = --save ]; then
         cp $d/prik.norm sim/$s.ref; cp $d/output.norm sim/$s-out.ref
         [ "${s#consul}" != "$s" ] && cp $d/conslog.txt sim/$s-log.ref
+        case $s in per*) cp $d/regions.txt sim/$s-reg.ref ;; esac
         continue
     fi
+    case $s in per*) diff sim/$s-reg.ref $d/regions.txt || ok=0 ;; esac
     diff sim/$s.ref $d/prik.norm || ok=0
     [ "${s#consul}" = "$s" ] || diff sim/$s-log.ref $d/conslog.txt || ok=0
     diff sim/$s-out.ref $d/output.norm > /dev/null || {

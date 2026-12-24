@@ -1,0 +1,25 @@
+# Перехват вывода в область (ПЕРЕХ; задачи - sim/perdeck.py, архив - tools/mkarch.py):
+# созданная область и две в одну минуту (подмена знака в имени), своя, с паролем,
+# мала; неразмеченный файл.
+СМЕ 1
+ДАТ 1912
+ВРЕ 1200
+@step 100000000
+@job per_baca.job 40000000
+@job per_baca.job 40000000
+@step 60000000
+@job per_bac.job 60000000
+@step 60000000
+@job per_pa.job 60000000
+@step 60000000
+@job per_raw.job 60000000
+@step 60000000
+@job per_pt.job 60000000
+@step 60000000
+@job per_pt.job 60000000
+@step 60000000
+@job per_secret.job 60000000
+@step 60000000
+@onl
+@step 200000000
+ВЦП 40

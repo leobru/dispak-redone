@@ -26,7 +26,7 @@ MAP = {  # модуль: тесты; job (загрузка и задача) ид
     **dict.fromkeys(["bonbot", "nerot"],  # НЕРОТ зовет только БОНБОТ
                     TELE + ["p-bon", "p-prik*", "p-consul*", "p-upr*", "as", "tmgu", "cons", "term"]),
     "e71tk": TELE,
-    "rezarkh": ["rezarkh"],
+    "rezarkh": ["rezarkh", "p-per*"],
     "avml": ["avm"], "avmd": ["avm"],
     **dict.fromkeys(["nombob", "stat1s", "stat2s", "smena1", "smena2", "smena3"], ["stat"]),
     "bop": ["bop"], "bop2": ["bop"],
@@ -36,6 +36,7 @@ MAP = {  # модуль: тесты; job (загрузка и задача) ид
     "kanal": ["gdr2", "p-pz"],
     "proces": ["ev", "p-pe", "p-pz"],
     "kz": ["p-kz", "p-pe", "p-pz"], "kz1": ["p-kz", "p-pe", "p-pz"],
+    "perekh": ["p-per*"],
     **dict.fromkeys(["gens", "gens1", "gens2"], []),  # генерация: tools/genscfg.sh
 }
 OK = "build/ok"

@@ -27,6 +27,12 @@ for d in krab2063 sbor2048 svs2048 alt2048; do
     cp "$disks/$d.bin" "$run/"
 done
 cp "$here/boot_dispak.b6" "$run/"
+# ARCH=каталог (tools/mkarch.py) - 2053 с архивом и том архива на md03; на md04 -
+# 2113 с программой ARFA (sim/arch.scr).
+if [ -n "$ARCH" ]; then
+    cp "$ARCH/2053.bin" "$ARCH/2054.bin" "$disks/svs2113.bin" "$run/"
+fi
 cp "$ini" "$run/boot.ini"
+[ -z "$ARCH" ] || sed -i 's/^attach -e md07 .*/&\nattach -e md03 2054.bin\nattach -e md04 svs2113.bin/' "$run/boot.ini"
 cd "$run"
 
