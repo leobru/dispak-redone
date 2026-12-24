@@ -43,6 +43,7 @@ MAP = {  # модуль: тесты; job (загрузка и задача) ид
     # база ввода: оба стенда, задачи со стандартным паспортом и от другой задачи
     "v1k": ["mass", "pass", "bop", "p-pz", "p-pe", "p-kz", "p-per*", "p-prik*", "p-upr*", "p-tele", "rezarkh"],
     "avrasp": ["av", "ev", "p-pz", "p-pe", "p-kz", "p-per*", "p-upr*", "p-tele"],
+    "robot": ["p-rob", "p-dn*", "p-kz", "p-pz", "p-per*", "bop", "av"],  # печать с буфера есть везде
     # запуск задач с терминала и Э50 7710
     **{m: ["p-pusk*", "p-ep", "p-rasp", "p-tele*", "p-teletype", "p-pertele", "p-bon"] for m in ("puskach", "skor1", "skor2")},
     "dnepr": ["p-dn*", "p-upr*"], "bop1": ["bop", "p-dn*"],

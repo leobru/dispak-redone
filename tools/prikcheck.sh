@@ -18,6 +18,9 @@
 #   sim/ep.scr              - Э50 7710: запуск задачи с буфера ввода (sim/epdeck.py)
 #   sim/rasp.scr            - терминальное расписание, том build/rasp.bin
 #                             (с IMAGE - build/rasp-image.bin) делает tools/mkrasp.py
+#   sim/rob.scr             - печать с буфера вывода: сбой АЦПУ, ПОВ, ПРО, СБО (РОБОТ,
+#                             sim/robdeck.py); образ с АЦПУ ЕС build/es.bin (с IMAGE -
+#                             build/es-image.bin) делает sim/esprn.py
 #   sim/bon.scr             - разбор директив БОНБОТом
 #   sim/per.scr, per2.scr ... per4.scr, pertele.scr - перехват вывода (ПЕРЕХ, sim/perdeck.py) с
 #                             архивом: диски делает tools/mkarch.py в build/arch
@@ -32,7 +35,7 @@
 cd "$(dirname "$0")/.." || exit 1
 top=$PWD
 all=${ONLY:-prik prik2 upr upr2 upr3 consul consul2 tele teletype tele-as tele-vidi tele-consul \
-    tele-pult-e tele-as-e tele-tmgu tele-tmgu-e tele-tmgu-d tele-tmgu-r tele-as-r pz pe kz bon per per2 per3 per4 pertele dn dn2 pusk pusk2 ep rasp}
+    tele-pult-e tele-as-e tele-tmgu tele-tmgu-e tele-tmgu-d tele-tmgu-r tele-as-r pz pe kz bon per per2 per3 per4 pertele dn dn2 pusk pusk2 ep rasp rob}
 [ "$1" != --list ] || { echo $all; exit 0; }
 dir() { [ "$1" = prik ] && echo "$top/sim/run" || echo "$top/build/run-$1"; }
 case " $all " in *" per"*|*" dn"*)
@@ -43,10 +46,12 @@ case " $all " in *" per"*|*" dn"*)
 esac
 rasp=$top/build/rasp${IMAGE:+-image}.bin
 case " $all " in *" rasp "*) python3 tools/mkrasp.py "${IMAGE:-build/2053.bin}" $rasp || { echo "### PRIK FAILED (RASP)"; exit 1; } ;; esac
+es=$top/build/es${IMAGE:+-image}.bin
+case " $all " in *" rob "*) python3 sim/esprn.py "${IMAGE:-build/2053.bin}" $es || { echo "### PRIK FAILED (ES)"; exit 1; } ;; esac
 image=$IMAGE
 pids=
 for s in $all; do
-    IMAGE=$image; [ $s != rasp ] || IMAGE=$rasp
+    IMAGE=$image; [ $s != rasp ] || IMAGE=$rasp; [ $s != rob ] || IMAGE=$es
     ARCH=; case $s in per*|dn*) ARCH=$arch ;; esac
     tty=; scr=$s; type=
     case $s in *-e) type=Э ;; *-d) type=D ;; *-r) type=Р ;; esac

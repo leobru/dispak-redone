@@ -1,0 +1,43 @@
+# Выдача на АЦПУ ЕС с буфера вывода (РОБОТ; задачи - sim/robdeck.py, образ с А0ЕС ДА -
+# sim/esprn.py): АЦПУ не готово посреди печати, повтор зоны (ПОВ), снова не готово,
+# пропуск выдачи (ПРО), снова не готово, возврат заявки в очередь (СБО), подключение
+# (ДАЙ); очередь заявок - НОМВ. Моменты заданы числом команд.
+@simh detach prn0
+@simh set prn0 es
+@simh attach -n prn0 output.txt
+СМЕ 1
+ДАТ 1912
+ВРЕ 1200
+@step 100000000
+@job rob1.job 40000000
+@job rob2.job 40000000
+@job rob3.job 40000000
+НОМВ
+@simh d 6 10
+@simh d 5 1
+@simh set cpu req
+@step 2500000
+@simh detach prn0
+@step 20000000
+НОМВ
+@simh attach -a prn0 output.txt
+@pace 3000000
+ПОВ А0
+@simh detach prn0
+@pace 20000000
+@step 20000000
+НОМВ
+@simh attach -a prn0 output.txt
+@pace 3000000
+ПРО А0
+@step 1000000
+@simh detach prn0
+@pace 20000000
+@step 20000000
+НОМВ
+СБО А0
+НОМВ
+@simh attach -a prn0 output.txt
+ДАЙ А0
+@step 60000000
+НОМВ
