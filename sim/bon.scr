@@ -1,0 +1,365 @@
+# Разбор директив БОНБОТа. Останов в ПРИКАЗе (окно 34000, метка ВХОД1), когда
+# он переписал разобранное: показать ТР3, ТР4, ТР5, ТР6 (номер приказа).
+СМЕ 1
+ДАТ 1912
+ВРЕ 1200
+@pace 8000000
+@simh break 34067
+НОМ 4199
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+НОМ 41991234
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+НОМВ
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+НОМИ
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+НОМЛ
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+НОМО
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+НОМ
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+КТО
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+КТО 1
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+ПУЛ 5
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+ПУЛ В 1 2 3
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+НОТ 5
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+НОТ
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+ВЦП
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+ВЦП 5
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+ВЦП 1-4,7
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+ДАЙ 1-4,7
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+ДАЙ ЭВМ
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+НЕТ ЭВМ
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+НЕТ ЫЫЫ
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+НЕТ
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+ПРТ 75 3
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+ПРТ 75 31
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+ПРТ 75 3-
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+ОСТ 75
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+СВМ
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+СВМ 5
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+СВД
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+УСТ
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+УСТ 5
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+УСТ 0
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+ЕСМ 1234
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+БОБ 1234
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+АДР 01000
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+АДР 74412
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+ВМГ 40
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+ВМГ
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+ВМД 30
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+ПОР 75
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+ВОС 75
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+КТЧ 75
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+НАЙ 4199
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+ПОД 75
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+УПР 75
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+СПЕ 75
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+ВЫД 75
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+ВКН 75
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+СКВ 75
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+ВЫБ 75
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+ЗРА 1234
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+ЗРА 1234 5
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+ЗРА 123456 77 1
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+КЛК
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+РЕЖ
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+СБВ
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+СБО
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+СБО ПРО
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+ПРО
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+ПРО ЭВМ
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+ПОВ
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+ВРЕ 1210
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+ВРЕ
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+ДАТ 2012
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+СМЕ
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+СМЕ 2
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+ФС5
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+ФС5 1
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+ФС8 1
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+ПАК 3
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+МИН 0,2
+@ex КМИН
+МИН
+@ex КМИН
+КВА
+@ex КМИН
+ПУС
+ИСК
+ВКЛ
+ОПР
+ВЫБ
+АБВ
+СКВ  -75
+@step 20000000

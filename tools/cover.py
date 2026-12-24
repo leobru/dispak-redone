@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Какие команды модуля проходит сценарий директив (sim/prik.sh).
 
-    tools/cover.py МОДУЛЬ [--load АДРЕС] [СЦЕНАРИЙ]
-        прогон, затем список непройденных команд листинга build/lst/МОДУЛЬ.lst
+    tools/cover.py МОДУЛЬ [--load АДРЕС] [СЦЕНАРИЙ...]
+        прогон (несколько сценариев - одновременно, пройденное объединяется;
+        СЦЕНАРИЙ - файл, sim/bon.scr или sim/tele.scr:TTY[:TYPE] - вид
+        терминала, как у sim/prik.sh), затем список непройденных команд
+        листинга build/lst/МОДУЛЬ.lst
     tools/cover.py МОДУЛЬ [--load АДРЕС] --list
         только список по прошлому прогону
 
@@ -58,7 +61,10 @@ def main():
         del args[i:i + 2]
     only_list = "--list" in args
     args = [a for a in args if a != "--list"]
-    scen = os.path.abspath(args[0]) if args else f"{TOP}/sim/prik.scr"
+    scens = args or [f"{TOP}/sim/prik.scr"]
+    for spec in scens:
+        if not os.path.isfile(spec.split(":")[0]):
+            sys.exit(f"cover: нет сценария {spec}")
     base, code = listing(mod)
     shift = (load if load is not None else base) - base
     work = f"{TOP}/build/cover-{mod}"
@@ -68,14 +74,23 @@ def main():
         with open(f"{work}/table", "w") as f:
             for (a, h), c in code.items():
                 f.write(f"{((a + shift) & 0o1777) << 1 | h} {c[0]}\n")
-        out = f"{work}/hit.raw"
-        env = dict(os.environ, BESM6=simulator(), COVER_TAB=f"{work}/table", COVER_OUT=out)
-        subprocess.run([f"{TOP}/sim/prik.sh", scen], env=env, check=True,
-                       stdout=subprocess.DEVNULL)
+        runs = []
+        for i, spec in enumerate(scens):
+            scen, tty, kind = (spec.split(":") + ["", ""])[:3]
+            out = f"{work}/hit{i}.raw"
+            env = dict(os.environ, BESM6=simulator(), COVER_TAB=f"{work}/table", COVER_OUT=out,
+                       TTY=tty, TYPE=kind)
+            if len(scens) > 1:
+                env["RUNDIR"] = f"{TOP}/build/run-cover-{mod}-{i}"
+            runs.append((spec, out, subprocess.Popen([f"{TOP}/sim/prik.sh", os.path.abspath(scen)],
+                                                     env=env, stdout=subprocess.DEVNULL)))
         hit = set()
-        for a, h in map(str.split, open(out)):
-            off = (int(a, 8) - 0o10000 - shift) & 0o1777
-            hit.add((base + off, int(h)))
+        for spec, out, run in runs:
+            if run.wait():
+                sys.exit(f"cover: {spec}: код {run.returncode}")
+            for a, h in map(str.split, open(out)):
+                off = (int(a, 8) - 0o10000 - shift) & 0o1777
+                hit.add((base + off, int(h)))
         open(save, "w").write("".join(f"{a:05o} {h}\n" for a, h in sorted(hit)))
     hit = {(int(a, 8), int(h)) for a, h in (ln.split() for ln in open(save))}
     code = {k: c for k, c in code.items() if c[1]}

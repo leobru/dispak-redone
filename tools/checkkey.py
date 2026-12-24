@@ -22,7 +22,9 @@ MAP = {  # модуль: тесты; job (загрузка и задача) ид
     "upryach": ["p-upr*"],
     "consul": ["p-consul*", "cons"],
     "termas": ["as", "tmgu", "p-tele-as*", "p-tele-tmgu*"],
-    "bonbot": TELE, "e71tk": TELE,
+    # разбор директив - тоже БОНБОТ
+    "bonbot": TELE + ["p-bon", "p-prik*", "p-consul*", "p-upr*", "as", "tmgu", "cons", "term"],
+    "e71tk": TELE,
     "rezarkh": ["rezarkh"],
     "avml": ["avm"], "avmd": ["avm"],
     **dict.fromkeys(["nombob", "stat1s", "stat2s", "smena1", "smena2", "smena3"], ["stat"]),

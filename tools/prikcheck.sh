@@ -14,6 +14,7 @@
 #   sim/pz.scr              - функции Э62 над подчиненной задачей (sim/pzdeck.py)
 #   sim/pe.scr              - функции Э53 над подчиненной задачей (sim/pedeck.py)
 #   sim/kz.scr              - конец задачи: КЗ и КЗ1 (sim/kzdeck.py)
+#   sim/bon.scr             - разбор директив БОНБОТом
 #   tools/prikcheck.sh         - прогон и сравнение
 #   tools/prikcheck.sh --save  - прогон и запись эталонов
 # IMAGE=образ - вместо build/2053.bin; ONLY="upr upr2" - только эти сценарии;
@@ -21,7 +22,7 @@
 cd "$(dirname "$0")/.." || exit 1
 top=$PWD
 all=${ONLY:-prik prik2 upr upr2 upr3 consul consul2 tele teletype tele-as tele-vidi tele-consul \
-    tele-pult-e tele-as-e tele-tmgu tele-tmgu-e tele-tmgu-d tele-tmgu-r tele-as-r pz pe kz}
+    tele-pult-e tele-as-e tele-tmgu tele-tmgu-e tele-tmgu-d tele-tmgu-r tele-as-r pz pe kz bon}
 [ "$1" != --list ] || { echo $all; exit 0; }
 dir() { [ "$1" = prik ] && echo "$top/sim/run" || echo "$top/build/run-$1"; }
 pids=
