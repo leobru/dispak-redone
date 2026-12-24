@@ -27,7 +27,7 @@ make build > build.log 2>&1 || { tail -20 build.log; echo "### BUILD FAILED"; ex
 bad=$(grep -L 'ОШИБОК=0000' build/lst/*.lst)
 [ -z "$bad" ] || { echo "### ASSEMBLY ERRORS: $bad"; exit 1; }
 grep -E 'differs' build.log | sed 's/\x1b\[[0-9;]*m//g'
-REWRITTEN=$REWRITTEN,e64,v3v4,v6v7,v1k,avrasp,pchkz,puskach,skor1,skor2
+REWRITTEN=$REWRITTEN,e64,v3v4,v6v7,v1k,avrasp,pchkz,puskach,skor1,skor2,dnepr,bop1
 tools/labels.py --check labels.base --allow $REWRITTEN || { echo "### LABELS MOVED"; exit 1; }
 tools/modsize.py --base sizes.base
 tools/modsize.py --base sizes.base e64
@@ -87,7 +87,7 @@ only= tests=
 for s in $(tools/prikcheck.sh --list); do
     scr=${s%%-*}
     # перехват вывода - еще и том архива
-    case $s in per*) more="tools/mkarch.py tools/regions.py sim/setup.sh sim/arch.scr" ;; *) more= ;; esac
+    case $s in per*|dn*) more="tools/mkarch.py tools/regions.py sim/setup.sh sim/arch.scr" ;; *) more= ;; esac
     need p-$s sim/prik.sh $more sim/$scr.scr "sim/$s.ref" "sim/$s-*.ref" && only="$only $s" tests="$tests p-$s"
 done
 [ -z "$only" ] || [ -n "$list" ] || ONLY=$only run prik "$tests" tools/prikcheck.sh

@@ -19,7 +19,7 @@ TELE = ["p-tele*"]
 MAP = {  # модуль: тесты; job (загрузка и задача) идет при любой правке
     **dict.fromkeys(["prik1", "prik2", "prik3", "prik4", "prik5", "prik6", "prik7", "prik8",
                      "prikaz", "cirkul", "priskv"], ["p-prik*"]),
-    "upryach": ["p-upr*"],
+    "upryach": ["p-upr*", "p-dn*"],
     "consul": ["p-consul*", "cons"],
     "termas": ["as", "tmgu", "p-tele-as*", "p-tele-tmgu*"],
     # разбор директив - тоже БОНБОТ
@@ -45,6 +45,7 @@ MAP = {  # модуль: тесты; job (загрузка и задача) ид
     "avrasp": ["av", "ev", "p-pz", "p-pe", "p-kz", "p-per*", "p-upr*", "p-tele"],
     # запуск задач с терминала и Э50 7710
     **{m: ["p-pusk*", "p-ep", "p-rasp", "p-tele*", "p-teletype", "p-pertele", "p-bon"] for m in ("puskach", "skor1", "skor2")},
+    "dnepr": ["p-dn*", "p-upr*"], "bop1": ["bop", "p-dn*"],
     "pchkz": ["av", "p-pz", "p-pe", "p-kz", "p-per*", "p-tele"],  # печать конца задачи есть везде
     **dict.fromkeys(["gens", "gens1", "gens2"], []),  # генерация: tools/genscfg.sh
 }
