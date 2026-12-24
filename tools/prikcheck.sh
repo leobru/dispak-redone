@@ -58,7 +58,16 @@ for s in $all; do
     case $s in *-e) type=Э ;; *-d) type=D ;; *-r) type=Р ;; esac
     case $s in tele-*) tty=${s#tele-}; tty=${tty%-?}; scr=tele ;; teletype) tty=tt ;; esac
     [ "$tty" != pult ] || tty=
-    IMAGE=$IMAGE ARCH=$ARCH TYPE=$type TTY=$tty RUNDIR=$(dir $s) sim/prik.sh sim/$scr.scr > /dev/null & pids="$pids $!"
+    # SIMH под нагрузкой не всегда может измерить часы хоста и не стартует - тогда еще раз
+    {
+        export IMAGE ARCH TYPE=$type TTY=$tty RUNDIR=$(dir $s)
+        for try in 1 2 3; do
+            sim/prik.sh sim/$scr.scr > /dev/null && exit 0
+            grep -q 'Fatal timer initialization error' $RUNDIR/sim.out || exit 1
+            echo "#### $s: попытка $try не удалась (часы SIMH)"
+        done
+        exit 1
+    } & pids="$pids $!"
 done
 ok=1
 for p in $pids; do wait $p || ok=0; done
