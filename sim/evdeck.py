@@ -12,8 +12,8 @@ evport - таблица портов: открыть, закрыть (Э53 41) �
 """
 import sys
 
+from calls import B, C, S, add
 from e64deck import Deck, info
-from gdrdeck import B, C, S, add
 
 SUB = [0, C(1), C(0x777777)]
 REF = [(0o25, [0, 0x419999000000, 0x777777000000]), (0o46, [0, 0x419999000000, 0x777777000000]),

@@ -43,6 +43,7 @@ consul) "$here/consuls.py" 2053.bin 2053.bin --consul; delay='delay=300000 ' ;;
 esac
 # Адрес имени: ДИСП70 (там Е-константы, повторяемые модулями), затем остальные
 # модули - оно должно быть единственным.
+entry() { grep -a " $2 entry " "$top/build/tab/$1.tab" | cut -d' ' -f1; }
 symbol() {
     addr=$(grep -a " $1 entry ДИСП70\$" "$top"/build/tab/disp70.tab | cut -d' ' -f1)
     [ -n "$addr" ] || addr=$(cat "$top"/build/tab/*.tab |
@@ -98,6 +99,19 @@ symbol() {
             case $1 in *[!0-7]*) ;; *) printf 'd %s %s\n' "$1" "$2"; continue ;; esac
             symbol "$1"
             printf 'd %s %s\n' "$addr" "$2" ;;
+        @page\ *)
+            # Слово нерезидента, лежащего в памяти: @page СТРАНИЦА МОДУЛЬ
+            # ИМЯ[+N] ЗНАЧЕНИЕ (восьм.); МОДУЛЬ - имя файла в build/tab.
+            set -- ${line#@page }
+            n=0; case $3 in *+*) n=${3#*+} ;; esac
+            printf 'd %o %s\n' $((0$1 + 0$(entry "$2" "${3%+*}") - 4096 + 0$n)) "$4" ;;
+        @drumex\ *)
+            # Показать слова нерезидента в зоне файла барабана 2: @drumex ЗОНА
+            # МОДУЛЬ ИМЯ ЧИСЛО (зона восьм., число десятичное)
+            set -- ${line#@drumex }
+            a=$((0$1 * 1032 + 8 + 0$(entry "$2" "$3") - 4096))
+            printf 'echo %s, зона %s\n' "$3" "$1"
+            n=0; while [ $n -lt "$4" ]; do printf 'ex drum1 %o\n' $((a + n)); n=$((n + 1)); done ;;
         @ex\ *)
             # Показать ячейки: @ex ИМЯ[:ЧИСЛО] ... (число десятичное)
             for w in ${line#@ex }; do

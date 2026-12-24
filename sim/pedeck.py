@@ -13,8 +13,8 @@
 """
 import sys
 
+from calls import S
 from evdeck import Ev, mask_field
-from gdrdeck import S
 
 SON, DAD = 0x419998000000, 0x419999000000
 KSON, KDAD = 0o56, 0o57

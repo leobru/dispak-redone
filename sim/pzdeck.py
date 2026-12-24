@@ -12,8 +12,8 @@
 """
 import sys
 
+from calls import B, S
 from e64deck import Deck, info
-from gdrdeck import B, S
 
 SON, DAD = 0x419998000000, 0x419999000000
 N = 12

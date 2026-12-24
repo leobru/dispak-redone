@@ -14,22 +14,9 @@
 import os
 import sys
 
-from e64deck import Deck, info
-from ekdeck import ALL, DISK, NBUF
-
-B = "BUF"
-S = 1 << 47
-
-
-class C:
-    """Вызов: сумматор, М15, буфер, предшествующие вызовы (экстракод, функция,
-    сумматор, М15), mask - что оставить от ответа (время зависит от прогона),
-    bmask - то же для слов буфера."""
-    def __init__(self, acc=0, m15=B, buf=(), pre=(), mask=None, bmask=None,
-                 passport="", solo=False):
-        self.__dict__.update(locals())
-        self.solo = solo or bool(pre) or bool(passport)
-
+from calls import B, C, S, add
+from e64deck import Deck
+from ekdeck import ALL, DISK
 
 # Есть ли подчиненная: разбор номера общий (ЕСПОД), все его ветви - на 54
 SUBALL = [0, C(1), C(0o56), C(0o77), C(0x419999), C(0x777777)]
@@ -72,7 +59,9 @@ E62 = {
     0o70: [*SUB, C(0, 0o76000)], 0o71: SUB, 0o72: SUB, 0o73: [*SUB, C(1, 0o37)],
     0o74: SUB, 0o75: [*SUB, C(1, 0o76000)], 0o76: SUB, 0o77: [C(0, solo=True), *SUB[1:]],
     0o100: [0, 1], 0o101: [0, 1, 0o56, 0o77], 0o102: [0, 1, 2, 0o60, 0o77],
-    0o103: [0, 1, 0o377], 0o104: [0, 1, 0o56, 0o77, 1 << 24 | 1],
+    # 103 - слово терминала (ТАС): в разрядах 42-19 МОТТ копит счет обмена, он зависит
+    # от момента; остальные - маска СТАСТ
+    0o103: [0, C(1, mask=0o7700000000777777), 0o377], 0o104: [0, 1, 0o56, 0o77, 1 << 24 | 1],
     0o105: [0, 0o30, 0o77, C(0o40, passport=DISK), C(S | 0o40, passport=DISK),
             C(S | 0o40, pre=[(62, 0o105, 0o40, 0)], passport=DISK), C(0o41, passport=DISK)],
     0o106: [5], 0o107: [0, 1, 0o56], 0o110: [5],
@@ -107,32 +96,6 @@ E63 = {
     4: [C(mask=0)], 5: [C(mask=0)], 6: [C(mask=0)],  # 7 - уход в ПЕРЕХ, одиночная задача там висит
     0o10: [0, 5],
 }
-
-
-def add(d, ext, fn, c):
-    d.title(f"Э{ext} {fn:o} {c.acc:o} М15 {c.m15 if isinstance(c.m15, str) else format(c.m15, 'o')}"
-            .replace("BUF", "БУФ"))
-    buf = d.label((list(c.buf) + [0] * NBUF)[:NBUF])
-    res = d.label([0] * 4)
-
-    def call(e, f, acc, m15):
-        d.code.append(f"      13 ,VTM , {buf if m15 == B else m15}")
-        d.code.append(f"         ,XTA , {d.label([acc])}")
-        d.code.append(f"         ,*{e} , {f:o}B")
-    for p in c.pre:
-        call(*p)
-    call(ext, fn, c.acc, c.m15)
-    if c.mask is not None:
-        d.code.append(f"         ,AAX , {d.label([c.mask])}")
-    d.code.append(f"         ,ATX , {res}")
-    for i, r in enumerate((13, 14), 1):
-        d.code += [f"         ,ITA , {r}", f"         ,ATX , {res}+{i}"]
-    if c.bmask is not None:
-        m = d.label([c.bmask])
-        for i in range(NBUF):
-            d.code += [f"         ,XTA , {buf}+{i}", f"         ,AAX , {m}", f"         ,ATX , {buf}+{i}"]
-    d.call(res, f"{res}+2", [info(2, l=16, d=20, k=4, last=1)])
-    d.call(buf, f"{buf}+{NBUF - 1}", [info(2, l=16, d=20, k=4, last=1)])
 
 
 if __name__ == "__main__":

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Диалоговая задача для проверки выдачи на терминал (ТЕРМ, Э71ТК, БОНБОТ).
 
-    sim/teledeck.py ФАЙЛ.job [--short]     --short - без длинных массивов, для
-                                           телетайпа (около 8 знаков в секунду)
+    sim/teledeck.py ФАЙЛ.job [--short|--ask]
+        --short - без длинных массивов, для телетайпа (около 8 знаков в секунду)
+        --ask - только прием, шифр 419998 (sim/rasp.scr)
 
 В паспорте - раздел ТЕЛЕ: задача стоит на буфере ввода, пока ее не вызовут с
 терминала директивой ШИФР 419999. Э71 (обмен с терминалом) со словом ВСЕЕД дает
@@ -71,8 +72,9 @@ def send(codes, kind=OUT):
 ASK = [(IN, []), (INOWN, text("СВОЙ", 0o172))]
 
 short = "--short" in sys.argv
+ask = "--ask" in sys.argv
 for _, codes, raw in TEXTS[:-1]:
-    if short and len(codes) > 85:
+    if ask or short and len(codes) > 85:
         continue
     send(codes, OUTRAW if raw else OUT)
 for kind, prompt in ASK:
@@ -80,4 +82,5 @@ for kind, prompt in ASK:
     exchange(kind, buf, 10)
     exchange(OUT, buf, 10)
 send(TEXTS[-1][1])
-open(sys.argv[1], "w", encoding="utf-8").write(d.job())
+open(sys.argv[1], "w", encoding="utf-8").write(
+    d.job().replace("ШИФР 419999", "ШИФР 419998") if ask else d.job())
