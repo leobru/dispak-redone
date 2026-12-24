@@ -52,7 +52,7 @@ def show(raw, tab):
             words[0] &= ~0o177
             words[cat + 7 - first] &= ~(((1 << 25) - 1) << 23)
             words[sohi] = names.get(words[sohi], words[sohi])
-            text = " ".join(f"{first + n:o}={octal(w)}" for n, w in enumerate(words) if w)
+            text = " ".join(f"+{n:o}={octal(w)}" for n, w in enumerate(words) if w)
             out.append((name, f"  каталог: {text}"))
         elif kind == "M":
             out.append((name, "  сообщение: " + " ".join(

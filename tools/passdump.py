@@ -9,7 +9,7 @@
 Копия эмулятора build/simh-pass (исходники - SIMH=~/git/besm6/simh, сам он не
 меняется) со вставкой HOOK печатает: E - вход в ВЫДОШ (номер ошибки, символ,
 счетчик символов, слово состояния); P - вызов В6В7 (ВЫЗВ6А): вход, слова В1К от
-ЯЧВСТ до СТПАСП и массив 0. Обе точки - в В1К, где бы В3В4 ни переставлял команды.
+ЯЧВСТ до СТПАСП (+0, +1, ...) и массив 0. Обе точки - в В1К, где бы В3В4 ни переставлял команды.
 Время ввода (ЯЧКАТ+7, слово 32 массива 0), занятый под ввод тракт (7 разрядов
 ЯЧВСТ) и рабочие R1, R2 не сравниваются; при ошибке в шифре - и фамилия.
 """
@@ -185,7 +185,7 @@ def show(raw, tab):
         words[r1 - first] = words[r2 - first] = 0
         words[cat + 7 - first] &= ~(((1 << 25) - 1) << 23)
         words[sohi - first] = names.get(words[sohi - first], words[sohi - first])
-        text = " ".join(f"{first + n:o}={octal(w)}" for n, w in enumerate(words) if w)
+        text = " ".join(f"+{n:o}={octal(w)}" for n, w in enumerate(words) if w)
         mass = [0] * 256
         for w in rest[i + 1:]:
             n, w = (int(x, 8) for x in w.split("="))
@@ -193,7 +193,9 @@ def show(raw, tab):
         mass[0o40] = 0
         mass = " ".join(f"{n:o}={octal(w)}" for n, w in enumerate(unjam(mass, names)) if w)
         # М13 что-то значит только для НАЧАЛО (возврат из ЗАСИМВ), иначе - остаток
-        entry = names.get(int(rest[0], 8), "+" + rest[0])
+        entry = int(rest[0], 8)
+        # вне листа В6В7 - возврат в В1К
+        entry = names.get(entry) or places("v1k").get(entry & 0o1777, "+" + rest[0])
         if entry == "НАЧАЛО":
             entry += f", М13 {names.get(int(rest[1], 8), rest[1])}"
         out.append((name, f"  В6В7 {entry}: {text}\n  массив 0: {mass}"))
