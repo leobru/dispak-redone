@@ -37,6 +37,8 @@ MAP = {  # модуль: тесты; job (загрузка и задача) ид
     "proces": ["ev", "p-pe", "p-pz"],
     "kz": ["p-kz", "p-pe", "p-pz"], "kz1": ["p-kz", "p-pe", "p-pz"],
     "perekh": ["p-per*"],
+    # разбор паспорта: стенд и задачи с необычными разделами
+    "v3v4": ["pass", "bop", "p-pz", "p-pe", "p-kz", "p-per*", "p-tele", "rezarkh"],
     **dict.fromkeys(["gens", "gens1", "gens2"], []),  # генерация: tools/genscfg.sh
 }
 OK = "build/ok"

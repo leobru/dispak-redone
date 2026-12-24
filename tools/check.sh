@@ -27,7 +27,7 @@ make build > build.log 2>&1 || { tail -20 build.log; echo "### BUILD FAILED"; ex
 bad=$(grep -L 'ОШИБОК=0000' build/lst/*.lst)
 [ -z "$bad" ] || { echo "### ASSEMBLY ERRORS: $bad"; exit 1; }
 grep -E 'differs' build.log | sed 's/\x1b\[[0-9;]*m//g'
-REWRITTEN=$REWRITTEN,e64
+REWRITTEN=$REWRITTEN,e64,v3v4
 tools/labels.py --check labels.base --allow $REWRITTEN || { echo "### LABELS MOVED"; exit 1; }
 tools/modsize.py --base sizes.base
 tools/modsize.py --base sizes.base e64
@@ -95,6 +95,8 @@ test_ tmgu "tools/tmgucheck.sh" tools/tmgucheck.sh &
 test_ rezarkh "tools/rezarkhcheck.sh" tools/rezarkhcheck.sh &
 test_ avm "tools/avmcheck.sh sim/avm.py sim/avmd.py sim/avm.sum sim/avmd.sum" tools/avmcheck.sh &
 wait
+# Разбор паспорта (В3В4): слова, которые он отдает В6В7.
+test_ pass "tools/passdump.py sim/passdeck.py sim/pass.ref" tools/passdump.py
 test_ stat "tools/statcheck.sh" tools/statcheck.sh
 for d in e64 ek bop ev; do
     test_ $d "tools/deckcheck.sh sim/run.sh sim/${d}deck.py sim/$d-out.ref" deck $d

@@ -50,6 +50,8 @@ for p in $pids; do wait $p || ok=0; done
 for s in $all; do
     d=$(dir $s)
     [ "${s#consul}" != "$s" ] && tools/conslog.py $d > $d/conslog.txt
+    # время счета - в тиках
+    case $s in per*) sed -i -E 's/^(ВРЕМЯ СЧЕТА HH.MM.SS +)[0-7]+$/\1*/' $d/output.norm ;; esac
     # M= в сообщениях КЗ и ОЗ зависит от того, что успел напечатать АЦПУ
     case $s in per*) sed -i 's/ M=[0-9]*$/ M=*/' $d/prik.norm; tools/regions.py $arch/2054.bin $d/2054.bin > $d/regions.txt ;; esac
     if [ "$1" = --save ]; then
