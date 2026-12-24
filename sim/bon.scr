@@ -345,6 +345,94 @@
 @simh nobreak 34067
 @step 8000000
 @simh break 34067
+KTC 75
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+WOS 75
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+ESM 1234
+@simh ex 35273-35276
+@simh nobreak 34067
+@step 8000000
+# Разметка в эмуляторе останавливает машину: после показа она подменена на КТЧ 75.
+@simh break 34067
+РЗЕ
+@simh ex 35273-35276
+@simh d ACC 53
+@simh d 35276 53
+@simh d M1 53
+@simh d 35275 75
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+РЕ1
+@simh ex 35273-35276
+@simh d ACC 53
+@simh d 35276 53
+@simh d M1 53
+@simh d 35275 75
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+РУ1
+@simh ex 35273-35276
+@simh d ACC 53
+@simh d 35276 53
+@simh d M1 53
+@simh d 35275 75
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+РУ2
+@simh ex 35273-35276
+@simh d ACC 53
+@simh d 35276 53
+@simh d M1 53
+@simh d 35275 75
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+RZE
+@simh ex 35273-35276
+@simh d ACC 53
+@simh d 35276 53
+@simh d M1 53
+@simh d 35275 75
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+RE1
+@simh ex 35273-35276
+@simh d ACC 53
+@simh d 35276 53
+@simh d M1 53
+@simh d 35275 75
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+RU1
+@simh ex 35273-35276
+@simh d ACC 53
+@simh d 35276 53
+@simh d M1 53
+@simh d 35275 75
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
+RU2
+@simh ex 35273-35276
+@simh d ACC 53
+@simh d 35276 53
+@simh d M1 53
+@simh d 35275 75
+@simh nobreak 34067
+@step 8000000
+@simh break 34067
 ПАК 3
 @simh ex 35273-35276
 @simh nobreak 34067

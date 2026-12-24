@@ -23,7 +23,8 @@ MAP = {  # модуль: тесты; job (загрузка и задача) ид
     "consul": ["p-consul*", "cons"],
     "termas": ["as", "tmgu", "p-tele-as*", "p-tele-tmgu*"],
     # разбор директив - тоже БОНБОТ
-    "bonbot": TELE + ["p-bon", "p-prik*", "p-consul*", "p-upr*", "as", "tmgu", "cons", "term"],
+    **dict.fromkeys(["bonbot", "nerot"],  # НЕРОТ зовет только БОНБОТ
+                    TELE + ["p-bon", "p-prik*", "p-consul*", "p-upr*", "as", "tmgu", "cons", "term"]),
     "e71tk": TELE,
     "rezarkh": ["rezarkh"],
     "avml": ["avm"], "avmd": ["avm"],
