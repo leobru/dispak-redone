@@ -66,10 +66,14 @@ for p in $pids; do wait $p || ok=0; done
 for s in $all; do
     d=$(dir $s)
     [ "${s#consul}" != "$s" ] && tools/conslog.py $d > $d/conslog.txt
-    # адреса слов ПУСКАЧа зависят от раскладки
-    [ $s != rasp ] || sed -i -E 's/^[0-7]+:/*:/' $d/prik.norm
+    # адреса слов ПУСКАЧа и резидента зависят от раскладки
+    case $s in rasp|kz) sed -i -E 's/^[0-7]+:/*:/' $d/prik.norm ;; esac
     # время счета - в тиках
     case $s in per*) sed -i -E 's/^(ВРЕМЯ СЧЕТА HH.MM.SS +)[0-7]+$/\1*/' $d/output.norm ;; esac
+    # РМР в строке КОНЕЦ ЗАДАЧИ зависит от момента контрольной точки
+    [ $s != dn2 ] || sed -i -E 's/^( КОНЕЦ ЗАДАЧИ .* )[0-7]{16}$/\1*/' $d/output.norm
+    # в распечатке ИПЗ - адрес возврата в резидент (ПЕЭ50+5)
+    [ $s != pe ] || sed -i "s/ 0000$(printf %04o $((0$(awk '$3=="ПЕЭ50"{print $1}' build/tab/disp70.tab) + 5)))00053402 / 0000<Э50>00053402 /" $d/output.norm
     # M= в сообщениях КЗ и ОЗ зависит от того, что успел напечатать АЦПУ
     case $s in dn*|es|pe) sed -i 's/ M=[0-9]*$/ M=*/' $d/prik.norm ;; per*) sed -i 's/ M=[0-9]*$/ M=*/' $d/prik.norm; tools/regions.py $arch/2054.bin $d/2054.bin > $d/regions.txt ;; esac
     if [ "$1" = --save ]; then

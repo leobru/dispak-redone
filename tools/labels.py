@@ -5,7 +5,8 @@ labels.py > labels.base        - снимок
 labels.py --check labels.base  - метки, сменившие адрес (код возврата 1),
                                  и исчезнувшие/новые метки по модулям
 labels.py --check labels.base --allow М1,М2 - то же без модулей М1, М2
-                                 (переписанные модули, их метки свободны)
+                                 (переписанные модули, их метки свободны);
+                                 М1:0577 - свободны только метки после 0577
 """
 import glob
 import sys
@@ -32,8 +33,10 @@ def main():
     for line in open(sys.argv[2], encoding="utf-8"):
         mod, name, addr = line.split()
         base[(mod, name)] = addr
-    free = set(sys.argv[4].split(",")) if len(sys.argv) > 4 and sys.argv[3] == "--allow" else set()
-    keys = [k for k in sorted(set(base) | set(cur)) if k[0] not in free]
+    allow = sys.argv[4].split(",") if len(sys.argv) > 4 and sys.argv[3] == "--allow" else []
+    free = {m: int(a or "-1", 8) for m, _, a in (x.partition(":") for x in allow)}  # после какого адреса
+    keys = [k for k in sorted(set(base) | set(cur))
+            if k[0] not in free or int(base.get(k, cur.get(k)), 8) <= free[k[0]]]
     moved = [(k, base[k], cur[k]) for k in keys if k in cur and k in base and base[k] != cur[k]]
     for (mod, name), a, b in moved:
         print(f"MOVED {mod} {name} {a} -> {b}")

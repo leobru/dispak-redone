@@ -198,7 +198,9 @@ for (name, *_), part in zip(CASES, out.split("#### ")[2:]):
     print("выход", back.get(pc, "НЕТ"))
     for r in REGS:
         w = v.get(r, "?")
-        print(f"{r:4}", own.get(int(w, 8), w) if re.fullmatch("[0-7]{5}", w) else w)
+        # БПУ (адрес выхода) бывает только в М15, в М16 то же число - смещение в ТАФ
+        known = re.fullmatch("[0-7]{5}", w) and not (r == "M16" and int(w, 8) == sym["БПУ"])
+        print(f"{r:4}", own.get(int(w, 8), w) if known else w)
     dump, last = {}, ""
     for line in raw.splitlines():
         if m := re.match(r"([0-7]+): thru ([0-7]+): same as above", line):

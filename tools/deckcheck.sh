@@ -54,6 +54,11 @@ for deck in "$work"/*.job; do
     i=$((i + 1))
 done
 wait
+# Адреса резидента в печати (М17 после Э53, слово АП авоста) - именами меток.
+lab() { awk -v l="$1" '$3 == l {print $1; exit}' "${TABS:-build/tab}/disp70.tab"; }
+net=$(lab НЕТ) avr=$(lab АВРАСП)
+# М16 авоста в элементарной функции - адрес ее кода
+elem=; [ "$name" = el ] && for l in ЗЕND Э33 Э35; do elem="$elem;s/ $(lab $l) 53402 / <$l> 53402 /"; done
 for deck in "$work"/*.job; do
     n=$(basename "$deck" .job)
     grep -q '^### PRINTED' "$work/$n.log" || { echo "### $NAME $n FAILED"; continue; }
@@ -63,7 +68,8 @@ for deck in "$work"/*.job; do
     # одних единиц в строке авоста от прогона к прогону разная.
     sed -E -e 's/[0-9]{2}\.[0-9]{2}\.[0-9]{2}/DD.DD.DD/g' -e 's/^( ?ВРЕМЯ СЧЕТА ).*/\1*/' \
         -e 's/^( ДАЙ МЕТРЫ АЦПУ! +| КОНЕЦ ЗАДАЧИ +).*/\1*/' \
-        -e 's/-?[0-9]+⏨[+-][0-9]+( +7777777777777777)$/*\1/' \
+        -e "s/^(([0-7]{16}    ){3}000)${net}([0-7]{8})\$/\1<НЕТ>\3/" -e "s/^$avr ([0-7]{5} )/<АВР> \1/" \
+        -e "${elem#;}" -e 's/-?[0-9]+⏨[+-][0-9]+( +7777777777777777)$/*\1/' \
         "$work/$n/sim/run/output.txt"
     [ -s "$work/$n/sim/run/clc.txt" ] && { echo "== CLC"; cat "$work/$n/sim/run/clc.txt"; }
 done > "$work/all.norm"

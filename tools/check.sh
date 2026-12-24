@@ -27,8 +27,12 @@ make build > build.log 2>&1 || { tail -20 build.log; echo "### BUILD FAILED"; ex
 bad=$(grep -L 'ОШИБОК=0000' build/lst/*.lst)
 [ -z "$bad" ] || { echo "### ASSEMBLY ERRORS: $bad"; exit 1; }
 grep -E 'differs' build.log | sed 's/\x1b\[[0-9;]*m//g'
-REWRITTEN=$REWRITTEN,e64,v3v4,v6v7,v1k,avrasp,pchkz,puskach,skor1,skor2,dnepr,bop1,robot,trubka,esml,ukachka,rpipl,vydins
+REWRITTEN=$REWRITTEN,e64,v3v4,v6v7,v1k,avrasp,pchkz,puskach,skor1,skor2,dnepr,bop1,robot,trubka,esml,ukachka,rpipl,vydins,disp70:0577
 tools/labels.py --check labels.base --allow $REWRITTEN || { echo "### LABELS MOVED"; exit 1; }
+# SIMH сам подает СМЕ и ВРЕ, только если цикл ЖДУ и МГРП на этих адресах (besm6_cpu.c, check_initial_setup).
+for a in 04440.кцжт1 01455.мгрп; do
+    grep -qiE "^${a%.*} . ${a#*.}( |\$)" build/tab/disp70.tab || { echo "### ДЛЯ SIMH НУЖЕН АДРЕС $a"; exit 1; }
+done
 tools/modsize.py --base sizes.base
 tools/modsize.py --base sizes.base e64
 [ "$1" != --full ] || rm -rf build/ok
@@ -101,7 +105,7 @@ test_ pass "tools/passdump.py sim/passdeck.py sim/pass.ref" tools/passdump.py
 test_ mass "tools/massdump.py tools/passdump.py sim/massdeck.py sim/mass.ref" tools/massdump.py
 test_ stat "tools/statcheck.sh" tools/statcheck.sh
 test_ vdi "tools/vdicheck.sh sim/run.sh sim/vdideck.py sim/vdi-out.ref" tools/vdicheck.sh
-for d in e64 ek bop ev av trub; do
+for d in e64 ek el bop ev av trub; do
     test_ $d "tools/deckcheck.sh sim/run.sh sim/${d}deck.py sim/$d-out.ref" deck $d
 done
 # Э62: gdr1 - функции ЭКГДР (1-57), gdr2 - КАНАЛа (60-136) и Э63.
