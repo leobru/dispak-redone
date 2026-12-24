@@ -46,6 +46,7 @@ MAP = {  # модуль: тесты; job (загрузка и задача) ид
     "avrasp": ["av", "ev", "p-pz", "p-pe", "p-kz", "p-per*", "p-upr*", "p-tele"],
     "robot": ["p-rob", "p-dn*", "p-kz", "p-pz", "p-per*", "bop", "av"],  # печать с буфера есть везде
     "trubka": ["trub"], "esml": ["avm", "p-es"],
+    "vydins": ["vdi"],
     "ukachka": [], "rpipl": [],  # не проходит ни один тест (tools/cover.py)
     # запуск задач с терминала и Э50 7710
     **{m: ["p-pusk*", "p-ep", "p-rasp", "p-tele*", "p-teletype", "p-pertele", "p-bon"] for m in ("puskach", "skor1", "skor2")},
