@@ -43,6 +43,7 @@ MAP = {  # модуль: тесты; job (загрузка и задача) ид
     # база ввода: оба стенда, задачи со стандартным паспортом и от другой задачи
     "v1k": ["mass", "pass", "bop", "p-pz", "p-pe", "p-kz", "p-per*", "p-prik*", "p-upr*", "p-tele", "rezarkh"],
     "avrasp": ["av", "ev", "p-pz", "p-pe", "p-kz", "p-per*", "p-upr*", "p-tele"],
+    "pchkz": ["av", "p-pz", "p-pe", "p-kz", "p-per*", "p-tele"],  # печать конца задачи есть везде
     **dict.fromkeys(["gens", "gens1", "gens2"], []),  # генерация: tools/genscfg.sh
 }
 OK = "build/ok"
