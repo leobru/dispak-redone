@@ -1,0 +1,51 @@
+### BOOTED
+  PEC:  1710
+
+
+#### СМЕ 1
+СМЕ 1
+ ECTЬ
+
+
+#### ДАТ 1912
+ДАТ 1912
+ ДATA:*
+
+
+#### ВРЕ 1200
+ВРЕ 1200
+ ДATA:* BPEMЯ:*
+ CM1П:00.00.ЭBM-3  ДATA:* BPEMЯ:*  000.00
+
+%SIM-INFO: MG40: creating new file: blank.tap
+%SIM-INFO: MG40: Tape Image 'blank.tap' scanned as SIMH format
+%SIM-INFO: MG40: blank ES tape
+%SIM-INFO: MG41: creating new file: 777.tap
+%SIM-INFO: MG41: Tape Image '777.tap' scanned as SIMH format
+%SIM-INFO: MG41: formatting BESM-6 mode ES tape volume 777
+  0777 - 41
+
+
+#### ЕСМ 1234 40
+ЕСМ 1234 40
+ MГ 40-1234 EC
+
+
+#### ЕСМ 1236 20
+ЕСМ 1236 20
+ HET
+
+ ECTЬ
+
+ Л075-1 419999000000
+ KЗ(075) 419999000000 HH.MM M=*
+
+ Л075-1 419999000000
+ KЗ(075) 419999000000 HH.MM M=*
+
+
+
+ Л075-1 419999000000  1234
+
+
+Goodbye

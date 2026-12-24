@@ -31,6 +31,8 @@ run() {
     n=$(basename "$1" .job)
     mkdir -p "$work/$n/sim"
     cp sim/*.sh sim/*.ini sim/boot_dispak.b6 "$work/$n/sim/"
+    # ТРУБКЕ нужен графопостроитель; выданное на него входит в сравнение.
+    [ "$name" = trub ] && sed -i 's|^attach -n prn0 output.txt$|&\nattach -n clc clc.txt|' "$work/$n/sim/boot.ini"
     # Ввод в неудачный момент искажается (STYLE.md): так срывается до 8 %
     # прогонов, поэтому до трёх попыток. Удачный прогон - не больше 12 с.
     for try in 1 2 3; do
@@ -63,6 +65,7 @@ for deck in "$work"/*.job; do
         -e 's/^( ДАЙ МЕТРЫ АЦПУ! +| КОНЕЦ ЗАДАЧИ +).*/\1*/' \
         -e 's/-?[0-9]+⏨[+-][0-9]+( +7777777777777777)$/*\1/' \
         "$work/$n/sim/run/output.txt"
+    [ -s "$work/$n/sim/run/clc.txt" ] && { echo "== CLC"; cat "$work/$n/sim/run/clc.txt"; }
 done > "$work/all.norm"
 grep '^### ' "$work/all.norm"
 grep -q '^### ' "$work/all.norm" && exit 1

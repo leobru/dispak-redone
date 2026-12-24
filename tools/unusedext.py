@@ -35,7 +35,7 @@ def names(arg):
 
 
 def imported():
-    """{модуль: {внешние имена}} по всем ВНЕШ."""
+    """{модуль: {внешние имена}} по всем ВНЕШ и ВНЕШН МОДУЛЬ.ИМЯ."""
     res = {}
     for f in glob.glob("src/*.be"):
         for l in open(f, encoding="utf-8"):
@@ -44,6 +44,9 @@ def imported():
                 # порядок имен в скобках не важен: берутся оба
                 for _, a, b in names(x[2]):
                     res.setdefault(x[0], set()).update((a, b))
+            elif x and x[1] == "ВНЕШН" and "." in x[2]:
+                m, a = norm(x[2].split()[0]).split(".", 1)
+                res.setdefault(m, set()).add(a)
     return res
 
 

@@ -21,6 +21,7 @@
 #   sim/rob.scr             - печать с буфера вывода: сбой АЦПУ, ПОВ, ПРО, СБО (РОБОТ,
 #                             sim/robdeck.py); образ с АЦПУ ЕС build/es.bin (с IMAGE -
 #                             build/es-image.bin) делает sim/esprn.py
+#   sim/es.scr              - ленты ЕС-5017 (ЕСМЛ, sim/esmldeck.py)
 #   sim/bon.scr             - разбор директив БОНБОТом
 #   sim/per.scr, per2.scr ... per4.scr, pertele.scr - перехват вывода (ПЕРЕХ, sim/perdeck.py) с
 #                             архивом: диски делает tools/mkarch.py в build/arch
@@ -35,7 +36,7 @@
 cd "$(dirname "$0")/.." || exit 1
 top=$PWD
 all=${ONLY:-prik prik2 upr upr2 upr3 consul consul2 tele teletype tele-as tele-vidi tele-consul \
-    tele-pult-e tele-as-e tele-tmgu tele-tmgu-e tele-tmgu-d tele-tmgu-r tele-as-r pz pe kz bon per per2 per3 per4 pertele dn dn2 pusk pusk2 ep rasp rob}
+    tele-pult-e tele-as-e tele-tmgu tele-tmgu-e tele-tmgu-d tele-tmgu-r tele-as-r pz pe kz bon per per2 per3 per4 pertele dn dn2 pusk pusk2 ep rasp rob es}
 [ "$1" != --list ] || { echo $all; exit 0; }
 dir() { [ "$1" = prik ] && echo "$top/sim/run" || echo "$top/build/run-$1"; }
 case " $all " in *" per"*|*" dn"*)
@@ -70,7 +71,7 @@ for s in $all; do
     # время счета - в тиках
     case $s in per*) sed -i -E 's/^(ВРЕМЯ СЧЕТА HH.MM.SS +)[0-7]+$/\1*/' $d/output.norm ;; esac
     # M= в сообщениях КЗ и ОЗ зависит от того, что успел напечатать АЦПУ
-    case $s in dn*) sed -i 's/ M=[0-9]*$/ M=*/' $d/prik.norm ;; per*) sed -i 's/ M=[0-9]*$/ M=*/' $d/prik.norm; tools/regions.py $arch/2054.bin $d/2054.bin > $d/regions.txt ;; esac
+    case $s in dn*|es|pe) sed -i 's/ M=[0-9]*$/ M=*/' $d/prik.norm ;; per*) sed -i 's/ M=[0-9]*$/ M=*/' $d/prik.norm; tools/regions.py $arch/2054.bin $d/2054.bin > $d/regions.txt ;; esac
     if [ "$1" = --save ]; then
         cp $d/prik.norm sim/$s.ref; cp $d/output.norm sim/$s-out.ref
         [ "${s#consul}" != "$s" ] && cp $d/conslog.txt sim/$s-log.ref

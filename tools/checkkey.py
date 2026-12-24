@@ -10,6 +10,7 @@
 упомянуты, рекурсивно. Он не нужен, если окружение то же и либо образ тот же,
 либо все изменившиеся с тех пор модули есть в MAP и этот тест там не назван.
 Модуля нет в MAP (резидент, общие подпрограммы) - нужны все тесты.
+Когда тест не нужен, запись переводится на нынешний образ.
 need оставляет build/ok/ТЕСТ.now; pass проверяет, что за время прогона ничего
 не изменилось. Бракованный прогон с тем же .now печатает в need слово again.
 """
@@ -44,6 +45,8 @@ MAP = {  # модуль: тесты; job (загрузка и задача) ид
     "v1k": ["mass", "pass", "bop", "p-pz", "p-pe", "p-kz", "p-per*", "p-prik*", "p-upr*", "p-tele", "rezarkh"],
     "avrasp": ["av", "ev", "p-pz", "p-pe", "p-kz", "p-per*", "p-upr*", "p-tele"],
     "robot": ["p-rob", "p-dn*", "p-kz", "p-pz", "p-per*", "bop", "av"],  # печать с буфера есть везде
+    "trubka": ["trub"], "esml": ["avm", "p-es"],
+    "ukachka": [], "rpipl": [],  # не проходит ни один тест (tools/cover.py)
     # запуск задач с терминала и Э50 7710
     **{m: ["p-pusk*", "p-ep", "p-rasp", "p-tele*", "p-teletype", "p-pertele", "p-bon"] for m in ("puskach", "skor1", "skor2")},
     "dnepr": ["p-dn*", "p-upr*"], "bop1": ["bop", "p-dn*"],
@@ -126,7 +129,11 @@ if __name__ == "__main__":
     done, tmp = f"{OK}/{test}.json", f"{OK}/{test}.now"
     if cmd == "need":
         now = snapshot(deps)
-        if not needed(test, now, load(done)):
+        old = load(done)
+        if not needed(test, now, old):
+            if old != now:
+                # Правка теста не касается: дальше сравнивать с нынешним образом.
+                json.dump(now, open(done, "w"))
             sys.exit(1)
         if load(tmp) == now:
             print("again")

@@ -1,0 +1,19 @@
+# Ленты ЕС-5017 на направлении 4 (ЕСМЛ; задачи - sim/esmldeck.py): чистая лента
+# ставится директивой ЕСМ, ленту в режиме БЭСМ-6 ОС опознает сама.
+СМЕ 1
+ДАТ 1912
+ВРЕ 1200
+@simh attach -n mg40 blank.tap
+@simh attach -n mg41 777.tap
+@step 100000000
+ЕСМ 1234 40
+ЕСМ 1236 20
+@onl
+@job esml2.job 200000000
+@job esml1.job 200000000
+@step 300000000
+@simh set mg40 offline
+@step 100000000
+@job esml3.job 200000000
+@simh set mg40 online
+@step 200000000

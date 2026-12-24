@@ -62,6 +62,13 @@ addr = lambda n: (disp.get(n) or mott[n])
 stop, E26, STOPS = disp["ОТКАЗН"], 1 << 25, 12
 
 
+# При загрузке ОС берет дату и время хоста: ночью у нее другие сутки статистики (пусть
+# всегда полдень), а дата остается в словах 0 и 016 зон (в протоколе - нули).
+UTC = time.gmtime()
+NOON = f"XXX{UTC.tm_hour - 12:+d}"
+TODAY = bcd(UTC.tm_mday) << 5 | bcd(UTC.tm_mon)
+
+
 def session(name, c, img):
     base = open(f"{sim}/boot.ini", encoding="utf-8").read().split("echo ### BOOTED")[0]
     ex = ["echo ### BOOTED", "br %o" % stop]
@@ -79,7 +86,7 @@ def session(name, c, img):
     ini = f"{run}-{name}.ini"
     open(ini, "w", encoding="utf-8").write(base + "\n".join(ex + ["quit"]) + "\n")
     p = subprocess.Popen(["sh", "-ec", '. "$here/setup.sh"; : > input.txt; exec timeout 40 "$besm6" boot.ini < /dev/null > sim.out 2>&1'],
-                         env={**os.environ, "IMAGE": img, "RUNDIR": f"{run}-{name}", "here": sim, "ini": ini})
+                         env={**os.environ, "TZ": NOON, "IMAGE": img, "RUNDIR": f"{run}-{name}", "here": sim, "ini": ini})
     log = f"{run}-{name}/sim.out"
     while p.poll() is None:             # SIMH иногда не завершается после Goodbye (диски уже закрыты)
         time.sleep(0.3)
@@ -125,6 +132,8 @@ def report(name, c, img):
                 w = b[z * Z + i]
                 if i - 8 == zone_stmd + 7:      # системный диск: число обменов зависит от времени
                     w &= ~(0o7777 << 24)
+                if i - 8 in (0, 0o16) and w >> 24 & 0o3777 == TODAY and w >> 16 & 0o377 != c["date"][2] % 10 << 4 | c["date"][2] // 10:
+                    w &= ~(0o1777777 << 16)
                 out.append(f"зона {z - 4:o} {i - 8:04o} {w:016o}")
     return out
 
