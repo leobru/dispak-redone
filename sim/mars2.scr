@@ -1,0 +1,11 @@
+# МАРС кончается раньше клиента (sim/marsdeck.py orphan, MARS.md): клиент должен
+# кончиться сам, без архива.
+СМЕ 1
+ДАТ 1912
+ВРЕ 1200
+@job marssrvorphan.job 160000000
+@job marscliorphan.job 160000000
+@onl
+@step 550000000
+СКВ 75
+СКВ 76

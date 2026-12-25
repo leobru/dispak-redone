@@ -32,18 +32,19 @@ MAP = {  # модуль: тесты; job (загрузка и задача) ид
     **dict.fromkeys(["nombob", "stat1s", "stat2s", "smena1", "smena2", "smena3"], ["stat"]),
     "bop": ["bop"], "bop2": ["bop"],
     "e64": ["e64"],
-    **dict.fromkeys(["ek2", "ek3", "ek4", "ek5", "ek6", "ekst"], ["ek"]),
+    **dict.fromkeys(["ek2", "ek4", "ek5", "ek6", "ekst"], ["ek"]),
+    "ek3": ["ek", "p-mars*"],  # Э50 152
     "ekgdr": ["gdr1", "p-pz"],
-    "kanal": ["gdr2", "p-pz"],
+    "kanal": ["gdr2", "p-pz", "p-mars*"],
     "proces": ["ev", "p-pe", "p-pz"],
-    "kz": ["p-kz", "p-pe", "p-pz"], "kz1": ["p-kz", "p-pe", "p-pz"],
+    "kz": ["p-kz", "p-pe", "p-pz"], "kz1": ["p-kz", "p-pe", "p-pz", "p-mars*"],
     "perekh": ["p-per*"],
     # разбор паспорта: стенд и задачи с необычными разделами
     "v3v4": ["pass", "bop", "p-pz", "p-pe", "p-kz", "p-per*", "p-tele", "rezarkh"],
     "v6v7": ["mass", "pass", "p-pz", "p-pe", "p-tele"],
     # база ввода: оба стенда, задачи со стандартным паспортом и от другой задачи
     "v1k": ["mass", "pass", "bop", "p-pz", "p-pe", "p-kz", "p-per*", "p-prik*", "p-upr*", "p-tele", "rezarkh"],
-    "avrasp": ["av", "ev", "p-pz", "p-pe", "p-kz", "p-per*", "p-upr*", "p-tele"],
+    "avrasp": ["av", "ev", "p-mars*", "p-pz", "p-pe", "p-kz", "p-per*", "p-upr*", "p-tele"],
     "robot": ["p-rob", "p-dn*", "p-kz", "p-pz", "p-per*", "bop", "av"],  # печать с буфера есть везде
     "trubka": ["trub"], "esml": ["avm", "p-es"],
     "vydins": ["vdi"],

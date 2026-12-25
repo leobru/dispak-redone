@@ -91,7 +91,7 @@ only= tests=
 for s in $(tools/prikcheck.sh --list); do
     scr=${s%%-*}
     # перехват вывода - еще и том архива
-    case $s in rob) more="sim/esprn.py sim/setup.sh" ;; per*|dn*) more="tools/mkarch.py tools/regions.py sim/setup.sh sim/arch.scr" ;; *) more= ;; esac
+    case $s in rob) more="sim/esprn.py sim/setup.sh" ;; per*|dn*|mars) more="tools/mkarch.py tools/regions.py sim/setup.sh sim/arch.scr" ;; *) more= ;; esac
     need p-$s sim/prik.sh $more sim/$scr.scr "sim/$s.ref" "sim/$s-*.ref" && only="$only $s" tests="$tests p-$s"
 done
 [ -z "$only" ] || [ -n "$list" ] || ONLY=$only run prik "$tests" tools/prikcheck.sh
@@ -105,7 +105,7 @@ test_ pass "tools/passdump.py sim/passdeck.py sim/pass.ref" tools/passdump.py
 test_ mass "tools/massdump.py tools/passdump.py sim/massdeck.py sim/mass.ref" tools/massdump.py
 test_ stat "tools/statcheck.sh" tools/statcheck.sh
 test_ vdi "tools/vdicheck.sh sim/run.sh sim/vdideck.py sim/vdi-out.ref" tools/vdicheck.sh
-for d in e64 ek el e57 bop ev av trub; do
+for d in e64 e65 ek el e57 bop ev av trub; do
     test_ $d "tools/deckcheck.sh sim/run.sh sim/${d}deck.py sim/$d-out.ref" deck $d
 done
 # Э62: gdr1 - функции ЭКГДР (1-57), gdr2 - КАНАЛа (60-136) и Э63.

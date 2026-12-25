@@ -62,6 +62,8 @@ make clean        # удалить build/ и sim/run/
 - [ARFA-INTERFACE.md](ARFA-INTERFACE.md) - экстракоды процесса архива
 - [CLASSIFIED.md](CLASSIFIED.md) - подсистема грифа секретности
 - [PEREKH.md](PEREKH.md) - правки модуля ПЕРЕХ
+- [MARS.md](MARS.md) - задача-МАРС: что делают для нее экстракоды
+- [BAMOS.md](BAMOS.md) - чем отличается задача с признаком `ЕВАМОS`
 
 ## Лицензия
 

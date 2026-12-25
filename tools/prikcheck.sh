@@ -29,6 +29,8 @@
 #                             записанное в области (tools/regions.py)
 #   sim/dn.scr, dn2.scr     - упрятывание и восстановление, контрольная точка (ДНЕПР,
 #                             sim/dndeck.py) с тем же архивом
+#   sim/mars.scr            - задача-МАРС и ее клиент (sim/marsdeck.py) с тем же архивом
+#   sim/mars2.scr           - МАРС кончается раньше клиента, без архива
 #   tools/prikcheck.sh         - прогон и сравнение
 #   tools/prikcheck.sh --save  - прогон и запись эталонов
 # IMAGE=образ - вместо build/2053.bin; ONLY="upr upr2" - только эти сценарии;
@@ -36,10 +38,10 @@
 cd "$(dirname "$0")/.." || exit 1
 top=$PWD
 all=${ONLY:-prik prik2 upr upr2 upr3 consul consul2 tele teletype tele-as tele-vidi tele-consul \
-    tele-pult-e tele-as-e tele-tmgu tele-tmgu-e tele-tmgu-d tele-tmgu-r tele-as-r pz pe kz bon per per2 per3 per4 pertele dn dn2 pusk pusk2 ep rasp rob es}
+    tele-pult-e tele-as-e tele-tmgu tele-tmgu-e tele-tmgu-d tele-tmgu-r tele-as-r pz pe kz mars mars2 bon per per2 per3 per4 pertele dn dn2 pusk pusk2 ep rasp rob es}
 [ "$1" != --list ] || { echo $all; exit 0; }
 dir() { [ "$1" = prik ] && echo "$top/sim/run" || echo "$top/build/run-$1"; }
-case " $all " in *" per"*|*" dn"*)
+case " $all " in *" per"*|*" dn"*|*" mars "*)
     arch=$top/build/arch${IMAGE:+-image}
     mkdir -p build/tmp
     python3 tools/mkarch.py --image "${IMAGE:-build/2053.bin}" --out $arch > build/tmp/mkarch.log || {
@@ -53,7 +55,7 @@ image=$IMAGE
 pids=
 for s in $all; do
     IMAGE=$image; [ $s != rasp ] || IMAGE=$rasp; [ $s != rob ] || IMAGE=$es
-    ARCH=; case $s in per*|dn*) ARCH=$arch ;; esac
+    ARCH=; case $s in per*|dn*|mars) ARCH=$arch ;; esac
     tty=; scr=$s; type=
     case $s in *-e) type=Э ;; *-d) type=D ;; *-r) type=Р ;; esac
     case $s in tele-*) tty=${s#tele-}; tty=${tty%-?}; scr=tele ;; teletype) tty=tt ;; esac
@@ -81,10 +83,12 @@ for s in $all; do
     case $s in per*) sed -i -E 's/^(ВРЕМЯ СЧЕТА HH.MM.SS +)[0-7]+$/\1*/' $d/output.norm ;; esac
     # РМР в строке КОНЕЦ ЗАДАЧИ зависит от момента контрольной точки
     [ $s != dn2 ] || sed -i -E 's/^( КОНЕЦ ЗАДАЧИ .* )[0-7]{16}$/\1*/' $d/output.norm
+    # сумматор и РМР после Э64 не определены
+    [ $s != rob ] || sed -i -E 's/^( КОНЕЦ ЗАДАЧИ +).*/\1*/' $d/output.norm
     # в распечатке ИПЗ - адрес возврата в резидент (ПЕЭ50+5)
     [ $s != pe ] || sed -i "s/ 0000$(printf %04o $((0$(awk '$3=="ПЕЭ50"{print $1}' build/tab/disp70.tab) + 5)))00053402 / 0000<Э50>00053402 /" $d/output.norm
     # M= в сообщениях КЗ и ОЗ зависит от того, что успел напечатать АЦПУ
-    case $s in dn*|es|pe) sed -i 's/ M=[0-9]*$/ M=*/' $d/prik.norm ;; per*) sed -i 's/ M=[0-9]*$/ M=*/' $d/prik.norm; tools/regions.py $arch/2054.bin $d/2054.bin > $d/regions.txt ;; esac
+    case $s in dn*|es|pe|mars*) sed -i 's/ M=[0-9]*$/ M=*/' $d/prik.norm ;; per*) sed -i 's/ M=[0-9]*$/ M=*/' $d/prik.norm; tools/regions.py $arch/2054.bin $d/2054.bin > $d/regions.txt ;; esac
     if [ "$1" = --save ]; then
         cp $d/prik.norm sim/$s.ref; cp $d/output.norm sim/$s-out.ref
         [ "${s#consul}" != "$s" ] && cp $d/conslog.txt sim/$s-log.ref
