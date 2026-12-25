@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Задачи с длинной печатью для РОБОТа (выдача с буфера вывода на АЦПУ) - сценарий
-sim/rob.scr.
+"""Задачи с длинной печатью для РОБОТа и ПЕЧАТИ (выдача с буфера вывода на АЦПУ) -
+сценарии sim/rob.scr, sim/prn.scr, sim/prnes.scr.
 
-    sim/robdeck.py КАТАЛОГ     rob1.job, rob2.job, rob3.job
+    sim/robdeck.py КАТАЛОГ     rob1.job ... rob5.job
 
-rob1 - 700 строк, rob2 - 250, rob3 - одна; в каждой строке - ее номер, поэтому по
+rob1 - 700 строк, rob2 - 250, rob3 - одна, rob4 и rob5 - 60 и 150 строк
+с разделом ГРИФ (учтенная выдача, оверлей УЧЕТ); в каждой строке - ее номер, поэтому по
 печати видно, какие зоны повторены или пропущены.
 """
 import sys
@@ -12,8 +13,10 @@ import sys
 from evdeck import Ev
 
 if __name__ == "__main__":
-    for name, lines in (("rob1", 700), ("rob2", 250), ("rob3", 0)):
+    for name, lines, grif in (("rob1", 700, ""), ("rob2", 250, ""), ("rob3", 0, ""),
+                              ("rob4", 60, "ГРИ 12-А-ОТЧ^"), ("rob5", 150, "ГРИ 7-Б-ОТЧ^")):
         d = Ev(name.upper())
+        d.passport = grif
         d.title("НАЧАЛО " + name[-1])
         if lines:
             d.many_lines(lines, "СТРОКИ")

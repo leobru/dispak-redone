@@ -21,6 +21,9 @@
 #   sim/rob.scr             - печать с буфера вывода: сбой АЦПУ, ПОВ, ПРО, СБО (РОБОТ,
 #                             sim/robdeck.py); образ с АЦПУ ЕС build/es.bin (с IMAGE -
 #                             build/es-image.bin) делает sim/esprn.py
+#   sim/prn.scr, prng.scr, prnes.scr - печать на двух АЦПУ сразу (ПЕЧАТЬ, sim/robdeck.py):
+#                             АЦПУ-128, они же с учтенными выдачами (УЧЕТ), АЦПУ ЕС
+#                             (образ build/es2.bin, с IMAGE - build/es2-image.bin)
 #   sim/es.scr              - ленты ЕС-5017 (ЕСМЛ, sim/esmldeck.py)
 #   sim/bon.scr             - разбор директив БОНБОТом
 #   sim/per.scr, per2.scr ... per4.scr, pertele.scr - перехват вывода (ПЕРЕХ, sim/perdeck.py) с
@@ -38,7 +41,7 @@
 cd "$(dirname "$0")/.." || exit 1
 top=$PWD
 all=${ONLY:-prik prik2 upr upr2 upr3 consul consul2 tele teletype tele-as tele-vidi tele-consul \
-    tele-pult-e tele-as-e tele-tmgu tele-tmgu-e tele-tmgu-d tele-tmgu-r tele-as-r pz pe kz mars mars2 bon per per2 per3 per4 pertele dn dn2 pusk pusk2 ep rasp rob es}
+    tele-pult-e tele-as-e tele-tmgu tele-tmgu-e tele-tmgu-d tele-tmgu-r tele-as-r pz pe kz mars mars2 bon per per2 per3 per4 pertele dn dn2 pusk pusk2 ep rasp rob prn prng prnes es}
 [ "$1" != --list ] || { echo $all; exit 0; }
 dir() { [ "$1" = prik ] && echo "$top/sim/run" || echo "$top/build/run-$1"; }
 case " $all " in *" per"*|*" dn"*|*" mars "*)
@@ -51,10 +54,12 @@ rasp=$top/build/rasp${IMAGE:+-image}.bin
 case " $all " in *" rasp "*) python3 tools/mkrasp.py "${IMAGE:-build/2053.bin}" $rasp || { echo "### PRIK FAILED (RASP)"; exit 1; } ;; esac
 es=$top/build/es${IMAGE:+-image}.bin
 case " $all " in *" rob "*) python3 sim/esprn.py "${IMAGE:-build/2053.bin}" $es || { echo "### PRIK FAILED (ES)"; exit 1; } ;; esac
+es2=$top/build/es2${IMAGE:+-image}.bin
+case " $all " in *" prnes "*) python3 sim/esprn.py "${IMAGE:-build/2053.bin}" $es2 01 || { echo "### PRIK FAILED (ES)"; exit 1; } ;; esac
 image=$IMAGE
 pids=
 for s in $all; do
-    IMAGE=$image; [ $s != rasp ] || IMAGE=$rasp; [ $s != rob ] || IMAGE=$es
+    IMAGE=$image; [ $s != rasp ] || IMAGE=$rasp; [ $s != rob ] || IMAGE=$es; [ $s != prnes ] || IMAGE=$es2
     ARCH=; case $s in per*|dn*|mars) ARCH=$arch ;; esac
     tty=; scr=$s; type=
     case $s in *-e) type=Э ;; *-d) type=D ;; *-r) type=Р ;; esac
@@ -84,7 +89,7 @@ for s in $all; do
     # РМР в строке КОНЕЦ ЗАДАЧИ зависит от момента контрольной точки
     [ $s != dn2 ] || sed -i -E 's/^( КОНЕЦ ЗАДАЧИ .* )[0-7]{16}$/\1*/' $d/output.norm
     # сумматор и РМР после Э64 не определены
-    [ $s != rob ] || sed -i -E 's/^( КОНЕЦ ЗАДАЧИ +).*/\1*/' $d/output.norm
+    case $s in rob|prn*) sed -i -E 's/^( КОНЕЦ ЗАДАЧИ +).*/\1*/' $d/output.norm ;; esac
     # в распечатке ИПЗ - адрес возврата в резидент (ПЕЭ50+5)
     [ $s != pe ] || sed -i "s/ 0000$(printf %04o $((0$(awk '$3=="ПЕЭ50"{print $1}' build/tab/disp70.tab) + 5)))00053402 / 0000<Э50>00053402 /" $d/output.norm
     # M= в сообщениях КЗ и ОЗ зависит от того, что успел напечатать АЦПУ

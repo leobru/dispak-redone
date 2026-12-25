@@ -1,0 +1,22 @@
+# Два АЦПУ-128 сразу (ПЕЧАТЬ; задачи - sim/robdeck.py): длинные выдачи на обоих,
+# пропуск выдачи (ПРО) на АЦПУ 1 и следующая заявка на нем. Печать АЦПУ 1 - prn1.txt,
+# prik.sh дописывает ее в output.norm.
+@simh detach prn0
+@simh attach -n prn0 output.txt
+@simh attach -n prn1 prn1.txt
+СМЕ 1
+ДАТ 1912
+ВРЕ 1200
+@step 80000000
+@job rob1.job 40000000
+@job rob2.job 40000000
+@job rob3.job 40000000
+@pace 4000000
+ДАЙ А0
+ДАЙ А1
+@pace 10000000
+НОМВ
+ПРО А1
+@step 100000000
+@pace 20000000
+НОМВ

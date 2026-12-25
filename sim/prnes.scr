@@ -1,0 +1,33 @@
+# То же на двух АЦПУ ЕС (образ с А0ЕС ДА, А1ЕС ДА - sim/esprn.py): АЦПУ 1 не готово
+# посреди печати, повтор зоны (ПОВ), снова не готово, возврат заявки в очередь (СБО),
+# подключение (ДАЙ).
+@simh detach prn0
+@simh set prn0 es
+@simh set prn1 es
+@simh attach -n prn0 output.txt
+@simh attach -n prn1 prn1.txt
+СМЕ 1
+ДАТ 1912
+ВРЕ 1200
+@step 80000000
+@job rob1.job 40000000
+@job rob2.job 40000000
+@job rob3.job 40000000
+@pace 4000000
+ДАЙ А0
+ДАЙ А1
+@simh detach prn1
+@step 40000000
+НОМВ
+@simh attach -a prn1 prn1.txt
+@pace 2000000
+ПОВ А1
+@simh detach prn1
+@pace 20000000
+@step 40000000
+СБО А1
+НОМВ
+@simh attach -a prn1 prn1.txt
+ДАЙ А1
+@step 60000000
+НОМВ

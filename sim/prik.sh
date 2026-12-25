@@ -153,13 +153,14 @@ symbol() {
 } > prik-run.ini
 timeout "${TIMEOUT:-300}" "$besm6" prik-run.ini < /dev/null > sim.out 2>&1 || {
     tail -c 600 sim.out; echo "### PRIK TIMEOUT"; exit 1; }
-sed -n '/^### BOOTED/,$p' sim.out | grep -av -e '^Step expired' -e '^\./prik-run.ini-' -e '^Unit not attached' | tr -d '\r' > prik.txt
+sed -n '/^### BOOTED/,$p' sim.out | grep -av -e '^Step expired' -e '^\./prik-run.ini-' -e '^Unit not attached' -e '^write cache \[' | tr -d '\r' > prik.txt
 sed -E -e 's/[0-9]{2}\.[0-9]{2}\.[0-9]{2}/HH.MM.SS/g' \
     -e 's/[0-9]{2}\.[0-9]{2}( M=)/HH.MM\1/g' \
+    -e 's/(СчАС": )[0-7]+ .*/\1*/' \
     -e 's/(Д.T.:|BPEMЯ:|B.EM.:)[^ ]*/\1*/g' prik.txt > prik.norm
 # С телетайпом время работы ОС в строке CM1П зависит от скорости прогона.
 [ "$TTY" != tt ] || sed -i -E '/CM1П:/s/[0-9]+\.[0-9]{2}/HH.MM/g; s/^(ДАТА:.*  )[0-9.]+$/\1HH.MM/' prik.norm
 sed -E -e 's/[0-9]{2}\.[0-9]{2}\.[0-9]{2}/HH.MM.SS/g' \
     -e 's/^( СНЯТА ОПЕРАТОРОМ +).*/\1*/' \
-    -e '/^ +АП +Э +РК /{n;s/^([0-7]{5} [0-7]{5} )[0-7]{5}/\1*****/}' output.txt > output.norm
+    -e '/^ +АП +Э +РК /{n;s/^([0-7]{5} [0-7]{5} )[0-7]{5}/\1*****/}' output.txt $(ls prn1.txt 2> /dev/null) > output.norm
 echo "### PRIK DONE"
