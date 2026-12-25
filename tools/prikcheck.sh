@@ -33,6 +33,7 @@
 #   sim/dn.scr, dn2.scr     - упрятывание и восстановление, контрольная точка (ДНЕПР,
 #                             sim/dndeck.py) с тем же архивом
 #   sim/mars.scr            - задача-МАРС и ее клиент (sim/marsdeck.py) с тем же архивом
+#   sim/smena.scr           - установка, съем и перестановка МЛ и МД на ходу
 #   sim/mars2.scr           - МАРС кончается раньше клиента, без архива
 #   tools/prikcheck.sh         - прогон и сравнение
 #   tools/prikcheck.sh --save  - прогон и запись эталонов
@@ -41,7 +42,7 @@
 cd "$(dirname "$0")/.." || exit 1
 top=$PWD
 all=${ONLY:-prik prik2 upr upr2 upr3 consul consul2 tele teletype tele-as tele-vidi tele-consul \
-    tele-pult-e tele-as-e tele-tmgu tele-tmgu-e tele-tmgu-d tele-tmgu-r tele-as-r pz pe kz mars mars2 bon per per2 per3 per4 pertele dn dn2 pusk pusk2 ep rasp rob prn prng prnes es}
+    tele-pult-e tele-as-e tele-tmgu tele-tmgu-e tele-tmgu-d tele-tmgu-r tele-as-r pz pe kz mars mars2 bon per per2 per3 per4 pertele dn dn2 pusk pusk2 ep rasp rob prn prng prnes es smena}
 [ "$1" != --list ] || { echo $all; exit 0; }
 dir() { [ "$1" = prik ] && echo "$top/sim/run" || echo "$top/build/run-$1"; }
 case " $all " in *" per"*|*" dn"*|*" mars "*)

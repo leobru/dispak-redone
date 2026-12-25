@@ -23,6 +23,7 @@
 %SIM-INFO: MG41: creating new file: 777.tap
 %SIM-INFO: MG41: Tape Image '777.tap' scanned as SIMH format
 %SIM-INFO: MG41: formatting BESM-6 mode ES tape volume 777
+ ПP.MГ - 40
   0777 - 41
 
 
@@ -47,5 +48,6 @@
 
  Л075-1 419999000000  1234
 
+ ПP.MГ - 40
 
 Goodbye

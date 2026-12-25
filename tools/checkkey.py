@@ -28,8 +28,8 @@ MAP = {  # модуль: тесты; job (загрузка и задача) ид
                     TELE + ["p-bon", "p-prik*", "p-consul*", "p-upr*", "as", "tmgu", "cons", "term"]),
     "e71tk": TELE,
     "rezarkh": ["rezarkh", "p-per*"],
-    "avml": ["avm"], "avmd": ["avm"], "slojka": ["avm"],
-    **dict.fromkeys(["nombob", "stat1s", "stat2s", "smena1", "smena2", "smena3"], ["stat"]),
+    "avml": ["avm"], "avmd": ["avm", "p-smena"], "sme": ["avm", "p-smena"], "slojka": ["avm"],
+    **dict.fromkeys(["nombob", "stat1s", "stat2s", "smena1", "smena2", "smena3"], ["stat", "p-smena", "p-es"]),
     "resurs": ["e72", "gdr1", "gdr2", "p-mars*", "p-per*"],  # Э72; Э62 (сдвиг по тому) и архив уходят в РЕСУРС
     "bop": ["bop"], "bop2": ["bop"],
     "e64": ["e64"], "e60": ["e60", "upd"], "e60d": ["upd", "avm"],
@@ -48,7 +48,7 @@ MAP = {  # модуль: тесты; job (загрузка и задача) ид
     "avrasp": ["av", "ev", "p-mars*", "p-pz", "p-pe", "p-kz", "p-per*", "p-upr*", "p-tele"],
     "robot": ["p-rob", "p-dn*", "p-kz", "p-pz", "p-per*", "bop", "av"],  # печать с буфера есть везде
     "pechat": ["job", "p-rob", "p-prn*", "p-kz", "e64"],  # печатают все; тут - ее ветви
-    "trubka": ["trub"], "esml": ["avm", "p-es"],
+    "trubka": ["trub"], "esml": ["avm", "p-es", "p-smena"],
     "vydins": ["vdi"],
     "sbor80": ["vyd"], "vydach1": ["vyd"],  # программа задачи, в образ 2053 не входит
     "ukachka": [], "rpipl": [],  # не проходит ни один тест (tools/cover.py)

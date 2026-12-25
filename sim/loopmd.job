@@ -1,0 +1,14 @@
+ШИФР 419999 ЗС5^
+ЛЕНТ 31(101-ЗП)42(2061-ЗП)^
+EEВ1А3
+*NAME LOOP
+*FTN
+        PROGRAM MAIN
+        N=0
+10      N=N+1
+        IF (N .GT. 0) GOTO 10
+        STOP
+        END
+*EXECUTE
+*END FILE
+ЕКОНЕЦ

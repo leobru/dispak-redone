@@ -1,0 +1,49 @@
+# Установка, съем и перестановка МЛ и МД на ходу (НОМБОБ, СМЕНА1, АВМД, СМЕ).
+# Направление 3 ОС здесь не опрашивает.
+СМЕ 1
+ДАТ 1912
+ВРЕ 1200
+@simh attach -n mg50 100.tap
+@simh attach -n mg63 101.tap
+@simh attach -n md03 2060.bin
+@step 60000000
+@simh attach -n mg52 102.tap
+@simh attach -n md04 2061.bin
+@step 60000000
+@simh ! : > empty.tap
+@simh attach -e mg57 empty.tap
+@step 60000000
+@simh detach mg50
+@simh detach mg63
+@step 60000000
+@simh attach -e mg50 101.tap
+@simh attach -e mg63 100.tap
+@step 60000000
+@simh detach md03
+@simh detach md04
+@step 60000000
+@simh attach -e md03 2061.bin
+@simh attach -e md04 2060.bin
+@step 60000000
+@simh attach -r mg55 100.tap
+@step 60000000
+# МЛ 101 (МГ 50) и МД 2061 (03) заняты считающейся задачей; переставляются на другие УВУ
+# (СМЕ, путь МДЕСТ), потом обратно.
+@simh detach md04
+@job loopmd.job 100000000
+@simh detach mg50
+@simh detach md03
+@step 60000000
+@simh attach -e mg61 101.tap
+@simh attach -e md04 2061.bin
+@step 60000000
+СКВ 75
+@simh detach mg61
+@simh detach md04
+@step 60000000
+@simh attach -e mg50 101.tap
+@simh attach -e md03 2061.bin
+@step 60000000
+СКВ 75
+# Лист оверлея СМЕ должен вернуться: шкала свободных секторов.
+@ex ШКСВМ ТЗНМЛ:32 ТЗНМД:32 РМЛ РМД1 ЗАНЯТА

@@ -1,0 +1,117 @@
+### BOOTED
+  PEC:  1710
+
+
+#### СМЕ 1
+СМЕ 1
+ ECTЬ
+
+
+#### ДАТ 1912
+ДАТ 1912
+ ДATA:*
+
+
+#### ВРЕ 1200
+ВРЕ 1200
+ ДATA:* BPEMЯ:*
+ CM1П:00.00.ЭBM-3  ДATA:* BPEMЯ:*  000.00
+
+%SIM-INFO: MG50: creating new file: 100.tap
+%SIM-INFO: MG50: Tape Image '100.tap' scanned as SIMH format
+%SIM-INFO: MG50: formatting tape volume 100
+%SIM-INFO: MG63: creating new file: 101.tap
+%SIM-INFO: MG63: Tape Image '101.tap' scanned as SIMH format
+%SIM-INFO: MG63: formatting tape volume 101
+%SIM-INFO: MD03: creating new file: 2060.bin
+%SIM-INFO: MD03: formatting disk volume 2060
+  2060 - 03
+  0100 - 50
+
+%SIM-INFO: MG52: creating new file: 102.tap
+%SIM-INFO: MG52: Tape Image '102.tap' scanned as SIMH format
+%SIM-INFO: MG52: formatting tape volume 102
+%SIM-INFO: MD04: creating new file: 2061.bin
+%SIM-INFO: MD04: formatting disk volume 2061
+  2061 - 04
+  0102 - 52
+
+%SIM-INFO: MG57: Tape Image 'empty.tap' scanned as SIMH format
+ ПP.MГ - 57
+
+
+%SIM-INFO: MG50: Tape Image '101.tap' scanned as SIMH format
+%SIM-INFO: MG63: Tape Image '100.tap' scanned as SIMH format
+  0101 - 50
+
+
+  2061 - 03
+
+%SIM-INFO: MG55: unit is read only
+%SIM-INFO: MG55: Tape Image '100.tap' scanned as SIMH format
+  0100 - 55
+
+ Л075-1 419999000000
+
+ BKЛMД  2061 - 03
+ BKЛMГ  0101 - 50
+
+%SIM-INFO: MG61: Tape Image '101.tap' scanned as SIMH format
+ BKЛMД  2061 - 03
+  2061 - 04
+ BKЛMГ  0101 - 50
+  0101 - 61
+
+
+#### СКВ 75
+СКВ 75
+      419999000000 56    HH.MM.SS HH.MM.SS  1 050      
+
+ BKЛMД  2061 - 04
+ BKЛMГ  0101 - 61
+
+%SIM-INFO: MG50: Tape Image '101.tap' scanned as SIMH format
+ BKЛMД  2061 - 04
+  2061 - 03
+ BKЛMГ  0101 - 61
+  0101 - 50
+
+
+#### СКВ 75
+СКВ 75
+      419999000000 56    HH.MM.SS HH.MM.SS  1 050      
+
+ШКСВМ
+324:	0000 0001 6000 0000
+ТЗНМЛ:32
+623:	0000 0000 0000 0000
+624: thru 642: same as above.
+643:	4040 0000 0030 0145
+644:	0000 0000 0000 0000
+645:	0000 0000 0030 0146
+646:	0000 0000 0000 0000
+647:	0000 0000 0000 0000
+650:	0000 0000 0030 0144
+651:	0000 0000 0000 0000
+652: thru 655: same as above.
+656:	0000 0000 0030 0144
+657:	0000 0000 0000 0000
+660: thru 662: same as above.
+ТЗНМД:32
+663:	0060 0000 0010 4000
+664:	0020 0000 0030 4144
+665:	0000 0000 0030 4310
+666:	0060 0000 0030 4015
+667:	0000 0000 0000 0000
+670:	0020 0000 0030 4017
+671:	2000 0000 0000 4004
+672:	2000 0000 0000 4005
+673:	0000 0000 0000 0000
+674: thru 722: same as above.
+РМЛ
+331:	0100 0377 7765 5367
+РМД1
+335:	0000 0020 7777 7777
+ЗАНЯТА
+442:	2000 0000 0010 0100
+Goodbye
