@@ -6,6 +6,7 @@
 # задача на разных терминалах против эталона (tools/prikcheck.sh), сообщения
 # концентратора ТМГУ (tools/tmgucheck.sh), обмен с областями архива
 # (tools/rezarkhcheck.sh), почасовая статистика (tools/statcheck.sh),
+# таблицы статистики ВЫДАЧ1 (tools/vydcheck.sh),
 # экстракод печати Э64 и экстракоды оверлеев ЭК2-ЭК6, ЭКСТ против эталонов
 # (tools/e64check.sh, tools/deckcheck.sh ek), раздел паспорта ПЕЧ (БОП2,
 # tools/deckcheck.sh bop), Э62 и Э63 (КАНАЛ, ЭКГДР: tools/deckcheck.sh gdr и
@@ -27,7 +28,7 @@ make build > build.log 2>&1 || { tail -20 build.log; echo "### BUILD FAILED"; ex
 bad=$(grep -L 'ОШИБОК=0000' build/lst/*.lst)
 [ -z "$bad" ] || { echo "### ASSEMBLY ERRORS: $bad"; exit 1; }
 grep -E 'differs' build.log | sed 's/\x1b\[[0-9;]*m//g'
-REWRITTEN=$REWRITTEN,resurs,e64,v3v4,v6v7,v1k,avrasp,pchkz,puskach,skor1,skor2,dnepr,bop1,robot,trubka,esml,ukachka,rpipl,vydins,disp70:0577
+REWRITTEN=$REWRITTEN,resurs,e64,v3v4,v6v7,v1k,avrasp,pchkz,puskach,skor1,skor2,dnepr,bop1,robot,trubka,esml,ukachka,rpipl,vydins,vydach1,sbor80,disp70:0577
 tools/labels.py --check labels.base --allow $REWRITTEN || { echo "### LABELS MOVED"; exit 1; }
 # SIMH сам подает СМЕ и ВРЕ, только если цикл ЖДУ и МГРП на этих адресах (besm6_cpu.c, check_initial_setup).
 for a in 04440.кцжт1 01455.мгрп; do
@@ -104,6 +105,7 @@ test_ pass "tools/passdump.py sim/passdeck.py sim/pass.ref" tools/passdump.py
 # Ввод массивов (В6В7): абзацы на барабане, каталог задачи, сообщения.
 test_ mass "tools/massdump.py tools/passdump.py sim/massdeck.py sim/mass.ref" tools/massdump.py
 test_ stat "tools/statcheck.sh" tools/statcheck.sh
+test_ vyd "tools/vydcheck.sh sim/vyddeck.py sim/vyd-out.ref build/dump/S1311-L1 build/dump/S1315-L2 build/tab/sbor80.tab build/tab/vydach1.tab" tools/vydcheck.sh
 test_ vdi "tools/vdicheck.sh sim/run.sh sim/vdideck.py sim/vdi-out.ref" tools/vdicheck.sh
 for d in e64 e65 e72 ek el e57 bop ev av trub; do
     test_ $d "tools/deckcheck.sh sim/run.sh sim/${d}deck.py sim/$d-out.ref" deck $d
