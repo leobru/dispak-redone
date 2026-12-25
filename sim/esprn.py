@@ -3,6 +3,8 @@
 
 esprn.py ИЗ В [0|1|01]
 esprn.py ИЗ В =СЛОВО       вместо АЦПУ - эти разряды слова ТРАКТЫ (восьм.)
+esprn.py ИЗ В СЛОВО:РАЗРЯД...   разряды (дес.) любых слов конфигурации (восьм.): 5:41 - ЕСПИ,
+                           5:40 - ЕСПЛ, 15:31 - СОЮЗ ДА
 
 Во всех непустых вариантах конфигурации (логическая зона 0750) зажигается
 разряд 25 (АЦПУ 0) и/или 24 (АЦПУ 1) слова ТРАКТЫ; из них ПЕЧАТЬ берёт
@@ -20,7 +22,8 @@ TRAKTY = 0o15
 def main():
     src, dst = sys.argv[1:3]
     units = sys.argv[3] if len(sys.argv) > 3 else "0"
-    bits = int(units[1:], 8) if units[0] == "=" else sum(1 << (24 - int(u)) for u in units)
+    pairs = [(int(w, 8), 1 << (int(b) - 1)) for w, b in (a.split(":") for a in sys.argv[3:] if ":" in a)]
+    bits = 0 if pairs else int(units[1:], 8) if units[0] == "=" else sum(1 << (24 - int(u)) for u in units)
     data = bytearray(open(src, "rb").read())
 
     def get(i):
@@ -32,7 +35,8 @@ def main():
     for v in range(16):
         first = 8 + v * 0o40
         if get(first) & M48:
-            put(first + TRAKTY, get(first + TRAKTY) | bits)
+            for word, bit in pairs or [(TRAKTY, bits)]:
+                put(first + word, get(first + word) | bit)
     cs = 0
     for i in range(8, 8 + 1024):
         cs += get(i) & M48
