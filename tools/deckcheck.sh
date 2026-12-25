@@ -36,6 +36,9 @@ run() {
     cp sim/*.sh sim/*.ini sim/boot_dispak.b6 "$work/$n/sim/"
     # ТРУБКЕ нужен графопостроитель; выданное на него входит в сравнение.
     [ "$name" = trub ] && sed -i 's|^attach -n prn0 output.txt$|&\nattach -n clc clc.txt|' "$work/$n/sim/boot.ini"
+    # ДОПРЕЗу - лента на втором ФСМ.
+    [ "$name" = dop ] && cp "$work/tape.bin" "$work/$n/sim/" &&
+        sed -i 's|^attach -n prn0 output.txt$|&\nattach fs1 ../tape.bin|' "$work/$n/sim/boot.ini"
     # Ввод в неудачный момент искажается (STYLE.md): так срывается до 8 %
     # прогонов, поэтому до трёх попыток. Удачный прогон - 12 с, длинной колоды - 30.
     for try in 1 2 3; do
@@ -64,6 +67,8 @@ net=$(lab НЕТ) avr=$(lab АВРАСП)
 async=; [ "$name" = e57 ] && async='/НЕСУЩ.СП/,/^#### /s/^[0-7]{5} [0-7]{5} (([0-7]{5} ){13})[0-7]{5} /***** ***** \1***** /'
 # М16 авоста в элементарной функции - адрес ее кода
 elem=; [ "$name" = el ] && for l in ЗЕND Э33 Э35; do elem="$elem;s/ $(lab $l) 53402 / <$l> 53402 /"; done
+# И13 авоста в ДОПРЕЗе - адрес его листа
+[ "$name" = dop ] && elem=';s/^(([0-7]{5} ){13})[0-7]{2}000 /\1<ЛИСТ> /'
 for deck in "$work"/*.job; do
     n=$(basename "$deck" .job)
     grep -q '^### PRINTED' "$work/$n.log" || { echo "### $NAME $n FAILED"; continue; }

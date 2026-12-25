@@ -49,6 +49,7 @@ MAP = {  # модуль: тесты; job (загрузка и задача) ид
     "robot": ["p-rob", "p-dn*", "p-kz", "p-pz", "p-per*", "bop", "av"],  # печать с буфера есть везде
     "pechat": ["job", "p-rob", "p-prn*", "p-kz", "e64"],  # печатают все; тут - ее ветви
     "spoe67": ["av"],
+    "doprez": ["dop", "ek"],
     "trubka": ["trub"], "esml": ["avm", "p-es", "p-smena"],
     "vydins": ["vdi"],
     "sbor80": ["vyd"], "vydach1": ["vyd"],  # программа задачи, в образ 2053 не входит
