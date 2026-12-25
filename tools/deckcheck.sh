@@ -14,6 +14,9 @@ NAME=$(echo "$name" | tr a-z A-Z)
 cd "$(dirname "$0")/.." || exit 1
 image=$(realpath "${IMAGE:-build/2053.bin}")
 work=$PWD/build/$name
+# Карты УПДК перекодируются (Э60Д) только при УПДК ДА в генерации.
+[ "$name" != upd ] || { python3 sim/esprn.py "$image" "build/upd${IMAGE:+-image}.bin" =40000000000 || exit 1
+    image=$PWD/build/upd${IMAGE:+-image}.bin; }
 sum="$(md5sum < "$image") $ONLY"
 if [ "$1" = --rerun ]; then
     [ "$sum" = "$(cat "$work/image.md5" 2>/dev/null)" ] || {

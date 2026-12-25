@@ -32,7 +32,7 @@ MAP = {  # модуль: тесты; job (загрузка и задача) ид
     **dict.fromkeys(["nombob", "stat1s", "stat2s", "smena1", "smena2", "smena3"], ["stat"]),
     "resurs": ["e72", "gdr1", "gdr2", "p-mars*", "p-per*"],  # Э72; Э62 (сдвиг по тому) и архив уходят в РЕСУРС
     "bop": ["bop"], "bop2": ["bop"],
-    "e64": ["e64"],
+    "e64": ["e64"], "e60": ["e60", "upd"], "e60d": ["upd"],
     **dict.fromkeys(["ek2", "ek4", "ek5", "ek6", "ekst"], ["ek"]),
     "ek3": ["ek", "p-mars*"],  # Э50 152
     "ekgdr": ["gdr1", "p-pz"],

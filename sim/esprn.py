@@ -2,6 +2,7 @@
 """Копия 2053.bin с АЦПУ ЕС-7032/7033 (разделы А0ЕС ДА, А1ЕС ДА).
 
 esprn.py ИЗ В [0|1|01]
+esprn.py ИЗ В =СЛОВО       вместо АЦПУ - эти разряды слова ТРАКТЫ (восьм.)
 
 Во всех непустых вариантах конфигурации (логическая зона 0750) зажигается
 разряд 25 (АЦПУ 0) и/или 24 (АЦПУ 1) слова ТРАКТЫ; из них ПЕЧАТЬ берёт
@@ -19,7 +20,7 @@ TRAKTY = 0o15
 def main():
     src, dst = sys.argv[1:3]
     units = sys.argv[3] if len(sys.argv) > 3 else "0"
-    bits = sum(1 << (24 - int(u)) for u in units)
+    bits = int(units[1:], 8) if units[0] == "=" else sum(1 << (24 - int(u)) for u in units)
     data = bytearray(open(src, "rb").read())
 
     def get(i):
