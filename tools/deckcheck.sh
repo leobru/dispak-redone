@@ -64,6 +64,7 @@ elem=; [ "$name" = el ] && for l in ЗЕND Э33 Э35; do elem="$elem;s/ $(lab $l
 for deck in "$work"/*.job; do
     n=$(basename "$deck" .job)
     grep -q '^### PRINTED' "$work/$n.log" || { echo "### $NAME $n FAILED"; continue; }
+    ! grep -q 'БЫЛИ ОШИБКИ ПРИ ТРАНСЛЯЦИИ' "$work/$n/sim/run/output.txt" || echo "### $NAME $n FAILED (мадлен)"
     echo "#### $n"
     # Время и дата - из часов хоста; сумматор и РМР после Э64 не определены
     # (КОНЕЦ ЗАДАЧИ), авост ДАЙ МЕТРЫ асинхронный; десятичная запись слова из

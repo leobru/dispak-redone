@@ -27,7 +27,7 @@ make build > build.log 2>&1 || { tail -20 build.log; echo "### BUILD FAILED"; ex
 bad=$(grep -L 'ОШИБОК=0000' build/lst/*.lst)
 [ -z "$bad" ] || { echo "### ASSEMBLY ERRORS: $bad"; exit 1; }
 grep -E 'differs' build.log | sed 's/\x1b\[[0-9;]*m//g'
-REWRITTEN=$REWRITTEN,e64,v3v4,v6v7,v1k,avrasp,pchkz,puskach,skor1,skor2,dnepr,bop1,robot,trubka,esml,ukachka,rpipl,vydins,disp70:0577
+REWRITTEN=$REWRITTEN,resurs,e64,v3v4,v6v7,v1k,avrasp,pchkz,puskach,skor1,skor2,dnepr,bop1,robot,trubka,esml,ukachka,rpipl,vydins,disp70:0577
 tools/labels.py --check labels.base --allow $REWRITTEN || { echo "### LABELS MOVED"; exit 1; }
 # SIMH сам подает СМЕ и ВРЕ, только если цикл ЖДУ и МГРП на этих адресах (besm6_cpu.c, check_initial_setup).
 for a in 04440.кцжт1 01455.мгрп; do

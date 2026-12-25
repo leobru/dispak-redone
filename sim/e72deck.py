@@ -8,7 +8,9 @@ good - все вызовы без авоста: листы (коды 00, 10), т
 (20, 30, 37, 70); p* - перехват; o* - отказы, каждый кончается авостом. После вызова
 печатаются сумматор и М16, затем состояние: для листов - резерв, шкала необразованных
 листов и метки, для трактов - резерв и образованные тракты барабанов 10-13, для
-томов - ответы Э50 105 (идентификатор) и 156 (тип) по номерам 40-44. Коды 62 и 71 - только отказ.
+томов - ответы Э50 105 (идентификатор) и 156 (тип) по номерам 40-44. Код 62 - только отказ. Группы t - код 71,
+обмен с барабаном по физическому адресу: он пишет на свободный тракт в файле барабана,
+который у каждого прогона свой.
 """
 import sys
 
@@ -20,6 +22,9 @@ LEAF = range(0o20, 0o27)
 DRUMS = (0o10, 0o11, 0o12, 0o13)
 VOLS = range(0o40, 0o45)
 G = 0o40                        # признак группы (листы, тракты), всех трактов (барабан)
+KEY = 0o71717                   # ключ 71 в М3
+READ, LEAF1, SERV = 1 << 12, 1 << 13, 1 << 15   # 71: чтение, лист целиком, служебные слова
+NOSERV, RAW, ANY = 1 << 11, 1 << 10, 1 << 9     # без переписи их в лист, без проверки, любой тракт
 KONS = 0o2264253121233462
 
 
@@ -29,6 +34,11 @@ def word(code, *pos):
     for i, p in enumerate(pos):
         w |= p << 36 - 6 * i
     return w
+
+
+def test(dev, tract, leaf, bits=0):
+    """Код 71: напр. и барабан физические."""
+    return word(0o71, dev) | tract << 24 | leaf << 18 | bits
 
 
 class D(Ev):
@@ -44,9 +54,10 @@ class D(Ev):
     def octal(self, n):
         self.call("RES", f"RES+{n - 1}", [info(2, l=16, d=20, k=4, last=1)])
 
-    def e72(self, w, what=""):
+    def e72(self, w, what="", key=True):
         self.title(f"Э72 {w:016o} {what}".strip())
-        self.code += [f"         ,XTA , {self.lit(1)}", f"      14 ,VTM , {self.lit(w)}", "      14 ,*72 ,"]
+        self.code += [f"         ,XTA , {self.lit(1)}", f"      14 ,VTM , {self.lit(w)}",
+                      f"       3 ,VTM , {KEY if w >> 42 == 0o71 and key else 0}", "      14 ,*72 ,"]
         self.res(0)
         self.octal(1)
         self.state()
@@ -88,6 +99,27 @@ class D(Ev):
             self.ex(50, 0o156, 1 << 23 | v << 12)
             self.res(i + 5)
         self.octal(10)
+
+    def state_t(self):
+        """Метки начала абзацев листа 20, затем лист 21 и начало 22 (служебные слова)."""
+        for i, a in enumerate((0o20 * 1024, 0o21 * 1024)):
+            for k in range(4):
+                self.code += [f"      14 ,VTM , {a + 256 * k}", "      14 ,XTA ,"]
+                self.res(4 * i + k)
+        for k in range(8):
+            self.code += [f"      14 ,VTM , {0o22 * 1024 + k}", "      14 ,XTA ,"]
+            self.res(8 + k)
+        self.octal(16)
+
+    def fill(self):
+        """Листы 20, 21: метка в начале каждого абзаца; 22 - нули."""
+        for p, m in ((0o20, 0o4000), (0o21, 0)):
+            for k in range(4):
+                self.code += [f"         ,XTA , {self.lit(m + k if m else 0)}",
+                              f"      14 ,VTM , {p * 1024 + 256 * k}", "      14 ,ATX ,"]
+        self.code.append("         ,XTA ,")
+        for k in range(8):
+            self.code += [f"      14 ,VTM , {0o22 * 1024 + k}", "      14 ,ATX ,"]
 
     def mark(self, *pages):
         for p in pages:
@@ -179,8 +211,16 @@ GOOD = [
         word(0o40, 5, END), word(0o40, 0o11 | G, END), word(0o40, 0o10, 1, 0, 0o12, 7, 0, END),
         word(0o40, 0o10, 5 | G, 2, 0, END), word(0o40, 0o10, 0, 0, END), word(0o40, 0o13 | G, END),
         word(0o40, 0o10, 3, 0, END), word(0o47) | 0o777, word(0o47) | 0o20, word(0o47)]),
+    # запись 14 тракта, чтение, служебные слова, абзац, без проверки, занятый тракт
+    ("t", lambda d: d.fill(), [
+        test(0o20, 0o14, 0o20, LEAF1), test(0o20, 0o14, 0o21, LEAF1 | READ | NOSERV),
+        test(0o20, 0o14, 0o21, LEAF1 | SERV), test(0o20, 0o14, 0o21, LEAF1 | READ | RAW)]),
+    ("t", lambda d: d.fill(), [
+        test(0o20, 0o15, 0o20, LEAF1), test(0o20, 0o15, 0o21, READ | NOSERV | 0o11),
+        test(0o20, 0o15, 0o21, LEAF1 | READ | ANY | NOSERV), test(0o10, 0, 0o23, LEAF1 | READ | NOSERV),
+        word(0o71, 0o40) | 1]),
     ("n", lambda d: None, [
-        word(0o70, 0o40, 0, 1), word(0o70, 0o44, 0, 1),
+        word(0o70, 0o40, 0, 1), word(0o70, 0o41, 0, 1), word(0o70, 0o44, 0, 1),
         word(0o30, 0o40, 0, 0o41, END), word(0o30, 0o40, 0o10, 0o42, 0o41, 1, 0o40, END),
         word(0o37, 0o40, 0, 0o43, END), word(0o37, 0o43, 0o10, 0o40, 0o42, 0, 0o44, END),
         word(0o20, 0o41, END), word(0o20, 0o41, END), word(0o20, 0o40, 0o44, END)]),
@@ -195,6 +235,7 @@ CASES = [
     ("ok", vols, word(0o37, 0o40, 0, 0o41, END)), ("ol", vols, word(0o37, 0o44, 0, 0o43, END)),
     ("om", vols, word(0o37, 0o40, 2, 0o43, END)), ("on", vols, word(0o31, 0o40, 0, 0o43, END)),
     ("oo", vols, word(0o60, 0o40)), ("op", vols, word(0o62, 0o40)), ("oq", vols, word(0o71, 0o40)),
+    ("or", vols, word(0o71, 0o70)), ("os", vols, word(0o71, 0o4)),
 ]
 
 
@@ -204,6 +245,9 @@ def main(out):
         decks[name] = make("E72" + name.upper(), *words)
     decks["pa"] = intercept("E72PA", "addr")
     decks["pb"] = intercept("E72PB", 0o3777)
+    d = D("E72OT", "l")         # 71 без ключа
+    d.e72(test(0o20, 0o14, 0o20, LEAF1), key=False)
+    decks["ot"] = d
     d = D("E72OX", "l")         # слово не принадлежит памяти задачи
     d.passport = "ЛИС 0-17^"
     d.code += ["         ,XTA ,", "      14 ,VTM , -2048", "      14 ,*72 ,"]
