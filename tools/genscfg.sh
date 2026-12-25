@@ -13,9 +13,9 @@ one() {
 }
 {
 one base & one gp --bits 71755=400000000000 & one kalk --bits 71755=1000000000000 & wait
-one es --bits 71745=30000000000000 & one notmgu --set 71755=4000006000000400 & one e256 --bits 71755=10000000000000 & wait
+one es --bits 71745=30000000000000 & one notmgu --set 71755=4000006000000400 & wait
 one raz31 --bits 71755=10000000000 & one e22 --bits 71755=10000000 & one nor1 --set 71752=7777700000000000 & wait
 one as --set 71773=1721 --set 71755=4000006000000400 --bits 71774=77 & one as64 --bits 71752=40000 --set 71753=7777000000000000 & one rpg --bits 71751=2 --bits 71755=400000000000 & wait
 one key4 --key 3=77600010 --then 3=0 & one key12 --key 3=4000 --key 4=7777000000000020 & one key7 --key 3=100 & wait
-one mds --bits 71741=1000000000000000 & one mb5 --set 71750=22 --set 71747=20 & one key29 --key 3=2000000000 & wait
+one souz --set 71755=4000016000000400 & one mds --bits 71741=1000000000000000 & one mb5 --set 71750=23 --set 71747=37122 & one key29 --key 3=2000000000 & wait
 }
