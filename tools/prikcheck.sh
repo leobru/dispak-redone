@@ -12,6 +12,7 @@
 #                             НУС (опознание): e - Электроника, d - VDT, r - РИН
 #   sim/teletype.scr        - она же покороче с телетайпа (TTY=tt)
 #   sim/pz.scr              - функции Э62 над подчиненной задачей (sim/pzdeck.py)
+#   sim/gru.scr             - группы задач: Э62 6200-6203 и Э53 31 (ГРУППА, sim/grudeck.py)
 #   sim/pe.scr              - функции Э53 над подчиненной задачей (sim/pedeck.py)
 #   sim/kz.scr              - конец задачи: КЗ и КЗ1 (sim/kzdeck.py)
 #   sim/pusk.scr, pusk2.scr - вызов задач по шифру и по ключу (ПУСКАЧ, СКОР1, СКОР2)
@@ -42,7 +43,7 @@
 cd "$(dirname "$0")/.." || exit 1
 top=$PWD
 all=${ONLY:-prik prik2 upr upr2 upr3 consul consul2 tele teletype tele-as tele-vidi tele-consul \
-    tele-pult-e tele-as-e tele-tmgu tele-tmgu-e tele-tmgu-d tele-tmgu-r tele-as-r pz pe kz mars mars2 bon per per2 per3 per4 pertele dn dn2 pusk pusk2 ep rasp rob prn prng prnes es smena}
+    tele-pult-e tele-as-e tele-tmgu tele-tmgu-e tele-tmgu-d tele-tmgu-r tele-as-r pz gru pe kz mars mars2 bon per per2 per3 per4 pertele dn dn2 pusk pusk2 ep rasp rob prn prng prnes es smena}
 [ "$1" != --list ] || { echo $all; exit 0; }
 dir() { [ "$1" = prik ] && echo "$top/sim/run" || echo "$top/build/run-$1"; }
 case " $all " in *" per"*|*" dn"*|*" mars "*)
@@ -85,6 +86,8 @@ for s in $all; do
     [ "${s#consul}" != "$s" ] && tools/conslog.py $d > $d/conslog.txt
     # адреса слов ПУСКАЧа и резидента зависят от раскладки
     case $s in rasp|kz) sed -i -E 's/^[0-7]+:/*:/' $d/prik.norm ;; esac
+    # АДР 74412 показывает слово ДИСКов, оно зависит от раскладки
+    case $s in prik|bon) sed -i -E 's/^ 74412:[0-7]+$/ 74412:*/' $d/prik.norm ;; esac
     # время счета - в тиках
     case $s in per*) sed -i -E 's/^(ВРЕМЯ СЧЕТА HH.MM.SS +)[0-7]+$/\1*/' $d/output.norm ;; esac
     # РМР в строке КОНЕЦ ЗАДАЧИ зависит от момента контрольной точки
@@ -94,7 +97,7 @@ for s in $all; do
     # в распечатке ИПЗ - адрес возврата в резидент (ПЕЭ50+5)
     [ $s != pe ] || sed -i "s/ 0000$(printf %04o $((0$(awk '$3=="ПЕЭ50"{print $1}' build/tab/disp70.tab) + 5)))00053402 / 0000<Э50>00053402 /" $d/output.norm
     # M= в сообщениях КЗ и ОЗ зависит от того, что успел напечатать АЦПУ
-    case $s in dn*|es|pe|mars*) sed -i 's/ M=[0-9]*$/ M=*/' $d/prik.norm ;; per*) sed -i 's/ M=[0-9]*$/ M=*/' $d/prik.norm; tools/regions.py $arch/2054.bin $d/2054.bin > $d/regions.txt ;; esac
+    case $s in dn*|es|pe|gru|mars*) sed -i 's/ M=[0-9]*$/ M=*/' $d/prik.norm ;; per*) sed -i 's/ M=[0-9]*$/ M=*/' $d/prik.norm; tools/regions.py $arch/2054.bin $d/2054.bin > $d/regions.txt ;; esac
     if [ "$1" = --save ]; then
         cp $d/prik.norm sim/$s.ref; cp $d/output.norm sim/$s-out.ref
         [ "${s#consul}" != "$s" ] && cp $d/conslog.txt sim/$s-log.ref
