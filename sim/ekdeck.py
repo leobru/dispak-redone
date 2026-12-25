@@ -2,11 +2,12 @@
 """Колоды для проверки экстракодов Э50 '1xx', '2xx' из оверлеев ЭК2-ЭК6 и
 ЭКСТ (tools/deckcheck.sh ek).
 
-    sim/ekdeck.py КАТАЛОГ     пишет туда по колоде на вызов: ekNNN[_K].job
+    sim/ekdeck.py КАТАЛОГ     пишет туда колоды: группы вызовов (GROUPS) и
+                              ekNNN[_K].job - по одному вызову (SOLO)
 
 Номер функции - адрес Э50 (восьм.), раскладка по модулям - таблица ТЭК в ЭКВВОДе.
-Авост кончает задачу, поэтому каждый вызов - в своей колоде. Колода
-печатает свой номер, затем сумматор после экстракода (восьм. 16 цифр) и
+Вызов, кончающий задачу, - в своей колоде, остальные собраны в группы. Перед каждым
+вызовом печатается его номер, после - сумматор, М15, М16, М17 (восьм.) и
 буфер BUF; сумматор перед вызовом - параметр ACC.
 """
 import os
@@ -120,7 +121,7 @@ CALLS = {
             (0o1234567012340017, K(regs={2: 7, 0o15: 0})),
             # записанное читается обратно
             (0, K(regs={2: 7, 0o15: 0o15}, pre=[(0o134, 0o1234, {2: 7, 0o15: 5})]))],
-    0o135: [0, "BUF", 1, 2, 0o10, 0o37, 0o60, 0o77],
+    0o135: [0, 0o1016, 1, 2, 0o10, 0o37, 0o60, 0o77],
     0o141: [0, *[(a, K(regs={3: m, 0o15: KEY})) for a in (0, 0o1234) for m in (0, 1)],
             (0o1234, K(regs={3: 0, 0o15: KEY}, pre=[(0o141, 0o1234, {3: 0, 0o15: KEY})])),
             (0o1234, K(regs={3: 1, 0o15: KEY}, pre=[(0o141, 0o77, {3: 0, 0o15: KEY}),
@@ -144,17 +145,41 @@ CALLS = {
     0o200: [0], 0o201: [0], 0o217: [0, 1], 0o220: [0],
 }
 NBUF = 8
+# Своя колода: вызов кончает задачу (авост) или его ответ зависит от прежних вызовов.
+SOLO = set("""
+    ek73_1 ek117_2 ek120_5 ek120_6 ek121_5 ek123_2 ek127_4 ek127_6 ek141_4 ek173_12 ek177_5
+    ek120_4 ek121_4 ek126 ek132 ek144 ek165_4 ek166 ek167 ek170 ek172 ek173_1 ek173_10
+    ek173_11 ek173_7 ek173_8 ek173_9 ek174 ek175 ek176_6 ek177_10 ek177_12 ek177_17 ek177_2
+    ek73_2 ek73_3 ek73_4
+""".split())
+# С какой функции в CALLS начинается группа: колоды ИМЯ, ИМЯd (с DISK), ИМЯs (SYSDISK).
+GROUPS = {0o104: "ek2", 0o142: "ek3", 0o73: "ek4", 0o140: "ek5", 0o171: "ek6", 0o117: "ekst",
+          0o100: "ekvv"}
 
 
-def deck(fn, k, acc, passport="", buf=(), regs=None, mask=None, pre=(),
-         rmr=False, copy=None):
+def start(name, passport):
+    """Колода, в которой регистры перед каждым вызовом те же, что в начале."""
+    d = Deck(name.upper(), passport)
+    d.data.append(" SAV:    ,BSS , 16")
+    for r in range(1, 16):
+        d.code += [f"         ,ITA , {r}", f"         ,ATX , SAV+{r}"]
+    d.code.append("         ,UJ  , BEG")
+    d.code.append(" RST:    ,BSS ,")
+    for r in range(1, 16):
+        if r != 14:
+            d.code += [f"         ,XTA , SAV+{r}", f"         ,ATI , {r}"]
+    d.code += ["      14 ,UJ  ,", " BEG:    ,BSS ,"]
+    return d
+
+
+def call(d, fn, acc, buf=(), regs=None, mask=None, pre=(), rmr=False, copy=None):
     """regs: регистр -> значение или "BUF" (адрес буфера); mask - что
     оставить от ответа, если остальное зависит от времени прогона; pre -
     вызовы (функция, сумматор, регистры) перед проверяемым, без печати.
     rmr - РМР после вызова кладется в последнее слово буфера; copy -
     адрес массива (NBUF слов), который копируется в буфер после вызова.
     fn < 0100 - сам экстракод fn с исполнительным адресом acc (Э73)."""
-    d = Deck(f"EK{fn:o}{'' if k == 0 else f'_{k}'}", passport)
+    d.code.append("      14 ,VJM , RST")
     op = "Э50" if fn >= 0o100 else f"Э{fn:o}"
     d.title(f"{op} {fn:o} {'БУФ' if acc == 'BUF' else format(acc, 'o')}")
     buf = d.label((list(buf) + [0] * NBUF)[:NBUF])
@@ -188,17 +213,26 @@ def deck(fn, k, acc, passport="", buf=(), regs=None, mask=None, pre=(),
             d.code += [f"      14 ,XTA , {i}", f"         ,ATX , {buf}+{i}"]
     d.call(res, f"{res}+3", [info(2, l=16, d=20, k=4, last=1)])
     d.call(buf, f"{buf}+{NBUF - 1}", [info(2, l=16, d=20, k=4, last=1)])
-    return d
 
 
 if __name__ == "__main__":
     out = sys.argv[1]
     only = os.environ.get("EKONLY")
+    decks, group = {}, ""
     for fn, accs in CALLS.items():
+        group = GROUPS.get(fn, group)
         if only and f"{fn:o}" not in only.split(","):
             continue
         for k, acc in enumerate(accs):
             args = acc if isinstance(acc, tuple) else (acc,)
-            kw = args[-1] if isinstance(args[-1], K) else {}
-            d = deck(fn, k, *args[:len(args) - bool(kw)], **kw)
-            open(f"{out}/{d.name.lower()}.job", "w", encoding="utf-8").write(d.job())
+            kw = dict(args[-1]) if isinstance(args[-1], K) else {}
+            args = list(args[:len(args) - bool(kw)])
+            passport = args.pop(1) if len(args) > 1 else ""
+            name = f"ek{fn:o}{f'_{k}' if k else ''}"
+            if name not in SOLO:
+                name = group + {"": "", DISK: "d", SYSDISK: "s"}[passport]
+            if name not in decks:
+                decks[name] = start(name, passport)
+            call(decks[name], fn, *args, **kw)
+    for name, d in decks.items():
+        open(f"{out}/{name}.job", "w", encoding="utf-8").write(d.job())

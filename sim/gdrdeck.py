@@ -2,12 +2,12 @@
 """Колоды для проверки Э62 (функция - исполнительный адрес: 001-057 в ЭКГДР,
 060-136 в КАНАЛе) и Э63 (время, КАНАЛ) - tools/deckcheck.sh gdr.
 
-    sim/gdrdeck.py КАТАЛОГ    по колоде на вызов: gFFF[_K].job, wFFF[_K].job (Э63)
+    sim/gdrdeck.py КАТАЛОГ    gs0... - Э62 001-057, gk0... - 060-136, w0... - Э63;
+                              gFFF[_K], wFFF[_K] - вызовы из SOLO
     GDRONLY=g60,w2 ...        только эти
 
-Случаи одной функции идут в одной колоде подряд; с предшествующими вызовами,
-паспортом или авостом (solo) - в своей. Свободные номера - вместе, колода g0.
-Печатается
+Все случаи идут подряд, в своей колоде - только из SOLO: кончающиеся авостом и
+зависящие от прежних вызовов. Печатается
 сумматор после экстракода, М15, М16 и буфер. Подчиненной задачи здесь нет:
 функции для нее проверяются на отказ и на работу с самой задачей (СМ = 0).
 """
@@ -101,17 +101,31 @@ E63 = {
 }
 
 
+# Своя колода: авост или ответ, зависящий от прежних вызовов; остальные - подряд
+# в GS0..., GK0..., W0...; новая колода начинается, когда в прежней больше SIZE строк
+# (Э62 41 пишет в лист 2, поэтому она отдельно).
+SIZE = 500
+SOLO = set("""
+    G31 G31_1 G40 G41 G41_10 G53_4 G77_0 G122 G125 G130 W3
+""".split())
+
 if __name__ == "__main__":
     out, only = sys.argv[1], os.environ.get("GDRONLY")
-    decks = {}
+    decks, part = {}, {}
     for ext, pref, calls in ((62, "G", E62), (63, "W", E63)):
         for fn, cases in calls.items():
             for k, c in enumerate(cases):
                 c = c if isinstance(c, C) else C(c)
-                free = ext == 62 and cases == [5]
-                name = "G0" if free else f"{pref}{fn:o}" + (f"_{k}" if c.solo else "")
+                name = f"{pref}{fn:o}" + (f"_{k}" if c.solo else "")
                 if only and name.split("_")[0].lower() not in only.split(","):
                     continue
-                add(decks.setdefault(name, Deck(name, c.passport)), ext, fn, c)
+                if name not in SOLO:
+                    group = "W" if ext == 63 else "GS" if fn < 0o60 else "GK"
+                    if group not in part or len(decks[part[group]].code) > SIZE:
+                        part[group] = f"{group}{sum(n.startswith(group) for n in decks)}"
+                    name = part[group]
+                if name not in decks:
+                    decks[name] = Deck(name, DISK if name[:2] in ("GS", "GK") else c.passport)
+                add(decks[name], ext, fn, c)
     for name, d in decks.items():
         open(f"{out}/{name.lower()}.job", "w", encoding="utf-8").write(d.job())

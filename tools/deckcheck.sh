@@ -34,16 +34,16 @@ run() {
     # ТРУБКЕ нужен графопостроитель; выданное на него входит в сравнение.
     [ "$name" = trub ] && sed -i 's|^attach -n prn0 output.txt$|&\nattach -n clc clc.txt|' "$work/$n/sim/boot.ini"
     # Ввод в неудачный момент искажается (STYLE.md): так срывается до 8 %
-    # прогонов, поэтому до трёх попыток. Удачный прогон - не больше 12 с.
+    # прогонов, поэтому до трёх попыток. Удачный прогон - 12 с, длинной колоды - 30.
     for try in 1 2 3; do
-        IMAGE=$image TIMEOUT=${TIMEOUT:-25} "$work/$n/sim/run.sh" "$1" > "$work/$n.log" 2>&1
+        IMAGE=$image TIMEOUT=${TIMEOUT:-60} "$work/$n/sim/run.sh" "$1" > "$work/$n.log" 2>&1
         grep -q '^### PRINTED' "$work/$n.log" && return
-        echo "#### $n: попытка $try не удалась"
+        echo "#### $n: попытка $try не удалась ($(grep -a '^###' "$work/$n.log" | tail -1 | tr -cd 'A-Z '))"
     done
 }
-# Не больше JOBS колод сразу (по умолчанию - по числу процессоров): как только
+# Не больше JOBS колод сразу (по умолчанию - половина процессоров): как только
 # одна кончилась, начинается следующая.
-jobs=${JOBS:-$(nproc)}
+jobs=${JOBS:-$((($(nproc) + 1) / 2))}
 i=0
 for deck in "$work"/*.job; do
     if [ "$1" = --rerun ]; then

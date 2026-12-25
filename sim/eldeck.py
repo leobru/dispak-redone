@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Колоды для элементарных функций (Э50 0-7, Э51-Э57) - tools/deckcheck.sh el.
 
-    sim/eldeck.py КАТАЛОГ     elИЙ - экстракод И, функция Й; elo_K - авосты
+    sim/eldeck.py КАТАЛОГ     el - все функции; elo_K - авосты, по одному
 
 По каждому аргументу - строка: ответ, РМР, режим АУ (РЖ), М15, М17 после экстракода.
 Аргументы проходят дважды: с нормализацией и округлением и без них (NTR 3).
@@ -22,31 +22,37 @@ CASES = {(50, 0): POS, (50, 1): BOTH, (50, 2): BOTH, (50, 3): BOTH, (50, 4): UNI
 BAD = [(50, 0, -1), (50, 4, 2), (54, 0, -2), (50, 5, 0), (55, 0, -1), (50, 6, 100), (56, 0, 64)]
 
 
-def deck(name, ext, fn, args):
-    d = Deck(name)
+def add(d, ext, fn, args):
     d.title(f"Э{ext} {fn:o}")
     ws = [real(a) for a in args]
     if (ext, fn) not in ((50, 4), (54, 0), (50, 6), (56, 0)):
         ws += RAW
-    n = 0
-    for mode in (0, 3):
-        for w in ws:
-            d.code += [f"      13 ,VTM , {0o1000 + n:o}B", f"         ,NTR , {mode}", f"         ,XTA , {d.label([w])}",
-                       f"         ,*{ext} , {fn:o}B", f"         ,ATX , RES+{5 * n}", "         ,YTA ,",
-                       f"         ,ATX , RES+{5 * n + 1}", "         ,RTE , 77B", f"         ,ATX , RES+{5 * n + 2}",
-                       "         ,ITA , 13", f"         ,ATX , RES+{5 * n + 3}",
-                       "         ,ITA , 15", f"         ,ATX , RES+{5 * n + 4}"]
-            n += 1
+    n, tab = len(ws), d.label(ws)
+    d.code.append("       2 ,VTM ,")
+    for k, mode in enumerate((0, 3)):
+        lab = f"L{ext}{fn}{k}"
+        d.code += [f"       1 ,VTM , {1 - n}", f" {lab}: 1 ,MTJ , 13", f"      13 ,UTM , {0o1000 + n * (k + 1) - 1:o}B",
+                   f"         ,NTR , {mode}", f"       1 ,XTA , {tab}+{n - 1}",
+                   f"         ,*{ext} , {fn:o}B", "       2 ,ATX , RES", "         ,YTA ,",
+                   "       2 ,ATX , RES+1", "         ,RTE , 77B", "       2 ,ATX , RES+2",
+                   "         ,ITA , 13", "       2 ,ATX , RES+3", "         ,ITA , 15", "       2 ,ATX , RES+4",
+                   "       2 ,UTM , 5", f"       1 ,VLM , {lab}"]
     d.code.append("         ,NTR ,")
-    d.call("RES", f"RES+{5 * n - 1}", [info(2, l=16, d=20, k=5, last=1)])
-    d.data.append(f" RES:    ,BSS , {5 * n}")
+    d.call("RES", f"RES+{10 * n - 1}", [info(2, l=16, d=20, k=5, last=1)])
+
+
+def deck(name, *calls):
+    d = Deck(name)
+    for c in calls:
+        add(d, *c)
+    d.data.append(" RES:    ,BSS , 400")
     return d
 
 
 if __name__ == "__main__":
     out = sys.argv[1]
-    decks = {f"el{e}{f:o}": deck(f"EL{e}{f:o}", e, f, a) for (e, f), a in CASES.items()}
+    decks = {"el": deck("EL", *[(e, f, a) for (e, f), a in CASES.items()])}
     for k, (e, f, a) in enumerate(BAD):
-        decks[f"elo_{k}"] = deck(f"ELO{k}", e, f, [a])
+        decks[f"elo_{k}"] = deck(f"ELO{k}", (e, f, [a]))
     for name, d in decks.items():
         open(f"{out}/{name}.job", "w", encoding="utf-8").write(d.job())

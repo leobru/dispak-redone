@@ -105,14 +105,14 @@ test_ pass "tools/passdump.py sim/passdeck.py sim/pass.ref" tools/passdump.py
 test_ mass "tools/massdump.py tools/passdump.py sim/massdeck.py sim/mass.ref" tools/massdump.py
 test_ stat "tools/statcheck.sh" tools/statcheck.sh
 test_ vdi "tools/vdicheck.sh sim/run.sh sim/vdideck.py sim/vdi-out.ref" tools/vdicheck.sh
-for d in e64 e65 ek el e57 bop ev av trub; do
+for d in e64 e65 e72 ek el e57 bop ev av trub; do
     test_ $d "tools/deckcheck.sh sim/run.sh sim/${d}deck.py sim/$d-out.ref" deck $d
 done
 # Э62: gdr1 - функции ЭКГДР (1-57), gdr2 - КАНАЛа (60-136) и Э63.
 only= tests= gdr="tools/deckcheck.sh sim/run.sh sim/gdrdeck.py sim/gdr-out.ref"
-need gdr1 $gdr && only='g[0-5]?[0-7](_.*)?' tests=gdr1
+need gdr1 $gdr && only='(gs.|g[0-5]?[0-7])(_.*)?' tests=gdr1
 one=$again
-need gdr2 $gdr && only="${only:+$only|}(g0|g[67][0-7]|g1[0-3][0-7])(_.*)?|w.*" tests="$tests gdr2"
+need gdr2 $gdr && only="${only:+$only|}(gk.|g[67][0-7]|g1[0-3][0-7])(_.*)?|w.*" tests="$tests gdr2"
 again=$one$again
 [ -z "$tests" ] || [ -n "$list" ] || run gdr "$tests" deck gdr "$only"
 echo "### НУЖНЫ:" $(cat build/ok/needed)
