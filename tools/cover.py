@@ -89,7 +89,7 @@ def main():
             if run.wait():
                 sys.exit(f"cover: {spec}: код {run.returncode}")
             for a, h in map(str.split, open(out)):
-                off = (int(a, 8) - 0o10000 - shift) & 0o1777
+                off = (int(a, 8) - base - shift) & 0o1777
                 hit.add((base + off, int(h)))
         open(save, "w").write("".join(f"{a:05o} {h}\n" for a, h in sorted(hit)))
     hit = {(int(a, 8), int(h)) for a, h in (ln.split() for ln in open(save))}
