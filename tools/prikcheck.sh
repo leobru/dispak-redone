@@ -11,6 +11,7 @@
 #                             (tele-tmgu - через ТЕРМАС), tele-ВИД-ТИП - после
 #                             НУС (опознание): e - Электроника, d - VDT, r - РИН
 #   sim/teletype.scr        - она же покороче с телетайпа (TTY=tt)
+#   sim/ttesc.scr           - телетайп: ESC, отмена строки и знака (TTY=tt)
 #   sim/pz.scr              - функции Э62 над подчиненной задачей (sim/pzdeck.py)
 #   sim/gru.scr             - группы задач: Э62 6200-6203 и Э53 31 (ГРУППА, sim/grudeck.py)
 #   sim/pe.scr              - функции Э53 над подчиненной задачей (sim/pedeck.py)
@@ -46,7 +47,7 @@
 # --list - их список.
 cd "$(dirname "$0")/.." || exit 1
 top=$PWD
-all=${ONLY:-prik prik2 upr upr2 upr3 consul consul2 tele teletype tele-as tele-vidi tele-consul \
+all=${ONLY:-prik prik2 upr upr2 upr3 consul consul2 tele teletype ttesc tele-as tele-vidi tele-consul \
     tele-pult-e tele-as-e tele-tmgu tele-tmgu-e tele-tmgu-d tele-tmgu-r tele-as-r pz gru pe kz mars mars2 bon per per2 per3 per4 pertele dn dn2 pusk pusk2 ep rasp rob prn prng prnes es smena janus svyaz bens}
 [ "$1" != --list ] || { echo $all; exit 0; }
 dir() { [ "$1" = prik ] && echo "$top/sim/run" || echo "$top/build/run-$1"; }
@@ -71,7 +72,7 @@ for s in $all; do
     ARCH=; case $s in per*|dn*|mars) ARCH=$arch ;; esac
     tty=; scr=$s; type=
     case $s in *-e) type=Э ;; *-d) type=D ;; *-r) type=Р ;; esac
-    case $s in tele-*) tty=${s#tele-}; tty=${tty%-?}; scr=tele ;; teletype) tty=tt ;; janus|svyaz) tty=as ;; esac
+    case $s in tele-*) tty=${s#tele-}; tty=${tty%-?}; scr=tele ;; teletype|ttesc) tty=tt ;; janus|svyaz) tty=as ;; esac
     [ "$tty" != pult ] || tty=
     # SIMH под нагрузкой не всегда может измерить часы хоста и не стартует - тогда еще раз
     {

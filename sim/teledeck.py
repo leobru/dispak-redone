@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Диалоговая задача для проверки выдачи на терминал (ТЕРМ, Э71ТК, БОНБОТ).
 
-    sim/teledeck.py ФАЙЛ.job [--short|--ask]
+    sim/teledeck.py ФАЙЛ.job [--short|--ask|--esc]
         --short - без длинных массивов, для телетайпа (около 8 знаков в секунду)
         --ask - только прием, шифр 419998 (sim/rasp.scr)
+        --esc - три приема, принятые коды печатаются восьмерично (sim/ttesc.scr)
 
 В паспорте - раздел ТЕЛЕ: задача стоит на буфере ввода, пока ее не вызовут с
 терминала директивой ШИФР 419999. Э71 (обмен с терминалом) со словом ВСЕЕД дает
@@ -18,7 +19,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from e64deck import Deck, text, words  # noqa: E402
+from e64deck import Deck, info, text, words  # noqa: E402
 
 CR = 0o214
 TEXTS = [                                       # (название, коды, без перекодировки)
@@ -72,14 +73,17 @@ def send(codes, kind=OUT):
 ASK = [(IN, []), (INOWN, text("СВОЙ", 0o172))]
 
 short = "--short" in sys.argv
-ask = "--ask" in sys.argv
+esc = "--esc" in sys.argv
+ask = esc or "--ask" in sys.argv
 for _, codes, raw in TEXTS[:-1]:
     if ask or short and len(codes) > 85:
         continue
     send(codes, OUTRAW if raw else OUT)
-for kind, prompt in ASK:
+for kind, prompt in ASK[:1] * 3 if esc else ASK:
     buf = d.label(words(prompt + [0] * (60 - len(prompt)), 0))
     exchange(kind, buf, 10)
+    if esc:
+        d.call(buf, f"{buf}+9", [info(2, l=16, d=20, k=5, last=1)])
     exchange(OUT, buf, 10)
 send(TEXTS[-1][1])
 open(sys.argv[1], "w", encoding="utf-8").write(

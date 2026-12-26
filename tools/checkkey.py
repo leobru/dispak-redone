@@ -55,7 +55,7 @@ MAP = {  # модуль: тесты; job (загрузка и задача) ид
     "sbor80": ["vyd"], "vydach1": ["vyd"],  # программа задачи, в образ 2053 не входит
     "ukachka": [], "rpipl": [],  # не проходит ни один тест (tools/cover.py)
     # запуск задач с терминала и Э50 7710
-    **{m: ["p-pusk*", "p-ep", "p-rasp", "p-tele*", "p-teletype", "p-pertele", "p-bon"] for m in ("puskach", "skor1", "skor2")},
+    **{m: ["p-pusk*", "p-ep", "p-rasp", "p-tele*", "p-teletype", "p-ttesc", "p-pertele", "p-bon"] for m in ("puskach", "skor1", "skor2")},
     "dnepr": ["p-dn*", "p-upr*"], "bop1": ["bop", "p-dn*"],
     "pchkz": ["av", "p-pz", "p-pe", "p-kz", "p-per*", "p-tele"],  # печать конца задачи есть везде
     "vyzovd": ["boot"],

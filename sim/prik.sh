@@ -87,6 +87,15 @@ symbol() {
             set -- ${line#@pult }
             printf 'echo\necho #### ПУЛЬТ %s %s %s\nd 6 %s\nd 5 %s\nd 4 %s\nset cpu req\nstep 20000000\n' \
                 "$1" "$2" "${3:-0}" "$1" "$2" "${3:-0}" ;;
+        @send\ *)
+            # Знаки без конца строки: @send ТЕКСТ
+            printf 'send "%s"\nstep %s\n' "${line#@send }" "$pace" ;;
+        @key\ *)
+            # Код с телетайпа, которого SIMH не передает: @key КОД (восьм.). Код
+            # пробела подменяется в М15 на входе РКУ1 (МОТТ), до разбора.
+            a=$(awk '$3 == "РКУ1" {print $1}' "$top/build/tab/mott.tab")
+            printf 'break %s\nsend " "\nstep %s\nd M15 %s\nnobreak %s\nstep %s\n' \
+                "$a" "$pace" "${line#@key }" "$a" "$pace" ;;
         @step\ *)
             printf 'step %s\n' "${line#@step }" ;;
         @simh\ *)
