@@ -59,6 +59,7 @@ MAP = {  # модуль: тесты; job (загрузка и задача) ид
     "dnepr": ["p-dn*", "p-upr*"], "bop1": ["bop", "p-dn*"],
     "pchkz": ["av", "p-pz", "p-pe", "p-kz", "p-per*", "p-tele"],  # печать конца задачи есть везде
     "vyzovd": ["boot"],
+    "svyaz": ["p-svyaz"],  # обмен по каналу 7 проверить нечем: в SIMH его нет
     **dict.fromkeys(["gens", "gens1", "gens2"], []),  # генерация: tools/genscfg.sh
 }
 OK = "build/ok"
