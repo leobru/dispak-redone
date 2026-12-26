@@ -46,11 +46,11 @@ MAP = {  # модуль: тесты; job (загрузка и задача) ид
     # база ввода: оба стенда, задачи со стандартным паспортом и от другой задачи
     "v1k": ["mass", "pass", "bop", "p-pz", "p-pe", "p-kz", "p-per*", "p-prik*", "p-upr*", "p-tele", "rezarkh"],
     "avrasp": ["av", "ev", "p-mars*", "p-pz", "p-pe", "p-kz", "p-per*", "p-upr*", "p-tele"],
-    "robot": ["p-rob", "p-dn*", "p-kz", "p-pz", "p-per*", "bop", "av"],  # печать с буфера есть везде
+    "robot": ["p-rob", "p-bens", "p-dn*", "p-kz", "p-pz", "p-per*", "bop", "av"],  # печать с буфера есть везде
     "pechat": ["job", "p-rob", "p-prn*", "p-kz", "e64"],  # печатают все; тут - ее ветви
     "spoe67": ["av"],
     "doprez": ["dop", "ek"],
-    "trubka": ["trub"], "esml": ["avm", "p-es", "p-smena"],
+    "trubka": ["trub"], "dudka": ["trub"], "benson": ["p-bens"], "esml": ["avm", "p-es", "p-smena"],
     "vydins": ["vdi"],
     "sbor80": ["vyd"], "vydach1": ["vyd"],  # программа задачи, в образ 2053 не входит
     "ukachka": [], "rpipl": [],  # не проходит ни один тест (tools/cover.py)

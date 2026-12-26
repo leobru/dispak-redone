@@ -37,6 +37,8 @@
 #   sim/smena.scr           - установка, съем и перестановка МЛ и МД на ходу
 #   sim/janus.scr           - отладчик ядра ЯНУС с АС (TTY=as)
 #   sim/svyaz.scr           - СВЯЗЬ: перехват и возврат ПРП (TTY=as)
+#   sim/bens.scr            - графопостроитель Бенсон (БЕНСОН); образ с CALCOMP БЭСМ build/bens.bin
+#                             (с IMAGE - build/bens-image.bin) делает sim/rpg.py
 #   sim/mars2.scr           - МАРС кончается раньше клиента, без архива
 #   tools/prikcheck.sh         - прогон и сравнение
 #   tools/prikcheck.sh --save  - прогон и запись эталонов
@@ -45,7 +47,7 @@
 cd "$(dirname "$0")/.." || exit 1
 top=$PWD
 all=${ONLY:-prik prik2 upr upr2 upr3 consul consul2 tele teletype tele-as tele-vidi tele-consul \
-    tele-pult-e tele-as-e tele-tmgu tele-tmgu-e tele-tmgu-d tele-tmgu-r tele-as-r pz gru pe kz mars mars2 bon per per2 per3 per4 pertele dn dn2 pusk pusk2 ep rasp rob prn prng prnes es smena janus svyaz}
+    tele-pult-e tele-as-e tele-tmgu tele-tmgu-e tele-tmgu-d tele-tmgu-r tele-as-r pz gru pe kz mars mars2 bon per per2 per3 per4 pertele dn dn2 pusk pusk2 ep rasp rob prn prng prnes es smena janus svyaz bens}
 [ "$1" != --list ] || { echo $all; exit 0; }
 dir() { [ "$1" = prik ] && echo "$top/sim/run" || echo "$top/build/run-$1"; }
 case " $all " in *" per"*|*" dn"*|*" mars "*)
@@ -60,10 +62,12 @@ es=$top/build/es${IMAGE:+-image}.bin
 case " $all " in *" rob "*) python3 sim/esprn.py "${IMAGE:-build/2053.bin}" $es || { echo "### PRIK FAILED (ES)"; exit 1; } ;; esac
 es2=$top/build/es2${IMAGE:+-image}.bin
 case " $all " in *" prnes "*) python3 sim/esprn.py "${IMAGE:-build/2053.bin}" $es2 01 || { echo "### PRIK FAILED (ES)"; exit 1; } ;; esac
+bens=$top/build/bens${IMAGE:+-image}.bin
+case " $all " in *" bens "*) python3 sim/rpg.py --bits 35,37 "${IMAGE:-build/2053.bin}" $bens || { echo "### PRIK FAILED (BENS)"; exit 1; } ;; esac
 image=$IMAGE
 pids=
 for s in $all; do
-    IMAGE=$image; [ $s != rasp ] || IMAGE=$rasp; [ $s != rob ] || IMAGE=$es; [ $s != prnes ] || IMAGE=$es2
+    IMAGE=$image; [ $s != rasp ] || IMAGE=$rasp; [ $s != rob ] || IMAGE=$es; [ $s != prnes ] || IMAGE=$es2; [ $s != bens ] || IMAGE=$bens
     ARCH=; case $s in per*|dn*|mars) ARCH=$arch ;; esac
     tty=; scr=$s; type=
     case $s in *-e) type=Э ;; *-d) type=D ;; *-r) type=Р ;; esac
