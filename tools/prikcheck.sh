@@ -96,7 +96,7 @@ for s in $all; do
     # в распечатке ИПЗ - адрес возврата в резидент (ПЕЭ50+5)
     [ $s != pe ] || sed -i "s/ 0000$(printf %04o $((0$(awk '$3=="ПЕЭ50"{print $1}' build/tab/disp70.tab) + 5)))00053402 / 0000<Э50>00053402 /" $d/output.norm
     # M= в сообщениях КЗ и ОЗ зависит от того, что успел напечатать АЦПУ
-    case $s in dn*|es|pe|gru|mars*|janus) sed -i 's/ M=[0-9]*$/ M=*/' $d/prik.norm ;; per*) sed -i 's/ M=[0-9]*$/ M=*/' $d/prik.norm; tools/regions.py $arch/2054.bin $d/2054.bin > $d/regions.txt ;; esac
+    case $s in dn*|es|pe|gru|mars*|janus|prng) sed -i 's/ M=[0-9]*$/ M=*/' $d/prik.norm ;; per*) sed -i 's/ M=[0-9]*$/ M=*/' $d/prik.norm; tools/regions.py $arch/2054.bin $d/2054.bin > $d/regions.txt ;; esac
     if [ "$1" = --save ]; then
         cp $d/prik.norm sim/$s.ref; cp $d/output.norm sim/$s-out.ref
         [ "${s#consul}" != "$s" ] && cp $d/conslog.txt sim/$s-log.ref

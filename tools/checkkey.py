@@ -58,6 +58,7 @@ MAP = {  # модуль: тесты; job (загрузка и задача) ид
     **{m: ["p-pusk*", "p-ep", "p-rasp", "p-tele*", "p-teletype", "p-pertele", "p-bon"] for m in ("puskach", "skor1", "skor2")},
     "dnepr": ["p-dn*", "p-upr*"], "bop1": ["bop", "p-dn*"],
     "pchkz": ["av", "p-pz", "p-pe", "p-kz", "p-per*", "p-tele"],  # печать конца задачи есть везде
+    "vyzovd": ["boot"],
     **dict.fromkeys(["gens", "gens1", "gens2"], []),  # генерация: tools/genscfg.sh
 }
 OK = "build/ok"
