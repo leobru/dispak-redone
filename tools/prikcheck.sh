@@ -36,6 +36,8 @@
 #                             sim/dndeck.py) с тем же архивом
 #   sim/mars.scr            - задача-МАРС и ее клиент (sim/marsdeck.py) с тем же архивом
 #   sim/smena.scr           - установка, съем и перестановка МЛ и МД на ходу
+#   sim/vmd.scr, vmg.scr, vmgoch.scr - ВМД и ВМГ, когда задача ждет
+#                             обмена с выключенным диском или лентой
 #   sim/janus.scr           - отладчик ядра ЯНУС с АС (TTY=as)
 #   sim/svyaz.scr           - СВЯЗЬ: перехват и возврат ПРП (TTY=as)
 #   sim/bens.scr            - графопостроитель Бенсон (БЕНСОН); образ с CALCOMP БЭСМ build/bens.bin
@@ -48,7 +50,7 @@
 cd "$(dirname "$0")/.." || exit 1
 top=$PWD
 all=${ONLY:-prik prik2 upr upr2 upr3 consul consul2 tele teletype ttesc tele-as tele-vidi tele-consul \
-    tele-pult-e tele-as-e tele-tmgu tele-tmgu-e tele-tmgu-d tele-tmgu-r tele-as-r pz gru pe kz mars mars2 bon per per2 per3 per4 pertele dn dn2 pusk pusk2 ep rasp rob prn prng prnes es smena janus svyaz bens}
+    tele-pult-e tele-as-e tele-tmgu tele-tmgu-e tele-tmgu-d tele-tmgu-r tele-as-r pz gru pe kz mars mars2 bon per per2 per3 per4 pertele dn dn2 pusk pusk2 ep rasp rob prn prng prnes es smena janus svyaz bens vmd vmg vmgoch}
 [ "$1" != --list ] || { echo $all; exit 0; }
 dir() { [ "$1" = prik ] && echo "$top/sim/run" || echo "$top/build/run-$1"; }
 case " $all " in *" per"*|*" dn"*|*" mars "*)
@@ -102,7 +104,7 @@ for s in $all; do
     # в распечатке ИПЗ - адрес возврата в резидент (ПЕЭ50+5)
     [ $s != pe ] || sed -i "s/ 0000$(printf %04o $((0$(awk '$3=="ПЕЭ50"{print $1}' build/tab/disp70.tab) + 5)))00053402 / 0000<Э50>00053402 /" $d/output.norm
     # M= в сообщениях КЗ и ОЗ зависит от того, что успел напечатать АЦПУ
-    case $s in dn*|es|pe|gru|mars*|janus|svyaz|prng) sed -i 's/ M=[0-9]*$/ M=*/' $d/prik.norm ;; per*) sed -i 's/ M=[0-9]*$/ M=*/' $d/prik.norm; tools/regions.py $arch/2054.bin $d/2054.bin > $d/regions.txt ;; esac
+    case $s in prik*|dn*|es|pe|gru|mars*|janus|svyaz|prng|vm*) sed -i 's/ M=[0-9]*$/ M=*/' $d/prik.norm ;; per*) sed -i 's/ M=[0-9]*$/ M=*/' $d/prik.norm; tools/regions.py $arch/2054.bin $d/2054.bin > $d/regions.txt ;; esac
     if [ "$1" = --save ]; then
         cp $d/prik.norm sim/$s.ref; cp $d/output.norm sim/$s-out.ref
         [ "${s#consul}" != "$s" ] && cp $d/conslog.txt sim/$s-log.ref

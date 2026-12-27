@@ -60,13 +60,13 @@ img = open(image, "rb").read()
 words = [w & (1 << 48) - 1 for w in struct.unpack(f"<{len(img) // 8}Q", img)]
 
 
-def upp(s):                             # текст причав для поиска модуля в образе
+def upp(a):                             # слово текста причав для поиска модуля в образе
     lst = open(f"{tabs}/../lst/avmd.lst", encoding="utf-8", errors="replace").read()
-    return int(re.search(rf"\s{own[s]:05o}\s+([0-7]{{16}})", lst)[1], 8)
+    return int(re.search(rf"\s{a:05o}\s+([0-7]{{16}})", lst)[1], 8)
 
 
-text = upp("ПРИЧАВ")
-hits = [i for i, w in enumerate(words) if w == text and i % 1032 == 8 + (own["ПРИЧАВ"] & 1023)]
+text = [upp(own["ПРИЧАВ"] + i) for i in range(2)]   # одно слово бывает и в мусоре
+hits = [i for i, w in enumerate(words) if w == text[0] and words[i + 1:i + 2] == text[1:] and i % 1032 == 8 + (own["ПРИЧАВ"] & 1023)]
 assert len(hits) == 1, hits
 pos = hits[0] - (own["ПРИЧАВ"] - BASE)
 code = words[pos:pos + 1024]

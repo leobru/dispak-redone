@@ -18,8 +18,9 @@ import fnmatch, glob, hashlib, json, os, re, sys
 
 TELE = ["p-tele*"]
 MAP = {  # модуль: тесты; job (загрузка и задача) идет при любой правке
-    **dict.fromkeys(["prik1", "prik2", "prik3", "prik4", "prik5", "prik6", "prik7", "prik8",
+    **dict.fromkeys(["prik2", "prik3", "prik4", "prik5", "prik6", "prik7", "prik8",
                      "prikaz", "cirkul", "priskv"], ["p-prik*"]),
+    "prik1": ["p-prik*", "p-vm*"],  # ВМГ, ВМД
     "upryach": ["p-upr*", "p-dn*"],
     "consul": ["p-consul*", "cons"],
     "termas": ["as", "tmgu", "p-tele-as*", "p-tele-tmgu*"],
@@ -28,7 +29,7 @@ MAP = {  # модуль: тесты; job (загрузка и задача) ид
                     TELE + ["p-bon", "p-prik*", "p-consul*", "p-upr*", "as", "tmgu", "cons", "term"]),
     "e71tk": TELE,
     "rezarkh": ["rezarkh", "p-per*"],
-    "avml": ["avm"], "avmd": ["avm", "p-smena"], "sme": ["avm", "p-smena"], "slojka": ["avm"],
+    "avml": ["avm", "p-vmg*"], "avmd": ["avm", "p-smena", "p-vmd"], "sme": ["avm", "p-smena"], "slojka": ["avm"],
     **dict.fromkeys(["nombob", "stat1s", "stat2s", "smena1", "smena2", "smena3"], ["stat", "p-smena", "p-es"]),
     "resurs": ["e72", "gdr1", "gdr2", "p-mars*", "p-per*"],  # Э72; Э62 (сдвиг по тому) и архив уходят в РЕСУРС
     "bop": ["bop"], "bop2": ["bop"],

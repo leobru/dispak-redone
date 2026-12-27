@@ -1,0 +1,71 @@
+### BOOTED
+  PEC:  1710
+
+
+#### СМЕ 1
+СМЕ 1
+ ECTЬ
+
+
+#### ДАТ 1912
+ДАТ 1912
+ ДATA:*
+
+
+#### ВРЕ 1200
+ВРЕ 1200
+ ДATA:* BPEMЯ:*
+ CM1П:00.00.ЭBM-3  ДATA:* BPEMЯ:*  000.00
+
+%SIM-INFO: MG50: creating new file: 101.tap
+%SIM-INFO: MG50: Tape Image '101.tap' scanned as SIMH format
+%SIM-INFO: MG50: formatting tape volume 101
+%SIM-INFO: MD03: creating new file: 2061.bin
+%SIM-INFO: MD03: formatting disk volume 2061
+  2061 - 03
+  0101 - 50
+
+ ECTЬ
+
+ Л075-1 419999000000
+ Б101 KОHОБM MГ 50  010 BPEMЯ 12.00
+
+
+#### СКВ 75
+СКВ 75
+ MГ 50-0101: 0010/ 0007
+      419999000000 56    HH.MM.SS HH.MM.SS  1 050 ОБMEH
+
+ BKЛMГ  0101 - 50
+
+
+#### СКВ 75
+СКВ 75
+ MГ 50-0101: 0010/ 0010  BЫKЛ
+      419999000000 56    HH.MM.SS HH.MM.SS  1 050 ОБMEH
+
+
+#### ВМГ 50
+ВМГ 50
+ ECTЬ
+ ЧЛ(075) 419999000000 HH.MM M=*
+
+
+
+#### СКВ 75
+СКВ 75
+ ЗHET
+
+%SIM-INFO: MG50: Tape Image '101.tap' scanned as SIMH format
+  0101 - 50
+
+ Л075-1 419999000000
+ Б101 KОHОБM MГ 50  010 BPEMЯ 12.01
+
+
+#### СКВ 75
+СКВ 75
+ MГ 50-0101: 0010/ 0010
+      419999000000 56    HH.MM.SS HH.MM.SS  1 050 ОБMEH
+
+Goodbye

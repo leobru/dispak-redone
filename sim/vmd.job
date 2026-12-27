@@ -1,0 +1,15 @@
+ШИФР 419999 ЗС5^
+ЛЕНТ 42(2061)^
+EEВ1А3
+*NAME VKN
+*NO LIST
+*NO LOAD
+*ASSEM
+ PROGRAM: ,NAME,
+ LOOP:   ,*70 , RD
+         ,UJ , LOOP
+ RD:     ,LOG , 0010200000420010
+         ,END ,
+*EXECUTE
+*END FILE
+ЕКОНЕЦ
