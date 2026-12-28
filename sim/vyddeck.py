@@ -21,7 +21,7 @@ from e64deck import info
 
 ROOT = Path(__file__).resolve().parent.parent
 TAB = {}
-for name in ("sbor80", "vydach1"):
+for name in ("sbor80", "vydach1", "nakopl"):
     for ln in (ROOT / os.environ.get("TABS", "build/tab") / f"{name}.tab").read_text().splitlines():
         m = re.match(r"([0-7]{5}) \d (\S+)", ln)
         if m:
@@ -59,6 +59,8 @@ def card(c):
 
 
 class Task:
+    vols = "51(2С)"
+
     def __init__(self, name):
         self.name, self.half, self.const, self.mem = name, [], [], {}
 
@@ -133,13 +135,13 @@ class Task:
         self.here()
         self.dump(s, s + 1)
 
-    def load(self, groups):
-        """groups - по сколько записей отдавать за вызов ЧТБУФ."""
-        for start, name in ((0, "S1311-L1"), (0o2000, "S1315-L2")):
+    def load(self, groups, module="S1315-L2", cells=0o70000):
+        """groups - по сколько записей отдавать за вызов ЧТБУФ; cells - откуда до 72000 чистить."""
+        for start, name in ((0, "S1311-L1"), (0o2000, module)):
             self.mem.update({start + i: w for i, w in enumerate(zones(name)) if w})
         self.adopt(1, 0o5777)
         self.half.append(0o37 << 12 | 3)        # РЖА 3, как в начале СБОР80
-        self.clear(0o70000, 0o2000)
+        self.clear(cells, 0o72000 - cells)
         counts = self.lit(*[RECS + 0o2000 * g for g in groups], *[RECS] * 9)
         ptr = self.lit(counts)
         stub = self.lit(*self.words(
@@ -168,7 +170,7 @@ class Task:
         assert START + len(self.half) // 2 < DATA and len(self.const) < 0o1000
 
     def job(self):
-        res = ["ШИФР 419999^", f"ОЗУ 40^ВРЕ 200^ВХО {START:o}^АЦП 77^РОС 0^ТРА 64^СПЕЦ^ЛЕН 51(2С)^Е"]
+        res = ["ШИФР 419999^", f"ОЗУ 40^ВРЕ 200^ВХО {START:o}^АЦП 77^РОС 0^ТРА 64^СПЕЦ^ЛЕН {self.vols}^Е"]
         prev, line = None, ""
         for a in sorted(self.mem):
             if a != prev or len(line) > 60:

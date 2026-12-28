@@ -2,20 +2,25 @@
 """Команды ВЫДАЧ1, не пройденные колодами tools/vydcheck.sh (после ее прогона).
 
     tools/vydcov.py [ЛИСТИНГ]       по умолчанию build/lst/vydach1.lst
+    tools/vydcov.py nak [ЛИСТИНГ]   НАКОПЛ после tools/vydcheck.sh nak
 """
 import re
 import sys
 
+name, module, first = "vyd", "vydach1", "ВЫДУС"
+if sys.argv[1:2] == ["nak"]:
+    name, module, first = "nak", "nakopl", "НАК "
+    del sys.argv[1]
 cov = {}
-for ln in open("build/vyd/cov"):
+for ln in open(f"build/{name}/cov"):
     cov.setdefault(int(ln[:5], 8), set()).update(set(ln[7:9]) - {" ", "\n"})
 code, cur = False, 0
-for ln in open(sys.argv[1] if len(sys.argv) > 1 else "build/lst/vydach1.lst", encoding="utf-8"):
+for ln in open(sys.argv[1] if len(sys.argv) > 1 else f"build/lst/{module}.lst", encoding="utf-8"):
     m = re.match(r".{24,26}([0-7]{5}| {5}) ([0-7]{2}) ([0-7]{2,3}) +([0-7]{4,5}) ", ln)
     if not m:
         continue
     cur, half = (int(m[1], 8), "L") if m[1].strip() else (cur, "R")
-    code = code or "ВЫДУС" in ln
+    code = code or first in ln
     if re.search(r"КОН[КД] |ДК ", ln):
         continue
     if code and half not in cov.get(cur, ()):

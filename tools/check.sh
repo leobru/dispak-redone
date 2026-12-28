@@ -6,7 +6,7 @@
 # задача на разных терминалах против эталона (tools/prikcheck.sh), сообщения
 # концентратора ТМГУ (tools/tmgucheck.sh), обмен с областями архива
 # (tools/rezarkhcheck.sh), почасовая статистика (tools/statcheck.sh),
-# таблицы статистики ВЫДАЧ1 (tools/vydcheck.sh),
+# таблицы статистики ВЫДАЧ1 и НАКОПЛ (tools/vydcheck.sh),
 # экстракод печати Э64 и экстракоды оверлеев ЭК2-ЭК6, ЭКСТ против эталонов
 # (tools/e64check.sh, tools/deckcheck.sh ek), раздел паспорта ПЕЧ (БОП2,
 # tools/deckcheck.sh bop), Э62 и Э63 (КАНАЛ, ЭКГДР: tools/deckcheck.sh gdr и
@@ -28,7 +28,7 @@ make build > build.log 2>&1 || { tail -20 build.log; echo "### BUILD FAILED"; ex
 bad=$(grep -L 'ОШИБОК=0000' build/lst/*.lst)
 [ -z "$bad" ] || { echo "### ASSEMBLY ERRORS: $bad"; exit 1; }
 grep -E 'differs' build.log | sed 's/\x1b\[[0-9;]*m//g'
-REWRITTEN=$REWRITTEN,resurs,e64,v3v4,v6v7,v1k,avrasp,pchkz,puskach,skor1,skor2,dnepr,bop1,robot,trubka,esml,ukachka,rpipl,vydins,vydach1,sbor80,pechat,e60,e60d,slojka,smena1,smena2,smena3,esuvvk,kachka,spoe67,doprez,espi80,espl,bop,kit,vektor,gnus,nrkod,pgs,osa,gruppa,plan,plan2,vyzovd,svyaz,io,clock,uchet,gp1,gp4,gp2,gp3,benson,dudka,pibesm,plbesm,obraz,nereza,arfa,disp70:0577
+REWRITTEN=$REWRITTEN,resurs,e64,v3v4,v6v7,v1k,avrasp,pchkz,puskach,skor1,skor2,dnepr,bop1,robot,trubka,esml,ukachka,rpipl,vydins,vydach1,sbor80,pechat,e60,e60d,slojka,smena1,smena2,smena3,esuvvk,kachka,spoe67,doprez,espi80,espl,bop,kit,vektor,gnus,nrkod,pgs,osa,gruppa,plan,plan2,vyzovd,svyaz,io,clock,uchet,gp1,gp4,gp2,gp3,benson,dudka,pibesm,plbesm,obraz,nereza,arfa,nakopl,disp70:0577
 tools/labels.py --check labels.base --allow $REWRITTEN || { echo "### LABELS MOVED"; exit 1; }
 # SIMH сам подает СМЕ и ВРЕ, только если цикл ЖДУ и МГРП на этих адресах (besm6_cpu.c, check_initial_setup).
 for a in 04440.кцжт1 01455.мгрп; do
@@ -108,6 +108,7 @@ test_ mass "tools/massdump.py tools/passdump.py sim/massdeck.py sim/mass.ref" to
 test_ boot "tools/bootcheck.py tools/mkboot.py sim/boot.ref" tools/bootcheck.py --check
 test_ stat "tools/statcheck.sh" tools/statcheck.sh
 test_ vyd "tools/vydcheck.sh sim/vyddeck.py sim/vyd-out.ref build/dump/S1311-L1 build/dump/S1315-L2 build/tab/sbor80.tab build/tab/vydach1.tab" tools/vydcheck.sh
+test_ nak "tools/vydcheck.sh sim/vyddeck.py sim/nakdeck.py sim/nak-out.ref build/dump/S1311-L1 build/dump/S1314-L1 build/tab/sbor80.tab build/tab/nakopl.tab" tools/vydcheck.sh nak
 test_ vdi "tools/vdicheck.sh sim/run.sh sim/vdideck.py sim/vdi-out.ref" tools/vdicheck.sh
 for d in e64 e65 e72 ek el e57 bop ev av trub dop; do
     test_ $d "tools/deckcheck.sh sim/run.sh sim/${d}deck.py sim/$d-out.ref" deck $d
