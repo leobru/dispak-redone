@@ -55,7 +55,7 @@ MAP = {  # модуль: тесты; job (загрузка и задача) ид
     "vydins": ["vdi"],
     "sbor80": ["vyd", "nak", "zad"], "vydach1": ["vyd"], "nakopl": ["nak"], "nakzad": ["zad"],  # программа задачи, в образ 2053 не входит
     **dict.fromkeys(["siprog", "io", "gen"], ["gen"]),  # «Сервис архива»: программа задачи, ОС из образа не нужна
-    "bac": ["bac"], "serp3": ["serp"], "serp5": ["serp"], "serp": ["bac", "serp"],  # СЕРП грузит остальные
+    "bac": ["bac"], "serp3": ["serp"], "serp4": ["serp"], "serp5": ["serp"], "serp": ["bac", "serp"],  # СЕРП грузит остальные
     "ukachka": [], "rpipl": [],  # не проходит ни один тест (tools/cover.py)
     # запуск задач с терминала и Э50 7710
     **{m: ["p-pusk*", "p-ep", "p-rasp", "p-tele*", "p-teletype", "p-ttesc", "p-pertele", "p-bon"] for m in ("puskach", "skor1", "skor2")},

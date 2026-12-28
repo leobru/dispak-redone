@@ -12,6 +12,7 @@ import re
 import shutil
 import subprocess
 import sys
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 
 import baccheck
@@ -90,6 +91,41 @@ SESSIONS = {
     # в одном сеансе то и другое: лист каталога и таблицы переходят из рук в руки
     "plnh": ("ПРИО/ААА/РАБОТА/ЗАП/ИВАН///ПЛАН/ААА/РАБОТА/ЗАП/ИВАН/2///ПРИО/ААА/ИВАН/ПКП/ЗАП/ПЕТР///ПЛАН/ААА/ИВАН/2/ВЫД//УБР/ПЕТР/ИВАН///"
              "ПРИО/ААА/ПЕТР/ПКП//УБР/ИВАН///ПЛАН/ААА/ИВАН/КОН", 0),
+    # стандартные паспорта: оглавление, выдача, поиск; длинная выдача спрашивает ИДТИ?, пустая строка - дальше
+    "pasa": ("ПАСП/ААА/ОГЛ//ОГЛ 57/ОГЛ 5/ОГЛ З/ОГЛ ЗКГ/ОГЛ К/ОГЛ ЯЯ/ОГЛ К7Ц/ЫЫЫ/ДАЙ З57/ВЫД//ВЫД 2/ВЫД 1 3/ВЫД 3-2/ВЫД 99/ВЫД 13-99/НАЙ Е/НАЙ ТЕЛ"
+             "/НАЙ ТИРАЖ/НАЙ К 00 110/НАЙ/ДАЙ КР/ВЫД//////КОН", 0),
+    "pasb": ("ПАСП/ААА/ВСЕ" + "/" * 14 + "КОН", 0),
+    # правка: отмена, вставка, замена, запись под своим и чужим именем
+    "pasc": ("ПАСП/ААА/ДАЙ 57/ОТМ 2/ВЫД//ОТМ 1 2/ВЫД//ВСТ 1/В 100/К УИ 12/К СЧ 123//ВЫД//ЗАМ 2/В 777//ВЫД//ЗАМ 3-4/А5/Б ААА//ВЫД//ОТМ 99/ВСТ 0"
+             "/ВСТ 99/ОТМ/ОТМ 0/ОТМ 5-99/ВСТ/ВСТ 1 2/ВЫД//ЗАП/ДАЙ 57/ВЫД//ЗАП 88/ДАЙ 88/ВЫД//ОГЛ//КОН", 0),
+    "pasd": ("ПАСП/ААА/НОВ 55/ДАЙ 55/ВЫД/ВСТ 1/ШИФР 1/ЛИСТ 0-7/ЕВ1//ВЫД/ЗАП/ДАЙ 55/ВЫД/УБР 55/ДАЙ 55/ОГЛ 55/НОВ 5/НОВ/УБР/УБР 5/ЗАП 5/ЗАП 44/ВЫД"
+             "/ДАЙ 57/УБР 99/УБР 57/ОГЛ//ЗАП/КОН", 0),
+    "pase": ("ПАСП/ААА/ВЫД/РЕД/НАЙ А/ОТМ 1/ДАЙ 57/ЧИТ/ВЫД/ДАЙ 57/НОВ 57/ДАЙ 57/ВЫД/ЗАП 88/КОН", 0),
+    # правка строк на месте
+    "pasf": ("ПАСП/ААА/ДАЙ 57/ВЫД 1 3/РЕД/1 АБВ/ВЫД 1 3/РЕД/2 ГДЕ/3 ЖЗ/ВЫД 1 4/РЕД/99 А/РЕД/Х/РЕД/0 А/РЕД/3 /РЕД/2А/РЕД/12/ВЫД//РЕД//КОН", 0),
+    # паспорт со всеми видами строк; из символов по коду
+    "pasg": ("ПАСП/ААА/НОВ 44/ДАЙ 44/ВСТ 1/ШИФР 1‾ЛИСТ 0-7‾ВХОД 1000‾/Е/В 1000/А 2ABCDEF012345/К 00 010 1234 12 24 00012/С 0010 0000 0000 0001/Ч +1.5-7 12"
+             "/Б АБВГДЕ/ЕКОНЕЦ//ВЫД//ЗАП/ДАЙ 44/ВЫД//ФОР/КОН", 0),
+    # символы по коду: возврат каретки и три цифры, ДК, К
+    "pash": ("ПАСП/ААА/ДАЙ 57/ВСТ 1/А\r101Б/\rДК\rКД/ВГ\r377ДЕ//ВЫД 1 5/ВСТ 1/Б\rАД1/ДАЙ 57/РЕД/1 Я\r102Ю/ВЫД 1 5/РЕД/1 Х\r2/ДАЙ 57/РЕД/1 К\rК/ВЫД 1 5/ВСТ 1/\r999/ДАЙ 57/ВСТ 1/АБ\r5ДК/ДАЙ 57/ВЫД 1 2/КОН", 0),
+    # ввод по А; БОБ - другой том с паспортами
+    "pasl": ("ПАСП/ААА/НОВ 44/ДАЙ 44/ВСТ 1/ТЕЛ‾/ЕВ1000/А2ABCDEF012345//ВЫД//ВСТ 5/А5АБВГ/ДЕЖЗИК/Б12//ВЫД//ЗАП/ДАЙ 44/ВЫД//ФОР"
+             + "".join(f"/НОВ 45/ДАЙ 45/ВСТ 1/ТЕЛ‾/ЕВ1000/А{i}АБВ_◇ГД\rДК/Б123456//ЗАП/ДАЙ 45/ВЫД/" for i in range(6)) + "КОН", 0),
+    "pasm": ("ПАСП/ААА/БОБ/2053/ОГЛ 57/БОБ 2053/ОГЛ 57/ДАЙ 57/ВЫД 1 2/ЗАП/БОБ 2/ОГЛ/КОН", 0),
+    # паспорт в виде задачи: названный, выбранный, негодный
+    "pasi": ("ПАСП/ААА/ФОР 57/ДАЙ 67/ФОР/ВЫД//ФОР ЯЯ/ФОР 5/КОН", 0),
+    "pasj": ("ПАСП/ААА/ФОР/ДАЙ КР/ФОР/КОН", 0),
+    # все зоны заняты
+    "pask": ("ПАСП/ААА/" + "".join(f"НОВ {i}/ДАЙ КР/ЗАП {i}/" for i in range(50, 63)) + "ДАЙ 57/ЗАП/ОГЛ//ОГЛ///КОН", 0),
+    # ключи систем
+    "klua": ("КЛЮЧ/ААА/ПОК ПК/ПОК/ДОМ/ПОК НЕТУ/ПОК КОНЕЦ/НОВ АБВ/5/77/121000100000/ААА/ПОК АБВ/УБР АБВ/ПОК АБВ/НОВ ПР/1/88/ПОК ПР/ЗАП/ЧИТ/ПОК ПР"
+             "/УБР ПР/ЧИТ/ПОК ПР/ЫЫЫ/КОН", 0),
+    "klub": ("КЛЮЧ/ААА/НОК АБВ/1/77/НОК ГДЕ/12/ЯЯ/66/12100010000/121000100000//ПОК ГДЕ/НОВ ЖЗ/0/ЫЫ/3//НОВ ЖЗ//НОВ ЖЗ/2/77//ПОК ЖЗ/УБР НЕТУ/УБР ПК"
+             "/ОГЛ//ЗАП/КОН", 0),
+    "kluc": ("КЛЮЧ/ААА/НОВ ПК/15/67/419900001133/12345Б/НОВ ПК/15/67/419900001133/123456/ПОК ПК/НОК/ДОМ/2/81/418100140981//ОГЛ//ЗАП//КЛЮЧ/ААА/ОГЛ/КОН", 0),
+    "klud": ("КЛЮЧ/ААА/ОГЛ/КОН", 0),
+    # одно за другим: лист каталога общий
+    "klue": ("КЛЮЧ/ААА/ПОК ДОМ//ПАСП/ААА/ДАЙ 81/ВЫД//ОГЛ 81//КЛЮЧ/ААА/ПОК СЕРП//ПАСП/ААА/КЛЮ/ПОК ДОМ/ПОК КОНЕЦ0/ОГЛ 57/КОН", 0),
     # маска вывода
     "vyva": ("ВЫВ/ААА/ВЫД/12/171000...3/5/3А1/КОН", 0),
     "vyvb": ("ВЫВ/ААА/171000.../3 5/9/7АЦПУ/2ПИ/КОН", 0),
@@ -188,13 +224,17 @@ def marked(vol):
     return w
 
 
-def dispak(d, deck, inp, options, limit=6):
+def environment(d):
     env = dict(os.environ, HOME=d, BESM6_PATH=os.path.join(d, "disks") + ":/usr/local/share/besm6",
                E65_0="2000000000062121", E65_1="20000001", LD_PRELOAD=FIXDATE, TZ="UTC", FIXDATE_NOW=TODAY.get(os.path.basename(d), "712324800"))
     for module, label, words in KERNEL:
         a = labels(module)[label]
         env.update({f"E65_{a + i:o}": f"{w:o}" for i, w in enumerate(words)})
-    p = subprocess.Popen(["timeout", str(limit), "dispak", "--bootstrap", *options, "--input-encoding=utf8", deck], cwd=d, env=env,
+    return env
+
+
+def dispak(d, deck, inp, options, limit=6):
+    p = subprocess.Popen(["timeout", str(limit), "dispak", "--bootstrap", *options, "--input-encoding=utf8", deck], cwd=d, env=environment(d),
                          stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     p.stdin.write(inp.encode())
     p.stdin.close()
@@ -205,8 +245,6 @@ def dispak(d, deck, inp, options, limit=6):
             p.terminate()
             break
     p.stdout.close()
-    if options.count("-t") > 1:
-        open(os.path.join(d, "trace"), "wb").writelines(data)
     text = b"".join(data).decode(errors="replace").replace("\0", "")
     return text[:9000] + f"\n### не кончилось за {limit} с\n" if p.wait() == 124 else text
 
@@ -225,7 +263,8 @@ def words(path):
     return out
 
 
-def run(name, image, trace=("-t",)):
+def setup(name, image):
+    """Каталог сеанса с томами и колодой; ответ: каталог, строки терминала, прежний вид томов."""
     lines, short = SESSIONS[name]
     d = os.path.join(RUN, name)
     vols = VOLS if name.startswith("per") else ()       # остальные директивы томов не меняют: общая копия
@@ -238,6 +277,10 @@ def run(name, image, trace=("-t",)):
         checksum(system, z)
     if name == "vyvh":
         masks(system, 32)               # свободных строк нет
+    if name == "klud":                  # зона ключей без своей отметки
+        z = 0o675 + PHYS
+        system[z * ZONE + 8] ^= 1
+        checksum(system, z)
     if name in MARKED:
         z = 0o751 + PHYS
         system[z * ZONE + 8 + 0o777:(z + 1) * ZONE] = [w & ~M48 for w in system[z * ZONE + 8 + 0o777:(z + 1) * ZONE]]
@@ -252,9 +295,14 @@ def run(name, image, trace=("-t",)):
         os.symlink(f"../{v}.bin", os.path.join(d, "disks", str(v)))
     for v in set(VOLS) - set(vols):
         os.symlink(os.path.join(RUN, str(v)), os.path.join(d, "disks", str(v)))
-    before = {v: load(os.path.join(d, f"{v}.bin")) for v in vols} | {2053: system}
+    before = {2053: system} | {v: load(os.path.join(d, f"{v}.bin")) for v in vols}
     open(os.path.join(d, "s.b6"), "w").write(DECK)
-    talk = dispak(d, "s.b6", lines.replace("/", "\n") + "\n" + "КОН\n" * 3, [*trace, "--coverage=cov"], 6 if len(trace) == 1 else 40)
+    return d, lines.replace("/", "\n") + "\n" + "КОН\n" * 3, before
+
+
+def run(name, image):
+    d, lines, before = setup(name, image)
+    talk = dispak(d, "s.b6", lines, ["-t", "--coverage=cov"])
     out = [f"#### {name}"]
     # чего нет в dispak и записи в ОС: трасса дает номер, сумматор и слово, адреса убираем
     talk = re.sub(r"[0-7]{5}: \*(50 1[35]4|62 124) .*(\(=\d+\)) (acc=\d+)\n", r"\n-- *\1 \2 \3\n", talk)
@@ -267,7 +315,12 @@ def run(name, image, trace=("-t",)):
     # копия очереди: dispak удаляет задачу; повтор - HOME=КАТАЛОГ dispak --bootstrap --no-insn-check -t НОМЕР
     shutil.copytree(os.path.join(d, ".besm6/input_queue"), os.path.join(d, "tasks"))
     for n in sorted(os.listdir(os.path.join(d, "tasks"))):
-        mem = words(os.path.join(d, ".besm6/input_queue", n))
+        path = os.path.join(d, ".besm6/input_queue", n)
+        if name.startswith("pas"):      # задача из паспорта (ФОР)
+            data = open(path, "rb").read()
+            out.append(f"-- задача: {len(data)} сумма {zlib.crc32(data):x}")
+            continue
+        mem = words(path)
         if 0o10006 not in mem:
             continue                    # сама колода СЕРПа: сеанс оборван
         out.append("-- перепись, параметры: " + " ".join(f"{mem[a]:o}" for a in sorted(mem) if a >= 0o10000))
@@ -276,7 +329,7 @@ def run(name, image, trace=("-t",)):
         for ln in dispak(d, n, "", ["--no-insn-check", f"--coverage=cov-{n}"]).splitlines():
             if ln.strip() and not re.match(r"disk_|\s+[0-7]{5}[ :]|\s+acc =", ln):     # адреса и регистры
                 out.append(re.sub("ОШ ВВД .*", "ОШ ВВД", ln.rstrip()))
-    for v in (2053, *vols):
+    for v in before:
         after = load(os.path.join(d, f"{v}.bin"))
         for z in range(len(after) // ZONE):
             page = after[z * ZONE:(z + 1) * ZONE]

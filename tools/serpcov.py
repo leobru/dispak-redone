@@ -8,6 +8,7 @@
 """
 import os
 import re
+import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
@@ -23,17 +24,22 @@ def option(name, default):
     return default
 
 
+# Из трассы - по разу адрес с половиной (вторая строка подряд с тем же адресом - правая); полная трасса сеанса - до гигабайта.
+FILTER = r"""/^E[56][0-9] 0/ { exit }        # экстракода нет, дальше отладчик
+/^[0-7][0-7][0-7][0-7][0-7]: / {
+    a = $1; if (a == p) { h = "R"; p = "" } else { h = "L"; p = a }
+    if (!((a h) in s)) { s[a h] = 1; print a h; fflush() } }"""
+
+
 def visited(name):
-    s.run(name, image, ("-t", "-t"))
-    seen, prev = set(), None
-    for ln in open(os.path.join(s.RUN, name, "trace"), errors="replace"):
-        m = re.search(r"([0-7]{5}): [a-z*0-9]", ln)
-        if m:
-            half = "R" if prev == m[1] + "L" else "L"
-            prev = m[1] + half
-            seen.add(prev)
-    os.remove(os.path.join(s.RUN, name, "trace"))
-    return seen
+    d, lines, _ = s.setup(name, image)
+    p1 = subprocess.Popen(["timeout", "50", "dispak", "--bootstrap", "-t", "-t", "--input-encoding=utf8", "s.b6"], cwd=d, env=s.environment(d),
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    p2 = subprocess.Popen(["mawk", FILTER], stdin=p1.stdout, stdout=subprocess.PIPE, text=True)
+    p1.stdout.close()
+    p1.stdin.write(lines.encode())
+    p1.stdin.close()
+    return {ln.strip().replace(":", "") for ln in p2.communicate()[0].splitlines()}
 
 
 image = option("--image", os.path.join(s.TOP, "build/2053.bin"))
