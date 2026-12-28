@@ -129,6 +129,7 @@ def session(name, image):
             log = (e.stdout or b"")[:20000]
         log = re.sub(r"\x1b\[(D|\d*m)|\r|\0", "", log.decode("utf-8", "replace"))
         log = re.sub(r"(ТКН0 000000 00000 Ф- ).*?(?=\n- )", r"\1*", log, flags=re.S)    # Ф: dispak печатает память от заказа
+        log = re.sub(r"(?m)^ *[0-7]{5}  00 071 [0-7]{4}\t\*71", "*71", log)      # адрес команды в СЕРПе
         out += [ln.rstrip() for ln in log.split("\n") if "disk_close" not in ln]
         w = load(disk)
         last = None

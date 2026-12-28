@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Директивы СЕРПа под dispak: диалог, сформированные задачи и тома против эталона.
 
-    tools/serpcheck.py [--save] [--image build/2053.bin] [СЕАНС ...]
+    tools/serpcheck.py [--save] [--image build/2053.bin [--tabs КАТАЛОГ]] [СЕАНС ...]
 
 СЕРП грузится колодой, как его грузит ОС по ключу СП (см. tools/baccheck.py). Сеанс - строки терминала на своей копии томов
 (build/serp/СЕАНС). Сверяются протокол терминала, параметры сформированных задач и измененные зоны томов. Задачи переписи (ПЕР) сеанс затем пускает сам из очереди ввода dispak (HOME у каждого сеанса свой). Эталон - sim/serp-out.ref.
 Дата постоянная (tools/fixdate.c). Непройденные команды: tools/gencov.py serp5, остальные модули - tools/serpcov.py.
 """
 import os
+import random
 import re
 import shutil
 import subprocess
@@ -168,6 +169,29 @@ SESSIONS = {
     "s2fiob": ("ФИО/ВСЕ/КОН", 0),
     "s2fioc": ("ФИО/ОГЧ/КОН", 0),
     "s2fiod": ("ФИО/ФИО/КОН", 0),
+    # директивы самого СЕРПа: ПРО - просмотр и правка зоны во всех видах, замена слов, запись, сравнение, поиск, конец тома
+    "s1proa": ("ПРО/2053/100/ВЫД 0 20/ВЫД/ВЫД 100//НАЙ К 010 0/НАЙ П АБВ/ЧИТ/ЗОН 101/" + "/".join(f"{v}/ВЫД 0 5" for v in ("К", "Л", "С", "У", "Х", "Ч", "Д", "0", "КЛ", "СУХ", "Б", "Б8", "Ы", "КЛСУХЧД")) + "/КОН", 0),
+    "s1prob": ("ПРО/2053/100/ЗАМ 0 3/1/2/3/4/ВЫД 0 3/ЗАМ 5/77/ЗАМ 6-7/12/13/ЗАП/ГДЕ/ВЫД К 0 7/ЗАМ К 1/010 100 010 200/ЗАМ П 2/АБВГДЕ/ВЫД 0 7/КОН", 0),
+    "s1proc": ("ПРО/2054/3/СРЗ/2055/3 2/ЗОН 7/ЧИТ/НАЙ К 010 0/НАЙ С 7/НАЙ/ЗОН 7777/2054/1/ЗОН 5/ТЕК/Л/ТЕК/ЗОН 6/Х/ТЕК/С/ТЕК/К/ТЕК/КОН", 0),
+    "s1prod": ("ПРО/2053/100/К/ЗАМ 0/01 100 200 16 24 7000//У/ЗАМ 1 2/01 23 45 67//ЗАМ 2/12345670 12345670//Л/ЗАМ 3/АБВГДЕ//ЗАМ 4/A.B//С/ЗАМ 5/123456//Х/ЗАМ 6/ABCDEF123456//Ч/ЗАМ 10/3.5//Д/ЗАМ 11/12//0/ЗАМ 12/ЫЫЫЫЫЫ//КЛСУХЧД/ВЫД 0 14/КОН", 0),
+    "s1prof": ("ПРО/2053/100/" + "".join(f"{v}/ТЕК/{a}/НАЙ {v} {w}/ДА/" for v, a, w in (("К", "ДА", "00 000 0000 00"), ("Л", "ДА", "0000.."), ("С", "ДА", "00000000 ........"), ("У", "ДА", "1.. .. .."), ("Х", "НЕТ", "00000000...."), ("Ч", "НЕТ", "77"), ("Д", "НЕТ", "АБ"), ("0", "НЕТ", "00...."))) + "КОН", 0),
+    "s1proe": ("ПРО/2053/100/НАЙ К 010/НАЙ С 1/НАЙ Л А..../НАЙ Х 1......../НАЙ У 1/НАЙ Ч 1/НАЙ Д 1/НАЙ 0 7/НАЙ Ы/НАЙ КУ 010 .../ВЫД 10/ВЫД 0 7777/СРЗ/2053/101/КОН", 0),
+    # РАМ, РОС, КОП, ВЫС - паспорта и задачи; ответы с ошибками
+    "s1rama": ("РАМ/2053/100/К/0-10/20-30//101/Б//РАМБ/10/3/Ч/0-10//5/Л//РАМБ/27/77/9/3 5/КЛ/1 2//КОН", 0),
+    "s1rosa": ("РОС/2054/0-10/20//123456/77//РОСС/2053/0-10//010//КОН", 0),
+    "s1kopa": ("КОП/2054/2055/0 10 5//КОПБ/2054/2055/0 10 5//КОПС/2054/2055/0 10 5/20/30/6//КОН", 0),
+    "s1kopb": ("КОПБ/10/2055/0 10 5//КОПБ 27 2055/0/10/5//КОПБ/9/30/17/2055/0 10 5 1/КОП/2054/2055/0/5/7/10 20 3/20 40-60//КОП/2054/2053/0 100 1//КОН", 0),
+    "s1vysa": ("ВЫС/2054/0 2//5 3/6 7/БДК/ДА/0/Ы/ШД//ВЫС 2055/1/Б//КОН", 0),
+    "s1vysb": ("ВЫС/1000/0 2//5 7/БДК/ДА/0/Ш//ВЫС 1000/1/Б//КОН", 0),
+    # пароли, шифр, терминалы
+    "s1para": ("ПАР/2053/ААА/1 2/БББ//КОН", 0),
+    "s1parb": ("ПАР 2053/ААААА 1 5//КОН", 0),
+    "s1shia": ("ШИФ 419999/ШИФ/ШИФ 123456789012/ШИФ 419999 000001/ЫЫЫ/2/КОН", 0),
+    "s1tera": ("ТЕР/ААА/1/ВЫД/+1/ЗАП/НОВ/ВЫД/1/ВЫД/ВЫД/ВЫД/АС/+1/+2-5/ВЫД/-3/ЗАП/3/+7/ЫЫ/-7/ВЫД/КОН", 0),
+    "s1terb": ("ТЕР/ААА/НОВ/АС/+1 +3-40/+50 -2/ВЫД/+99/ВЫД//ВЫД//7/+1/ЗАП/АС/ВЫД/ВЫД/ВЫД/НОВ/АС/ВЫД/КОН", 0),
+    # просмотр текста области
+    "s1baca": ("БАЦ/ПРИМЕР/ВЫД 1/ВЫД 8 3/ДЛИ/НАЙ ТЕКСТ АБВГДЕЖ/НАЙ 20 Т/ПОЗ 5 10 72/ВЫД 1 3/ЕЕЕ/ВЫД 5 2/ДА/АЦП/ДА/АЦП/ВЫД 999/НАЙ НЕТУ/КОН", 0),
+    "s1bacb": ("БАЦ/ПРИМЕР/ЫЫЫ/ВЫД Ы/ВЫД 1 Ы/ПОЗ/ПОЗ Ы/ПОЗ 200/ПОЗ 20 10/НАЙ/ВЫД/ДА/ДА/НЕТ/КОН", 0),
     "s2fiog": ("ФИО/ОБЧ 4177/ОБО 52/52/ОБЧ 5216/ОБЧ 6043/60/ОБО 41/41/12/КОН", 0),
     "s2fiof": ("ФИО/ВСЕ//ФИО/ОГЧ/КОН", 0),
     "s2fioe": ("ФИО/123456 ДЛИННАЯФАМИЛИЯ/123456/12/123457 /123457/12345Б/ЗАП/БББ/ЗАП/ААА/123456/ОББ/12/КОН", 0),
@@ -200,8 +224,10 @@ GENSP = ("s2sera", "s2serb", "s2serc", "s2serd")
 # Задачи от директив, которые идут и под dispak.
 TASKS = ("s2fiob", "s2fioc", "s2fiod", "s2fiof", "s2gend")
 # Экстракоды, которых нет в dispak: команда в листах СЕРПа заменяется на СЧ с готовым ответом - (команда, метка или адрес).
-E72, E50 = 0o1720012, 0o500173          # Э72 РАЯ - ВЫЗ меняется барабаном с ОС: нет 48 р. - нет МБ; Э50 173 - СПУ: 0 - был признак
-INSTEAD = {"s2vyza": (E72, "Е48"), "s2vyzb": (E72, "Е48"), "s2vyzc": (E72, 0), "s2vyzd": (E72, "Е48"), "s2spua": (E50, 0), "s2spub": (E50, "Е48")}
+E72, E50, E50P = 0o1720012, 0o500173, 0o500120  # Э72 РАЯ - ВЫЗ меняется барабаном с ОС: нет 48 р. - нет МБ; Э50 173 - СПУ: 0 - был признак; Э50 120 - ПАР: записан
+AREA = ("s1baca", "s1bacb")
+KLUCH = 0o1242547515620060              # П'КЛЮЧАР' - признак для архива в Э63 74000
+INSTEAD = {"s1para": (E50P, "Е48"), "s1parb": (E50P, "Е48"), "s2vyza": (E72, "Е48"), "s2vyzb": (E72, "Е48"), "s2vyzc": (E72, 0), "s2vyzd": (E72, "Е48"), "s2spua": (E50, 0), "s2spub": (E50, "Е48")}
 # Другой день вместо 28.07.92: записи с числом больше сегодняшнего относятся к прошлому месяцу (5 января и 5 октября).
 TODAY = {"optg": "694612800", "opth": "718286400"}
 # Зоны, которые сеанс застает пустыми.
@@ -217,8 +243,12 @@ PAROLS = ("ПАРФИО", "ПАРПАС", "ПАРПЛА", "ПАРГС", "ПАР�
 SERP = 0o731                            # СЕРП: адреса 0-5777
 
 
+TABS = os.path.join(TOP, "build/tab")   # у другого образа (--image) свои таблицы меток: --tabs КАТАЛОГ
+
+
 def labels(name):
-    rows = (ln.split() for ln in open(os.path.join(TOP, f"build/tab/{name}.tab")))
+    path = os.path.join(TABS, f"{name}.tab")
+    rows = (ln.split() for ln in open(path if os.path.exists(path) else os.path.join(TOP, f"build/tab/{name}.tab")))
     return {f[2]: int(f[0], 8) for f in rows if len(f) > 2}
 
 
@@ -284,6 +314,33 @@ def marked(vol):
     for z in range(PHYS, 0o304):
         for i in range(1024):
             w[z * ZONE + 8 + i] = w[z * ZONE + 8 + i] & ~M48 | (vol << 24 | z << 12 | i)
+        checksum(w, z)
+    return w
+
+
+def text_volume():
+    """Том с текстом области для БАЦ: зона - 4 порции по 256 слов, с третьего слова - код ГОСТ + 1; 141 - новая строка, 142-157 - несколько,
+    176 - пропуск, 177 и n - повторить символ, 200+n - к позиции n, 174 - конец порции, 175 - конец текста."""
+    gost = {c: i for i, c in enumerate("0123456789+-/,. ⏨↑()×=;[]*‘’≠<>:АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЫЬЭЮЯDFGIJLNQRSUVWZ")}
+    lines = [[gost[c] + 1 for c in f"СТРОКА {n} ТЕКСТ " + "АБВГДЕЖЗ"[:n % 9]] for n in range(1, 171)]
+    for n in range(0, 170, 5):
+        lines[n] = [0o200 + n % 40] + lines[n] + [0o177, 6]     # с отступом и повтором
+    for n in range(3, 170, 7):
+        lines[n] += [0o176] + lines[n] * 5                      # длиннее строки терминала
+    parts, cur = [], []
+    for n, ln in enumerate(lines):
+        ln = ln + [0o141 + (n % 11 == 0)]
+        if len(cur) + len(ln) > 700:
+            parts, cur = parts + [cur + [0o174]], []
+        cur += ln
+    parts.append(cur + [0o175])
+    w = marked(2054)
+    for n, part in enumerate(parts):
+        z, at = PHYS + n // 4, n % 4 * 256 + 2
+        part += [0] * (-len(part) % 6)
+        for k in range(0, len(part), 6):
+            i = z * ZONE + 8 + at + k // 6
+            w[i] = w[i] & ~M48 | int.from_bytes(bytes(part[k:k + 6]), "big")
         checksum(w, z)
     return w
 
@@ -368,6 +425,23 @@ def setup(name, image):
                         found += 1
             checksum(system, z)
         assert found, f"{name}: нет команды {old:o}"
+    if name.startswith("s1pro"):        # зоны 100 и 101: случайные слова, половина - похожие на команды и текст
+        rnd = random.Random(6)
+        for z in (0o100 + PHYS, 0o101 + PHYS):
+            for i in range(z * ZONE + 8, (z + 1) * ZONE):
+                system[i] = system[i] & ~M48 | rnd.getrandbits(48) & rnd.choice((M48, 0o177777, 0o0007777700077777, 0o0761740760176037))
+            checksum(system, z)
+    if name in AREA:                    # справка архива "область по имени": номер и том 2054, где лежит текст
+        for z in range(SERP + PHYS, SERP + PHYS + 4):
+            for i in range(z * ZONE + 8, (z + 1) * ZONE):
+                w = system[i] & M48
+                if w == KLUCH:
+                    w = 0x12054
+                for shift in (0, 24):
+                    if w >> shift & 0o77777777 == 0o1634000:        # Э63 '74000' -> УИА 0(М16)
+                        w += 0o72400000 - 0o1634000 << shift
+                system[i] = system[i] & ~M48 | w
+            checksum(system, z)
     if name in MARKED:
         z = 0o751 + PHYS
         system[z * ZONE + 8 + 0o777:(z + 1) * ZONE] = [w & ~M48 for w in system[z * ZONE + 8 + 0o777:(z + 1) * ZONE]]
@@ -380,7 +454,11 @@ def setup(name, image):
         os.truncate(os.path.join(d, "2054.bin"), (short + PHYS) * ZONE * 8 + 800)
     for v in (2053, *vols):
         os.symlink(f"../{v}.bin", os.path.join(d, "disks", str(v)))
-    for v in set(VOLS) - set(vols):
+    if name == "s1vysb":                # лента
+        os.symlink(os.path.join(RUN, "2055"), os.path.join(d, "disks/1000"))
+    if name in AREA:
+        save(os.path.join(d, "disks/2054"), text_volume())
+    for v in set(VOLS) - set(vols) - {2054 * (name in AREA)}:
         os.symlink(os.path.join(RUN, str(v)), os.path.join(d, "disks", str(v)))
     before = {2053: system} | {v: load(os.path.join(d, f"{v}.bin")) for v in vols}
     open(os.path.join(d, "s.b6"), "w").write(DECK.replace("419999", CIPHER.get(name, "419999")))
@@ -391,8 +469,8 @@ def run(name, image):
     d, lines, before = setup(name, image)
     talk = dispak(d, "s.b6", lines, ["-t", "--coverage=cov"])
     out = [f"#### {name}"]
-    # чего нет в dispak и записи в ОС: трасса дает номер, сумматор и слово, адреса убираем
-    talk = re.sub(r"[0-7]{5}: \*(50 1[35]4|62 124) .*(\(=\d+\)) (acc=\d+)\n", r"\n-- *\1 \2 \3\n", talk)
+    # чего нет в dispak и записи в ОС: трасса дает номер и сумматор
+    talk = re.sub(r"[0-7]{5}: \*(50 1[35]4|62 124) .*\(=\d+\) (acc=\d+)\n", r"\n-- *\1 \2\n", talk)
     talk = re.sub(r"[0-7]{5}: \*[0-7]{2} .*\n", "", talk)
     for ln in talk.splitlines():
         ln = re.sub(r"^ +[0-7]{3}:ПРОГР", "ПРОГР", ln)      # номер в очереди
@@ -403,7 +481,7 @@ def run(name, image):
     shutil.copytree(os.path.join(d, ".besm6/input_queue"), os.path.join(d, "tasks"))
     for n in sorted(os.listdir(os.path.join(d, "tasks"))):
         path = os.path.join(d, ".besm6/input_queue", n)
-        if name[:2] in ("pa", "s2"):    # задача из паспорта (ФОР) и от директив СЕРП2
+        if name[:2] in ("pa", "s1", "s2"):      # задача из паспорта (ФОР) и от директив СЕРПа
             data = open(path, "rb").read()
             out.append(f"-- задача: {len(data)} сумма {zlib.crc32(data):x}")
             if name in TASKS:           # и что она делает
@@ -452,6 +530,11 @@ def main():
     if "--image" in args:
         i = args.index("--image")
         image = args[i + 1]
+        del args[i:i + 2]
+    if "--tabs" in args:
+        global TABS
+        i = args.index("--tabs")
+        TABS = os.path.abspath(args[i + 1])
         del args[i:i + 2]
     names = [a for a in args if a != "--save"] or list(SESSIONS)
     prepare()
