@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Заполнение каталога архива: создать много каталогов (областей длины 0) и
-уничтожить их вперемешку. Совсем свободных зон на томе архива должно остаться
-столько же, сколько было до начала.
+уничтожить их вперемешку. Зоны каталога тому не возвращаются (почему - errors.md),
+но ни одно место в них не должно теряться, а второй круг с теми же именами (--n 10000) -
+брать у тома новые зоны.
 
     tools/archfill.py ОБРАЗ[=ИМЯ] ... [--n 10000] [--cycles 1] [--timeout С]
 
@@ -60,19 +61,36 @@ class Volume:
     def bits(self):
         return "".join(f"{self.at(6, 4 + i):048b}" for i in range(84))
 
+    def sound(self, fresh):
+        """Все каталоги уничтожены: список цел, места не потеряны, занятых столько же, что в
+        fresh, а на карте прибавились только зоны каталога и их дубли."""
+        self.report()
+        def used(v):
+            gk = {1} | {z for z, _, kind in v.kus() if kind == GK}
+            return sum(25 - bin(v.at(z, 2) & 0x1FFFFFF).count("1") for z in gk)
+        bits = list(fresh.bits())
+        for z, d, _ in self.kus():
+            bits[z] = bits[d] = "1"
+        return not self.bad and not self.lost and used(self) == used(fresh) and "".join(bits) == self.bits()
+
     def report(self):
         kus = self.kus()
         gk = [1] + [z for z, _, kind in kus if kind == GK and z != 1]
         scale = {z: self.at(z, 2) for z in gk}
-        free = {z: bin(s & 0xFFFFFF).count("1") for z, s in scale.items()}
-        listed, z = [], self.at(0, 3) >> 32
-        while z and z not in listed:
+        free = {z: bin(s & 0x1FFFFFF).count("1") for z, s in scale.items()}
+        listed, z, bad = [], self.at(0, 3) >> 32, ""
+        while z and not bad:
+            if z in listed or z not in scale:
+                bad = f"; СПИСОК ИСПОРЧЕН: зона {z:o} " + ("повторяется" if z in listed else "не в ККУС")
+                break
             listed.append(z)
             z = scale[z] >> 32
+        self.bad = bad
+        self.lost = sum(free.values()) - sum(free[z] for z in listed)
         assert self.at(6, 3) == self.bits().count("0"), "счетчик тома не сходится с картой"
-        empty = sum(n == 24 for n in free.values())
+        empty = sum(n == 25 for n in free.values())
         return (f"свободно {self.at(6, 3):4}; каталог: зон {len(kus):4}, ГК {len(gk):4}, пустых {empty:4}; "
-                f"кванты: свободно {sum(free.values()):5}, в списке {sum(free[z] for z in listed):5}")
+                f"кванты: свободно {sum(free.values()):5}, в списке {sum(free[z] for z in listed):5}{bad}")
 
 
 def shrink(name):
@@ -97,13 +115,13 @@ def volume(image, name, out):
     shrink(os.path.join(out, "2054.bin"))
 
 
-def start(image, name, a):
+def start(image, name, a, crash=""):
     out = os.path.join(TOP, "build/arch-fill-" + name)
     # Том прежнего прогона годится, если образ с тех пор не менялся.
     fresh = os.path.join(out, "fresh.bin")
     same = os.path.join(out, "image.bin")
     if not (os.path.exists(fresh) and os.path.exists(same) and filecmp.cmp(image, same, False)):
-        volume(image, name, out)
+        volume(os.path.abspath(image), name, out)
         shutil.copy(os.path.join(out, "2054.bin"), fresh)
         shutil.copy(image, same)
     with open(f"{out}/svodka.job", "w", encoding="utf-8") as f:
@@ -117,13 +135,17 @@ def start(image, name, a):
     with open(f"{out}/fill.scr", "w") as f:
         f.write("СМЕ 1\nДАТ 1912\nВРЕ 1200\n@step 100000000\n@onl\n")
     with open(f"{out}/extra.ini", "w") as f:
-        for i, j in enumerate(["svodka", *jobs, "svodka"]):
+        for i, j in enumerate(["svodka", *jobs, "svodka"] if not crash else jobs):
+            if crash and j == a.last:
+                f.write(f"det fs0\nat -t fs0 {out}/{j}.job\nd 6 1\nd 5 10\nset cpu req\n{crash}")
+                break
             # Ввод колоды - одним step, иначе она портится; конец - по КЗ на пульте.
             f.write(f"set env DONE=0\nexpect -r \"(K|О)З\\(.*\\n\" set env DONE=1\ndet fs0\nat -t fs0 {out}/{j}.job\n"
                     f"d 6 1\nd 5 10\nset cpu req\nstep 60000000\nif \"%DONE%\" == \"0\" continue\n"
                     f"noexpect\nstep 60000000\n"
                     f"!cp 2054.bin v{i}.bin\n")
-        f.write("step 400000000\n")     # печать последней СВОДКИ
+        if not crash:
+            f.write("step 400000000\n")     # печать последней СВОДКИ
     env = dict(os.environ, ARCH=out, RUNDIR=os.path.join(TOP, "build/run-fill-" + name),
                EXTRA=f"{out}/extra.ini", TIMEOUT=str(a.timeout))
     env.pop("IMAGE", None)
@@ -161,8 +183,11 @@ def main():
                 print(f"  {j:10}", Volume(snap).report(), "; отказы:", res)
         last = f"{run}/v{len(jobs)}.bin"
         if os.path.exists(last):
-            was, now = (Volume(v).at(6, 3) for v in (f"{out}/2054.bin", last))
-            print(f"  ИТОГ: свободных зон было {was}, стало {now} -", "СОШЛОСЬ" if was == now else f"НЕ ХВАТАЕТ {was - now}")
+            was, one, now = Volume(f"{out}/2054.bin"), Volume(f"{run}/v2.bin"), Volume(last)
+            # При --n меньше 10000 имена в каждом круге свои, зон может понадобиться больше.
+            ok = now.sound(was) and (a.n < 10000 or one.at(6, 3) == now.at(6, 3))
+            print(f"  ИТОГ: свободных зон было {was.at(6, 3)}, после первого круга {one.at(6, 3)}, после последнего "
+                  f"{now.at(6, 3)}; потеряно мест {now.lost} -", "СОШЛОСЬ" if ok else "НЕ СОШЛОСЬ")
 
 
 if __name__ == "__main__":
