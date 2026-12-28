@@ -99,6 +99,34 @@ def checksum(w, z):
         w[z * ZONE + i] = w[z * ZONE + i] & ~M48 | cs
 
 
+def blank(vol):
+    """Разметка - от тома 2048, данные нулевые с числовой свёрткой."""
+    w = load(os.path.join(DISKS, "sbor2048.bin"))
+    for z in range(len(w) // ZONE):
+        for i in (1, 5):
+            w[z * ZONE + i] = w[z * ZONE + i] & ~(0o7777 << 12) | vol << 12
+        w[z * ZONE + 8:(z + 1) * ZONE] = [2 << 48] * 1024
+        checksum(w, z)
+    return w
+
+
+def generate(out, dialog, log, options=(), timeout=30):
+    """Сеанс «Сервиса архива» с дисками из out/disks; ложь - не уложился во время."""
+    open(os.path.join(out, "archive.b6"), "w").write(DECK)
+    # Ячейки ОС 0 и 1 для Э65: в 1 - бит 23 и логический номер терминала.
+    env = dict(os.environ, BESM6_PATH=os.path.abspath(os.path.join(out, "disks")) + ":/usr/local/share/besm6",
+               E65_0="2000000000062121", E65_1="20000001")
+    with open(log, "w") as f:
+        try:
+            subprocess.run([shutil.which("dispak"), "--bootstrap", *options, "--input-encoding=utf8",
+                            "archive.b6"], cwd=out, env=env, input=dialog.encode(), stdout=f,
+                           stderr=subprocess.STDOUT, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            print("dispak: предел времени", file=sys.stderr)
+            return False
+    return True
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -116,34 +144,15 @@ def main():
     image = os.path.join(a.out, "2053.bin")
     save(image, w)
 
-    # Разметка - от тома 2048, данные нулевые с числовой свёрткой.
-    w = load(os.path.join(DISKS, "sbor2048.bin"))
-    for z in range(len(w) // ZONE):
-        for i in (1, 5):
-            w[z * ZONE + i] = w[z * ZONE + i] & ~(0o7777 << 12) | VOLUME << 12
-        w[z * ZONE + 8:(z + 1) * ZONE] = [2 << 48] * 1024
-        checksum(w, z)
-    save(os.path.join(a.out, vol + ".bin"), w)
+    save(os.path.join(a.out, vol + ".bin"), blank(VOLUME))
 
     for name, link in (("2053.bin", "2053"), (vol + ".bin", vol)):
         link = os.path.join(disks, link)
         if os.path.lexists(link):
             os.remove(link)
         os.symlink(os.path.join("..", name), link)
-    deck = os.path.join(a.out, "archive.b6")
-    open(deck, "w").write(DECK)
-    # Ячейки ОС 0 и 1 для Э65: в 1 - бит 23 и логический номер терминала.
-    env = dict(os.environ, BESM6_PATH=os.path.abspath(disks) + ":/usr/local/share/besm6",
-               E65_0="2000000000062121", E65_1="20000001")
     log = os.path.join(a.out, "gen.log")
-    with open(log, "w") as f:
-        try:
-            subprocess.run([shutil.which("dispak"), "--bootstrap", "--input-encoding=utf8",
-                            "archive.b6"], cwd=a.out, env=env,
-                           input=DIALOG.format(v=vol).encode(), stdout=f,
-                           stderr=subprocess.STDOUT, timeout=30)
-        except subprocess.TimeoutExpired:
-            print("dispak: предел времени", file=sys.stderr)
+    generate(a.out, DIALOG.format(v=vol), log)
     w = load(image)
     p = w[PARAMS * ZONE + 8 + 0o210] & M48
     print(f"параметры: {p:016o}; протокол - {log}")
