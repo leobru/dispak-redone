@@ -28,7 +28,7 @@ make build > build.log 2>&1 || { tail -20 build.log; echo "### BUILD FAILED"; ex
 bad=$(grep -L 'ОШИБОК=0000' build/lst/*.lst)
 [ -z "$bad" ] || { echo "### ASSEMBLY ERRORS: $bad"; exit 1; }
 grep -E 'differs' build.log | sed 's/\x1b\[[0-9;]*m//g'
-REWRITTEN=$REWRITTEN,resurs,e64,v3v4,v6v7,v1k,avrasp,pchkz,puskach,skor1,skor2,dnepr,bop1,robot,trubka,esml,ukachka,rpipl,vydins,vydach1,sbor80,pechat,e60,e60d,slojka,smena1,smena2,smena3,esuvvk,kachka,spoe67,doprez,espi80,espl,bop,kit,vektor,gnus,nrkod,pgs,osa,gruppa,plan,plan2,vyzovd,svyaz,io,clock,uchet,gp1,gp4,gp2,gp3,benson,dudka,pibesm,plbesm,obraz,nereza,arfa,nakopl,nakzad,gen,siprog,bac,disp70:0577
+REWRITTEN=$REWRITTEN,resurs,e64,v3v4,v6v7,v1k,avrasp,pchkz,puskach,skor1,skor2,dnepr,bop1,robot,trubka,esml,ukachka,rpipl,vydins,vydach1,sbor80,pechat,e60,e60d,slojka,smena1,smena2,smena3,esuvvk,kachka,spoe67,doprez,espi80,espl,bop,kit,vektor,gnus,nrkod,pgs,osa,gruppa,plan,plan2,vyzovd,svyaz,io,clock,uchet,gp1,gp4,gp2,gp3,benson,dudka,pibesm,plbesm,obraz,nereza,arfa,nakopl,nakzad,gen,siprog,bac,serp5,disp70:0577
 tools/labels.py --check labels.base --allow $REWRITTEN || { echo "### LABELS MOVED"; exit 1; }
 # SIMH сам подает СМЕ и ВРЕ, только если цикл ЖДУ и МГРП на этих адресах (besm6_cpu.c, check_initial_setup).
 for a in 04440.кцжт1 01455.мгрп; do
@@ -113,6 +113,7 @@ test_ zad "tools/vydcheck.sh sim/vyddeck.py sim/nakdeck.py sim/zaddeck.py sim/za
 # «Сервис архива» под dispak: СИПРОГ, IО, ГЕН.
 test_ gen "tools/gencheck.py tools/mkarch.py sim/gen-out.ref" tools/gencheck.py
 # Редактор СЕРПа (БАЦ) под dispak.
+test_ serp "tools/serpcheck.py tools/baccheck.py tools/mkarch.py sim/serp-out.ref" tools/serpcheck.py
 test_ bac "tools/baccheck.py tools/mkarch.py sim/bac-out.ref" tools/baccheck.py
 test_ vdi "tools/vdicheck.sh sim/run.sh sim/vdideck.py sim/vdi-out.ref" tools/vdicheck.sh
 for d in e64 e65 e72 ek el e57 bop ev av trub dop; do

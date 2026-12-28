@@ -1,23 +1,27 @@
 #!/usr/bin/env python3
-"""Команды СИПРОГа, IО и ГЕН, не пройденные сеансами tools/gencheck.py, или БАЦа - tools/baccheck.py (после прогона).
+"""Команды СИПРОГа, IО и ГЕН, не пройденные сеансами tools/gencheck.py, БАЦа - tools/baccheck.py или СЕРП5 -
+tools/serpcheck.py (после прогона).
 
 dispak начинает счет заново, когда выполняется команда с адреса 1000 (она в СИПРОГе, БEPШИФ), и не
 показывает адреса до 1000: пройденное до проверки шифра и начало СИПРОГа могут быть названы зря.
 
-    tools/gencov.py [bac] [КАТАЛОГ_ЛИСТИНГОВ]     по умолчанию build/lst
+    tools/gencov.py [bac|serp5] [КАТАЛОГ_ЛИСТИНГОВ]     по умолчанию build/lst
 """
 import glob
 import re
 import sys
 
-bac = "bac" in sys.argv[1:2] and not sys.argv.remove("bac")
+mode = sys.argv.pop(1) if sys.argv[1:2] and sys.argv[1] in ("bac", "serp5") else "gen"
 lst = sys.argv[1] if len(sys.argv) > 1 else "build/lst"
 cov = {}
-for f in glob.glob(f"build/{'bac' if bac else 'gen'}/*/cov*"):
-    for ln in open(f):
-        half = set(ln[7:9]) & set("LR")
-        if half:
-            cov.setdefault(int(ln[:5], 8), set()).update(half)
+
+
+def load(files, shift=0):
+    for f in glob.glob(files):
+        for ln in open(f):
+            half = set(ln[7:9]) & set("LR")
+            if half:
+                cov.setdefault(int(ln[:5], 8) + shift, set()).update(half)
 
 
 def text(name):
@@ -28,8 +32,13 @@ def length(name):
     return int(re.search(r"ДЛИНА ПРОГ=(\d+)", text(name))[1], 8)
 
 
+if mode == "serp5":                     # задача переписи - копия с метки base, работает с адреса 4000
+    load("build/serp/per*/cov")
+    load("build/serp/per*/cov-*", int(re.search(r"(?m)^.{24,26}([0-7]{5}) .*base  *УИА|^.{24,26}([0-7]{5}) .*ВАSЕ  *УИА", text(mode))[2], 8) - 0o4000)
+else:
+    load(f"build/{mode}/*/cov*")
 # IО стоит за СИПРОГом с адреса 1
-for name, base in [("bac", 0o6000)] if bac else [("siprog", 1), ("io", 1 + length("siprog")), ("gen", 0o70000)]:
+for name, base in [(mode, 0o6000)] if mode != "gen" else [("siprog", 1), ("io", 1 + length("siprog")), ("gen", 0o70000)]:
     cur, half, shift, total, rows = 0, "", None, 0, []
     for ln in text(name).split("\n"):
         m = re.match(r".{24,26}([0-7]{5}| {5}) ([0-7]{2}) ([0-7]{2,3}) +([0-7]{4,5}) ", ln)
