@@ -21,7 +21,7 @@ from e64deck import info
 
 ROOT = Path(__file__).resolve().parent.parent
 TAB = {}
-for name in ("sbor80", "vydach1", "nakopl"):
+for name in ("sbor80", "vydach1", "nakopl", "nakzad"):
     for ln in (ROOT / os.environ.get("TABS", "build/tab") / f"{name}.tab").read_text().splitlines():
         m = re.match(r"([0-7]{5}) \d (\S+)", ln)
         if m:

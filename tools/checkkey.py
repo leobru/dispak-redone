@@ -53,7 +53,7 @@ MAP = {  # модуль: тесты; job (загрузка и задача) ид
     "doprez": ["dop", "ek"],
     "trubka": ["trub"], "dudka": ["trub"], "benson": ["p-bens"], "esml": ["avm", "p-es", "p-smena"],
     "vydins": ["vdi"],
-    "sbor80": ["vyd", "nak"], "vydach1": ["vyd"], "nakopl": ["nak"],  # программа задачи, в образ 2053 не входит
+    "sbor80": ["vyd", "nak", "zad"], "vydach1": ["vyd"], "nakopl": ["nak"], "nakzad": ["zad"],  # программа задачи, в образ 2053 не входит
     "ukachka": [], "rpipl": [],  # не проходит ни один тест (tools/cover.py)
     # запуск задач с терминала и Э50 7710
     **{m: ["p-pusk*", "p-ep", "p-rasp", "p-tele*", "p-teletype", "p-ttesc", "p-pertele", "p-bon"] for m in ("puskach", "skor1", "skor2")},

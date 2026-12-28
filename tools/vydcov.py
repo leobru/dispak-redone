@@ -3,14 +3,16 @@
 
     tools/vydcov.py [ЛИСТИНГ]       по умолчанию build/lst/vydach1.lst
     tools/vydcov.py nak [ЛИСТИНГ]   НАКОПЛ после tools/vydcheck.sh nak
+    tools/vydcov.py zad [ЛИСТИНГ]   НАКЗАД после tools/vydcheck.sh zad
 """
 import re
 import sys
 
 name, module, first = "vyd", "vydach1", "ВЫДУС"
-if sys.argv[1:2] == ["nak"]:
-    name, module, first = "nak", "nakopl", "НАК "
-    del sys.argv[1]
+OTHER = {"nak": ("nakopl", "НАК "), "zad": ("nakzad", "ПОДГОТ")}
+if sys.argv[1:2] and sys.argv[1] in OTHER:
+    name = sys.argv.pop(1)
+    module, first = OTHER[name]
 cov = {}
 for ln in open(f"build/{name}/cov"):
     cov.setdefault(int(ln[:5], 8), set()).update(set(ln[7:9]) - {" ", "\n"})
