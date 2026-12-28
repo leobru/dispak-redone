@@ -1,6 +1,7 @@
-#!/bin/sh
+#!/bin/bash
 # Директивы с пульта (sim/prik.sh) и сравнение протокола пульта (*.ref) и
-# печати АЦПУ (*-out.ref) с эталонами. Сценарии идут одновременно:
+# печати АЦПУ (*-out.ref) с эталонами. Сценарии идут одновременно,
+# но не больше 2*JOBS сразу (JOBS - как в tools/deckcheck.sh), на каждый - TIMEOUT секунд (600):
 #   sim/prik.scr            - ПРИК1-ПРИК8 и ЦИРКУЛ (каталог sim/run)
 #   sim/prik2.scr           - ветви ПРИКАЗа (build/run-prik2)
 #   sim/upr.scr, upr2.scr, upr3.scr - УПРЯЧЬ (build/run-upr*)
@@ -68,8 +69,13 @@ case " $all " in *" prnes "*) python3 sim/esprn.py "${IMAGE:-build/2053.bin}" $e
 bens=$top/build/bens${IMAGE:+-image}.bin
 case " $all " in *" bens "*) python3 sim/rpg.py --bits 35,37 "${IMAGE:-build/2053.bin}" $bens || { echo "### PRIK FAILED (BENS)"; exit 1; } ;; esac
 image=$IMAGE
-pids=
+export TIMEOUT=${TIMEOUT:-600}
+limit=$((2 * ${JOBS:-$((($(nproc) + 1) / 2))}))
+i=0
 for s in $all; do
+    [ $i -lt $limit ] || wait -n
+    i=$((i + 1))
+    rm -f $(dir $s)/failed
     IMAGE=$image; [ $s != rasp ] || IMAGE=$rasp; [ $s != rob ] || IMAGE=$es; [ $s != prnes ] || IMAGE=$es2; [ $s != bens ] || IMAGE=$bens
     ARCH=; case $s in per*|dn*|mars) ARCH=$arch ;; esac
     tty=; scr=$s; type=
@@ -81,14 +87,15 @@ for s in $all; do
         export IMAGE ARCH TYPE=$type TTY=$tty RUNDIR=$(dir $s)
         for try in 1 2 3; do
             sim/prik.sh sim/$scr.scr > /dev/null && exit 0
-            grep -q 'Fatal timer initialization error' $RUNDIR/sim.out || exit 1
+            grep -q 'Fatal timer initialization error' $RUNDIR/sim.out || break
             echo "#### $s: попытка $try не удалась (часы SIMH)"
         done
-        exit 1
-    } & pids="$pids $!"
+        mkdir -p $RUNDIR; touch $RUNDIR/failed
+    } &
 done
+wait
 ok=1
-for p in $pids; do wait $p || ok=0; done
+for s in $all; do [ ! -e $(dir $s)/failed ] || { echo "### $s FAILED"; ok=0; }; done
 [ $ok = 1 ] || { echo "### PRIK FAILED"; exit 1; }
 for s in $all; do
     d=$(dir $s)
