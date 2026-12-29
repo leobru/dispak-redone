@@ -83,7 +83,7 @@ def server(stages):
     def e65(fn, rmr, m15):
         d.title(f"Э65 {FUN:o} {fn} РМР {rmr:o} М15 {m15:o}")
         d.code += ["         ,ITA , 8", "         ,ATI , 7", f"      13 ,VTM , {m15:o}B",
-                   f"         ,XTA , {d.lit(rmr)}", "         ,ASN , 64+48", f"         ,XTA , {d.lit(fn)}",
+                   f"         ,XTA , {d.lit(rmr)}", "         ,AEX ,", f"         ,XTA , {d.lit(fn)}",
                    f"         ,*65 , {FUN:o}B"]
         d.regs()
 

@@ -49,21 +49,23 @@ def listing():
 
 HOOK = r"""
     {   /* tools/e64cover.py */
-        static short want[2048]; static char hit[2048];
-        static int init, n, last[6]; static FILE *out;
-        int k = (PC & 01777) << 1 | ((RUU & RUU_RIGHT_INSTR) ? 1 : 0), i;
+        static short want[65536]; static char hit[65536];
+        static int init, n, last[6], mask = 01777; static FILE *out;
+        int k, i;
         if (! init) {
             FILE *f = fopen (getenv ("COVER_TAB"), "r"); int key, val;
             init = 1;
+            if (getenv ("COVER_FULL")) mask = 077777;     /* модуль длиннее листа */
             while (f && fscanf (f, "%d %d", &key, &val) == 2) want[key] = val + 1;
             if (f) fclose (f);
             out = fopen (getenv ("COVER_OUT"), "w");
         }
+        k = (PC & mask) << 1 | ((RUU & RUU_RIGHT_INSTR) ? 1 : 0);
         if (want[k] == (reg << 8 | opcode) + 1) {
             last[n++ % 6] = k;
             if (n >= 6) for (i = 0; i < 6; i++) if (! hit[last[i]]) {
                 hit[last[i]] = 1;
-                fprintf (out, "%05o %d\n", 010000 + (last[i] >> 1), last[i] & 1);
+                fprintf (out, "%05o %d\n", (last[i] >> 1) + (mask == 01777 ? 010000 : 0), last[i] & 1);
                 fflush (out);
             }
         } else n = 0;

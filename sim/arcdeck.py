@@ -65,7 +65,7 @@ def deck(name, func, seed, n):
                f" LOOP:  1,XTA , {ta}", "         ,ASN , 64+8", f"         ,ATX , {inf}+1",
                f"       2 ,XTA , {tb}", "         ,ASN , 64+24", f"         ,AOX , {inf}+1",
                f"         ,AOX , {d.lit(first)}", f"         ,ATX , {inf}+1",
-               f"         ,XTA , {zero}", "         ,ASN , 64", f"         ,XTA , {d.lit(key)}",
+               f"         ,XTA , {zero}", "         ,AEX ,", f"         ,XTA , {d.lit(key)}",
                f"         ,*63 , {inf}", "      14 ,V1M , ERR",
                f" NEXT:  2,XTA , {tb}", "         ,ASN , 64+15", "         ,ATI , 5",
                f"       1 ,WTC , {ta}", "       1 ,VTM ,", "       5 ,MTJ , 6",

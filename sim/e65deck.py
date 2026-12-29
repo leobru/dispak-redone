@@ -20,7 +20,7 @@ class D(Deck):
         """m7 = None - буфер."""
         self.title(f"Э65 {addr:o} {acc:o} М7 {'БУФ' if m7 is None else format(m7, 'o')}")
         buf, res = self.label([0] * 64), self.label([0] * 2)
-        self.code += [f"         ,XTA , {self.label([rmr])}", "         ,ASN , 64+48",
+        self.code += [f"         ,XTA , {self.label([rmr])}", "         ,AEX ,",
                       f"       7 ,VTM , {buf if m7 is None else format(m7, 'o') + 'B'}",
                       f"         ,XTA , {self.label([acc])}",
                       f"         ,*65 , {addr:o}B",

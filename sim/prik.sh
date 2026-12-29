@@ -160,7 +160,7 @@ symbol() {
     [ -n "$EXTRA" ] && cat "$EXTRA"
     echo quit
 } > prik-run.ini
-timeout "${TIMEOUT:-300}" "$besm6" prik-run.ini < /dev/null > sim.out 2>&1 || {
+timeout -k 10 "${TIMEOUT:-300}" "$besm6" prik-run.ini < /dev/null > sim.out 2>&1 || {
     tail -c 600 sim.out; echo "### PRIK TIMEOUT"; exit 1; }
 sed -n '/^### BOOTED/,$p' sim.out | grep -av -e '^Step expired' -e '^\./prik-run.ini-' -e '^Unit not attached' -e '^write cache \[' | tr -d '\r' > prik.txt
 sed -E -e 's/[0-9]{2}\.[0-9]{2}\.[0-9]{2}/HH.MM.SS/g' \

@@ -60,7 +60,7 @@ class Bob(Ev):
     def arch(self, name, inf, rmr):
         self.title(name)
         key, = words(text("КЛЮЧАР"))
-        self.code += [f"         ,XTA , {self.lit(rmr)}", "         ,ASN , 64+48", f"         ,XTA , {self.lit(key)}",
+        self.code += [f"         ,XTA , {self.lit(rmr)}", "         ,AEX ,", f"         ,XTA , {self.lit(key)}",
                       f"         ,*63 , {self.label(inf)}", "         ,ATX , RES", "         ,ITA , 14", "         ,ATX , RES+1"]
         self.show("RES", 2)
 

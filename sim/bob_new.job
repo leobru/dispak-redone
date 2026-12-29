@@ -7,7 +7,7 @@ EEВ1А3
  PROGRAM: ,NAME,
          ,*64 , D002
          ,XTA , D003
-         ,ASN , 64+48
+         ,AEX ,
          ,XTA , D004
          ,*63 , D005
          ,ATX , RES

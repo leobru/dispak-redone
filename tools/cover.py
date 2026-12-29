@@ -67,18 +67,20 @@ def main():
             sys.exit(f"cover: нет сценария {spec}")
     base, code = listing(mod)
     shift = (load if load is not None else base) - base
+    long = max(a for a, _ in code) - min(a for a, _ in code) >= 0o2000
+    mask = 0o77777 if long else 0o1777      # длиннее листа - только на своем адресе
     work = f"{TOP}/build/cover-{mod}"
     save = f"{work}/hit.txt"
     if not only_list:
         os.makedirs(work, exist_ok=True)
         with open(f"{work}/table", "w") as f:
             for (a, h), c in code.items():
-                f.write(f"{((a + shift) & 0o1777) << 1 | h} {c[0]}\n")
+                f.write(f"{((a + shift) & mask) << 1 | h} {c[0]}\n")
         runs = []
         for i, spec in enumerate(scens):
             scen, tty, kind = (spec.split(":") + ["", ""])[:3]
             out = f"{work}/hit{i}.raw"
-            env = dict(os.environ, BESM6=simulator(), COVER_TAB=f"{work}/table", COVER_OUT=out,
+            env = dict(os.environ, **({"COVER_FULL": "1"} if long else {}), BESM6=simulator(), COVER_TAB=f"{work}/table", COVER_OUT=out,
                        TTY=tty, TYPE=kind)
             if os.path.basename(scen) == "bob3.scr" and env.get("ARCH"):
                 env["ARCH"] += "-srok"      # как в tools/prikcheck.sh
@@ -91,7 +93,7 @@ def main():
             if run.wait():
                 sys.exit(f"cover: {spec}: код {run.returncode}")
             for a, h in map(str.split, open(out)):
-                off = (int(a, 8) - base - shift) & 0o1777
+                off = (int(a, 8) - base - shift) & mask
                 hit.add((base + off, int(h)))
         open(save, "w").write("".join(f"{a:05o} {h}\n" for a, h in sorted(hit)))
     hit = {(int(a, 8), int(h)) for a, h in (ln.split() for ln in open(save))}
