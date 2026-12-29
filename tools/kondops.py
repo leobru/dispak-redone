@@ -35,7 +35,7 @@ def half(h, lab):
     else:
         op, a = h >> 12 & 0o77, h & 0o7777 | (0o70000 if h >> 18 & 1 else 0)
         name = SHORT[op] if op < len(SHORT) else f"Э{op:o}"
-    return f"{name} {lab.get(a, oct(a)[2:])}" + (f"(М{r})" if r else "")
+    return f"{name} {lab.get(a, oct(a)[2:])}" + (f"(М{r:o})" if r else "")
 
 
 def main():
