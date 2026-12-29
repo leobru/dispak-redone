@@ -119,7 +119,7 @@ test_ ritmfuzz "tools/ritmfuzz.py tools/ritmcheck.py tools/serpcheck.py tools/ba
 test_ bac "tools/baccheck.py tools/mkarch.py sim/bac-out.ref" tools/baccheck.py
 test_ md29 "tools/md29check.py sim/md29deck.py sim/ritm29.scr sim/prik.sh sim/prik.ini" tools/md29check.py
 test_ vdi "tools/vdicheck.sh sim/run.sh sim/vdideck.py sim/vdi-out.ref" tools/vdicheck.sh
-for d in e64 e65 e72 ek el e57 bop ev av trub dop; do
+for d in e64 e65 e72 ek el e57 bop ev av trub dop sp; do
     test_ $d "tools/deckcheck.sh sim/run.sh sim/${d}deck.py sim/$d-out.ref" deck $d
 done
 test_ e60 "tools/deckcheck.sh sim/run.sh sim/e60deck.py sim/e60-out.ref" deck e60
