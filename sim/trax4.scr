@@ -1,0 +1,17 @@
+# Трасса архива при работе со вторичным томом (как sim/gid2.scr).
+СМЕ 1
+ДАТ 1912
+ВРЕ 1200
+@simh detach md02
+@simh detach md04
+@simh ! cp $ARCH/2055.bin .
+@step 100000000
+@simh attach -e md02 2055.bin
+@simh attach -n md04 2056.bin
+@step 100000000
+@job gid_adm.job 100000000
+@job gid_back.job 700000000
+@job gid_adm.job 100000000
+@job gid_unt.job 60000000
+@onl
+@step 100000000

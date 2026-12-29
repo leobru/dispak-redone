@@ -133,6 +133,25 @@ def aging(src, out, days=3):
     save(os.path.join(out, "2054.bin"), w)
 
 
+TRACE = 0x2056                  # том трассы, сценарий делает его сам (attach -n)
+
+
+def trace(src, out):
+    """Копия готовых дисков с включенной трассой архива (ТРАХ, sim/trax.scr): в зоне 0 - признак у ЭВМ-3 (ЯЭВМ),
+    место записи (АДТРАХ: том, первая и последняя зоны) и условия (ИНТРАХ: все задачи, функции и тома)."""
+    os.makedirs(out, exist_ok=True)
+    shutil.copy(os.path.join(src, "2053.bin"), out)
+    w = load(os.path.join(src, "2054.bin"))
+    for dub in (0, 0o10):
+        z = (4 + dub) * ZONE + 8
+        w[z + 0o23] |= 1 << 40
+        w[z + 0o33] = 2 << 48 | TRACE << 32 | 1 << 16 | 0o30
+        for i in range(0o20):
+            w[z + 0o50 + i] = 2 << 48 | (0 if i == 1 else M48)    # слово 1 - задачи, у которых пишется все
+        checksum(w, 4 + dub)
+    save(os.path.join(out, "2054.bin"), w)
+
+
 def generate(out, dialog, log, options=(), timeout=30):
     """Сеанс «Сервиса архива» с дисками из out/disks; ложь - не уложился во время."""
     open(os.path.join(out, "archive.b6"), "w").write(DECK)
@@ -157,7 +176,12 @@ def main():
     ap.add_argument("--out", default="build/arch")
     ap.add_argument("--aging", metavar="КАТАЛОГ",
                     help="только сделать в нем копию --out с работающим сроком хранения")
+    ap.add_argument("--trace", metavar="КАТАЛОГ",
+                    help="только сделать в нем копию --out с включенной трассой архива")
     a = ap.parse_args()
+    if a.trace:
+        trace(a.out, a.trace)
+        return 0
     if a.aging:
         aging(a.out, a.aging)
         return 0

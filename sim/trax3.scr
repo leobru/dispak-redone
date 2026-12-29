@@ -1,0 +1,34 @@
+# Трасса архива: останов с терминала и новый запуск - ТРАХ продолжает прежнюю запись и переходит в
+# следующую зону (TTY=vidi, как sim/gidt.scr).
+СМЕ 1
+ДАТ 1912
+ВРЕ 1200
+@simh detach md02
+@step 60000000
+@simh attach -n md02 2056.bin
+@step 100000000
+@job ra_own.job 100000000
+@job gid_own.job 150000000
+@job gid_hold.job 60000000
+НЕТ АРХ
+@simh d 1 20000031
+@step 60000000
+@line
+@step 60000000
+ВЕНЕРА
+ОТЛАД
+СТОП
+@simh d 1 0
+@step 60000000
+@simh attach tty25 none
+@simh attach tty1 console
+@step 20000000
+ДАЙ АРХ
+ВРЕ 1259
+@step 200000000
+@job bob_a.job 200000000
+@job gid_adm.job 100000000
+@job gid_user.job 100000000
+@step 100000000
+@onl
+@step 100000000

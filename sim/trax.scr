@@ -1,0 +1,16 @@
+# Трасса архива (ТРАХ) со всеми условиями: диски - tools/mkarch.py --trace, том трассы 2056 на md02
+# делает SIMH. Запись трассы печатает tools/archtrax.py.
+СМЕ 1
+ДАТ 1912
+ВРЕ 1200
+@simh detach md02
+@step 60000000
+@simh attach -n md02 2056.bin
+@step 100000000
+@job ra_own.job 100000000
+@job ra_user.job 100000000
+@job gid_own.job 150000000
+@job bob_a.job 200000000
+@job ra_o3.job 80000000
+@onl
+@step 100000000

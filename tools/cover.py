@@ -84,7 +84,9 @@ def main():
                        TTY=tty, TYPE=kind)
             if os.path.basename(scen) == "bob3.scr" and env.get("ARCH"):
                 env["ARCH"] += "-srok"      # как в tools/prikcheck.sh
-            vt = {"gid2.scr": "-vt", "gid3.scr": "-vt1", "gid4.scr": "-vt2"}.get(os.path.basename(scen))
+            vt = {"gid2.scr": "-vt", "gid3.scr": "-vt1", "gid4.scr": "-vt2",
+                  "trax.scr": "-trax", "trax2.scr": "-trax",
+                  "trax3.scr": "-trax", "trax4.scr": "-trax-vt"}.get(os.path.basename(scen))
             if vt and env.get("ARCH"):
                 env["ARCH"] += vt
             if len(scens) > 1:

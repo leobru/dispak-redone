@@ -47,6 +47,8 @@
 #                             его останов и запуск (ГИДРА, sim/gidrdeck.py)
 #   sim/gid2.scr ... gid4.scr - вторичный том: выталкивание и возврат области, запуск после
 #                             обрыва; диски делает tools/archvt.py в build/arch-vt*
+#   sim/trax.scr ... trax4.scr - трасса архива (ТРАХ): условия включает tools/mkarch.py --trace,
+#                             сравниваются и сами записи (tools/archtrax.py)
 #   sim/smena.scr           - установка, съем и перестановка МЛ и МД на ходу
 #   sim/vmd.scr, vmg.scr, vmgoch.scr - ВМД и ВМГ, когда задача ждет
 #                             обмена с выключенным диском или лентой
@@ -62,17 +64,20 @@
 cd "$(dirname "$0")/.." || exit 1
 top=$PWD
 all=${ONLY:-prik prik2 upr upr2 upr3 consul consul2 tele teletype ttesc tele-as tele-vidi tele-consul \
-    tele-pult-e tele-as-e tele-tmgu tele-tmgu-e tele-tmgu-d tele-tmgu-r tele-as-r pz gru pe kz mars mars2 bob bob1 bob2 bob3 bob4 ra ra2 gid gidt gid2 gid3 gid4 bon per per2 per3 per4 pertele dn dn2 pusk pusk2 ep rasp rob prn prng prnes es smena janus svyaz bens vmd vmg vmgoch}
+    tele-pult-e tele-as-e tele-tmgu tele-tmgu-e tele-tmgu-d tele-tmgu-r tele-as-r pz gru pe kz mars mars2 bob bob1 bob2 bob3 bob4 ra ra2 gid gidt gid2 gid3 gid4 trax trax2 trax3 trax4 bon per per2 per3 per4 pertele dn dn2 pusk pusk2 ep rasp rob prn prng prnes es smena janus svyaz bens vmd vmg vmgoch}
 [ "$1" != --list ] || { echo $all; exit 0; }
 dir() { [ "$1" = prik ] && echo "$top/sim/run" || echo "$top/build/run-$1"; }
-case " $all " in *" per"*|*" dn"*|*" mars "*|*" bob"*|*" ra "*|*" ra2 "*|*" gid"*)
+case " $all " in *" per"*|*" dn"*|*" mars "*|*" bob"*|*" ra "*|*" ra2 "*|*" gid"*|*" trax"*)
     arch=$top/build/arch${IMAGE:+-image}
     mkdir -p build/tmp
     python3 tools/mkarch.py --image "${IMAGE:-build/2053.bin}" --out $arch > build/tmp/mkarch.log || {
         cat build/tmp/mkarch.log; echo "### PRIK FAILED (ARCH)"; exit 1; }
     python3 tools/mkarch.py --out $arch --aging $arch-srok || exit 1
     tools/taffull.py $arch $arch-taf || exit 1
-    case " $all " in *" gid"[234]" "*) python3 tools/archvt.py $arch || { echo "### PRIK FAILED (ARCH-VT)"; exit 1; } ;; esac ;;
+    case " $all " in *" gid"[234]" "*|*" trax4 "*) python3 tools/archvt.py $arch || { echo "### PRIK FAILED (ARCH-VT)"; exit 1; } ;; esac
+    case " $all " in *" trax"*) python3 tools/mkarch.py --out $arch --trace $arch-trax || exit 1 ;; esac
+    case " $all " in *" trax4 "*)
+        python3 tools/mkarch.py --out $arch-vt --trace $arch-trax-vt && cp $arch-vt/2055.bin $arch-trax-vt/ || exit 1 ;; esac ;;
 esac
 rasp=$top/build/rasp${IMAGE:+-image}.bin
 case " $all " in *" rasp "*) python3 tools/mkrasp.py "${IMAGE:-build/2053.bin}" $rasp || { echo "### PRIK FAILED (RASP)"; exit 1; } ;; esac
@@ -91,12 +96,12 @@ for s in $all; do
     i=$((i + 1))
     rm -f $(dir $s)/failed
     IMAGE=$image; [ $s != rasp ] || IMAGE=$rasp; [ $s != rob ] || IMAGE=$es; [ $s != prnes ] || IMAGE=$es2; [ $s != bens ] || IMAGE=$bens
-    ARCH=; case $s in per*|dn*|mars|bob*|ra|ra2|gid*) ARCH=$arch ;; esac
+    ARCH=; case $s in per*|dn*|mars|bob*|ra|ra2|gid*) ARCH=$arch ;; trax4) ARCH=$arch-trax-vt ;; trax*) ARCH=$arch-trax ;; esac
     [ $s != bob3 ] || ARCH=$arch-srok; [ $s != bob4 ] || ARCH=$arch-taf
     case $s in gid2) ARCH=$arch-vt ;; gid[34]) ARCH=$arch-vt$((${s#gid} - 2)) ;; esac
     tty=; scr=$s; type=
     case $s in *-e) type=Э ;; *-d) type=D ;; *-r) type=Р ;; esac
-    case $s in tele-*) tty=${s#tele-}; tty=${tty%-?}; scr=tele ;; teletype|ttesc) tty=tt ;; janus|svyaz) tty=as ;; gidt) tty=vidi ;; esac
+    case $s in tele-*) tty=${s#tele-}; tty=${tty%-?}; scr=tele ;; teletype|ttesc) tty=tt ;; janus|svyaz) tty=as ;; gidt|trax3) tty=vidi ;; esac
     [ "$tty" != pult ] || tty=
     # SIMH под нагрузкой не всегда может измерить часы хоста и не стартует - тогда еще раз
     {
@@ -130,6 +135,9 @@ for s in $all; do
     case $s in prik*|dn*|es|pe|gru|mars*|janus|svyaz|prng|vm*) sed -i 's/ M=[0-9]*$/ M=*/' $d/prik.norm ;; per*) sed -i 's/ M=[0-9]*$/ M=*/' $d/prik.norm; tools/regions.py $arch/2054.bin $d/2054.bin > $d/regions.txt ;; esac
     # в выдаче состояния архива - адреса программ, отдельно и в конце слова
     [ $s != gidt ] || sed -i -E 's/\b(05[0-7]{9})?7[0-7]{4}\b/\17****/g' $d/output.norm
+    case $s in trax*) sed -i 's/ M=[0-9]*$/ M=*/' $d/prik.norm; tools/archtrax.py $d/2056.bin > $d/trace.txt ;; esac
+    # в распечатке архива - адреса внутри ТРАХа: отдельно, в конце слова и в команде врезки (ПБ)
+    case $s in trax*) sed -i -E 's/\b(16000072000|030)?6[67][0-7]{3}(02200000)?\b/\16****\2/g' $d/output.norm ;; esac
     case $s in bob*|ra|ra2|gid*)
         sed -i 's/ M=[0-9]*$/ M=*/' $d/prik.norm
         a=$arch; [ $s != bob3 ] || a=$arch-srok
@@ -139,10 +147,10 @@ for s in $all; do
     if [ "$1" = --save ]; then
         cp $d/prik.norm sim/$s.ref; cp $d/output.norm sim/$s-out.ref
         [ "${s#consul}" != "$s" ] && cp $d/conslog.txt sim/$s-log.ref
-        case $s in per*|bob*|ra|ra2|gid*) cp $d/regions.txt sim/$s-reg.ref ;; esac
+        case $s in per*|bob*|ra|ra2|gid*) cp $d/regions.txt sim/$s-reg.ref ;; trax*) cp $d/trace.txt sim/$s-tr.ref ;; esac
         continue
     fi
-    case $s in per*|bob*|ra|ra2|gid*) diff sim/$s-reg.ref $d/regions.txt || ok=0 ;; esac
+    case $s in per*|bob*|ra|ra2|gid*) diff sim/$s-reg.ref $d/regions.txt || ok=0 ;; trax*) diff sim/$s-tr.ref $d/trace.txt || ok=0 ;; esac
     diff sim/$s.ref $d/prik.norm || ok=0
     [ "${s#consul}" = "$s" ] || diff sim/$s-log.ref $d/conslog.txt || ok=0
     diff sim/$s-out.ref $d/output.norm > /dev/null || {
