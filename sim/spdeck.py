@@ -6,6 +6,8 @@
 sp1a ... - СП 001 (прокрутка). Участок исполняется дважды: прокруткой и прямо; после каждого раза печатается
 состояние: СМ, М1-М17, РМР, РЖ (18 слов). Две печати состояния должны совпадать, кроме случаев, указанных в
 errors.md.
+sp25a ... - СП 025 и 033 (виртуальная память): массивы пишутся по виртуальным адресам и читаются обратно. Слово по
+адресу В - НОМЕР ЗАПИСИ*2**24 + В; печатается число несовпавших слов каждого чтения, должны быть нули.
 sp15a ... - СП 015 и 016 (отладка, СПО): отладочная программа из текста TEXT транслируется и исполняется при
 остановах в задаче P. Слова P - с 1001, данные X, Y, Z - см. SPO.
 Регистры в мадлене десятичные: 13 - М15 (место для СП), 14 - М16, 15 - М17 (стек).
@@ -258,6 +260,108 @@ def spo(name, text):
     return Spo(name.upper(), text)
 
 
+class Vm(Ev):
+    """Виртуальная память: лист-буфер 20, массивы в листах 21-23, том 2063 на НУ 30
+    (вместо тома монитора), секторы - на МБ 10 и 20."""
+    BUF, ARR = 0o20, 0o42000
+    NEW, READ = 1 << 46, 1 << 47        # разряды 47 (не читать заранее) и 48 (чтение) слова ИНФ
+
+    def __init__(self, name):
+        super().__init__(name)
+        self.passport = "ЛИС 0-26^ТРА 64^"
+        self.area, self.log = "AR1", []
+        self.data += [" AR1:    ,BSS , 256", " AR2:    ,BSS , 256", " AR3:    ,BSS , 47", " INF:    ,BSS , 2", " EXP:    ,BSS , 1", " BAD:    ,BSS , 64", " ORD:    ,BSS , 1"]
+        self.one = self.lit(1)
+        self.code += ["      14 ,VTM , 30777B", "      14 ,*62 ,", f"         ,XTA , {self.lit(0o3077 << 36 | 0x2063)}", "         ,*50 , 131B",
+                      "         ,ATX , ORD"]
+        self.title("ДОЗАКАЗ")
+        self.show("ORD", 1)
+
+    def sp(self, number, words, keep=8):
+        for i, w in enumerate(words):
+            self.code += [f"         ,XTA , {self.lit(w)}", f"         ,ATX , INF+{i}"]
+        if number == 0o33:
+            self.code += [f"      14 ,VTM , {self.area}", "         ,ITA , 14", "         ,AOX , INF", "         ,ATX , INF"]
+        c = f"V{len(self.code)}"
+        place = "AR3" if number == 0o33 else self.area
+        self.code += [f"      13 ,VTM , {place}", f" {c}:   ,*66 , INF", f"       {keep} ,ATX , {number:o}B"]
+
+    def put(self, ver, v, n, arr=ARR, bits=0):
+        self.code += [f"       2 ,VTM , {arr:o}B", f"       3 ,VTM , {1 - n}", f"         ,XTA , {self.lit(ver << 24 | v)}", "      12 ,VJM , FILL"]
+        self.sp(0o25, (bits | self.BUF << 30 | n << 15 | arr, v))
+
+    def get(self, ver, v, n, arr=ARR):
+        self.code += [f"       2 ,VTM , {arr:o}B", f"       3 ,VTM , {1 - n}", f"         ,XTA , {self.lit(0o7070 << 36)}", "      12 ,VJM , FILL"]
+        self.sp(0o25, (self.READ | self.BUF << 30 | n << 15 | arr, v))
+        self.code += [f"       2 ,VTM , {arr:o}B", f"       3 ,VTM , {1 - n}", "       4 ,VTM ,", f"         ,XTA , {self.lit(ver << 24 | v)}",
+                      "         ,ATX , EXP", "      12 ,VJM , CHK", f"         ,ATX , BAD+{len(self.log)}"]
+        self.log.append((ver, v, n))
+
+    def card(self, zone, read):
+        """СП 033: прочесть (read) или записать карту в зону zone."""
+        self.sp(0o33, (read << 47 | self.BUF << 30 | zone << 15,), keep=0)
+
+    def job(self):
+        self.title("НЕ СОВПАЛО СЛОВ")
+        self.show("BAD", len(self.log))
+        self.code += ["         ,*74 ,",
+                      " FILL: 2 ,ATX ,", f"         ,ARX , {self.one}", "       2 ,UTM , 1", "       3 ,VLM , FILL", "      12 ,UJ ,",
+                      " CHK:    ,XTA , EXP", "       2 ,AEX ,", "         ,UZA , CHK1", "       4 ,UTM , 1", " CHK1:   ,XTA , EXP",
+                      f"         ,ARX , {self.one}", "         ,ATX , EXP", "       2 ,UTM , 1", "       3 ,VLM , CHK", "         ,ITA , 4", "      12 ,UJ ,"]
+        return super().job()
+
+
+def sectors():
+    d = Vm("SP25A")
+    d.put(1, 5, 0o12)
+    d.put(1, 0o370, 0o20)                       # через границу сектора
+    d.put(2, 0o1000, 0o2000)                    # прямой обмен
+    d.put(3, 0o4001, 0o1500, 0o42003)
+    d.put(4, 0o77700, 0o1001, 0o42001)          # через границу барабанов 10 и 20
+    for v, n, ver in ((5, 0o12, 1), (0o370, 0o20, 1), (0o1000, 0o2000, 2), (0o4001, 0o1500, 3), (0o77700, 0o1001, 4)):
+        d.get(ver, v, n)
+        d.get(ver, v, n, 0o42017)
+    d.put(5, 0o1410, 0o20)                      # внутри прежде записанного напрямую
+    d.get(2, 0o1000, 0o410)
+    d.get(5, 0o1410, 0o20)
+    d.get(2, 0o1430, 0o1350)
+    d.put(6, 0o2000, 0o100, bits=d.NEW)         # остаток сектора не сохраняется
+    d.get(6, 0o2000, 0o100)
+    return d
+
+
+def zones():
+    d = Vm("SP25B")
+    d.put(1, 0o200000, 0o3000)
+    d.put(1, 0o203000, 0o3000)
+    d.put(2, 0o206123, 0o1000)
+    d.put(3, 0o177301, 0o1000, 0o42001)         # из секторной области в зонную
+    d.put(4, 0o210000, 0o30, bits=d.NEW)
+    d.put(7, 0o234400, 0o100)                   # в зону, где потом карта
+    data = ((1, 0o200301, 0o5476), (2, 0o206123, 0o1000), (3, 0o200000, 0o301), (4, 0o210000, 0o30))
+    d.get(3, 0o177301, 0o1000)
+    for x in data:
+        d.get(*x)
+    d.card(0o107, 0)                            # закрыть
+    d.area = "AR2"                              # второй экземпляр СП 025: карта - с диска
+    d.card(0o107, 1)
+    for x in data:
+        d.get(*x)
+    d.put(5, 0o200100, 0o30)
+    d.get(5, 0o200100, 0o30)
+    d.get(7, 0o234400, 0o100)
+    return d
+
+
+def ghost():
+    """Номер зоны остается в СЕКН: сектор с тем же номером "найден" в буфере (errors.md)."""
+    d = Vm("SP25C")
+    d.put(1, 0o40000, 0o100)
+    d.put(2, 0o200000, 0o2000)
+    d.get(1, 0o40000, 0o100)
+    return d
+
+
 def minus():
     """МОДА с отрицательным адресом: цель перехода больше 77777 до отбрасывания лишнего разряда."""
     def make(what, body):
@@ -271,5 +375,6 @@ def minus():
 if __name__ == "__main__":
     # sp1e, sp1f - minus(): прокрутка проходит мимо конечной команды (errors.md), в эталон не входят
     for name, d in {"sp1a": plain(), "sp1b": jumps(), "sp1c": mods(), "sp1d": extra(),
+                    "sp25a": sectors(), "sp25b": zones(), "sp25c": ghost(),
                     **{n: spo(n, t) for n, t in SPO.items()}}.items():
         open(f"{sys.argv[1]}/{name}.job", "w", encoding="utf-8").write(d.job())
