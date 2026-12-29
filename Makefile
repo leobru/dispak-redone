@@ -6,7 +6,7 @@ MODS = disp70 vzu term kachka kit diski mott gnus khlam pechat \
 	tupr bop2 stat2s termas plbesm ek2 ek3 ek4 osa osaner \
 	gp1 gp4 vektor vydins siprog io gen arfa ra komar gidra \
 	nereza arkhin perekh obraz trakh \
-	serp serp2 serp3 serp4 serp5 bac \
+	serp serp2 serp3 serp4 serp5 ritm bac \
 	sbor80 nakopl nakzad vydach1 \
         ekst ekvvod bop janus prik1 prik2 prik3 proces puskach \
         kanal ekgdr nombob pchkz esuvvk bop1 dudka doprez \
