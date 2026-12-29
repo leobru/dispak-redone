@@ -114,6 +114,7 @@ test_ zad "tools/vydcheck.sh sim/vyddeck.py sim/nakdeck.py sim/zaddeck.py sim/za
 test_ gen "tools/gencheck.py tools/mkarch.py sim/gen-out.ref" tools/gencheck.py
 # Редактор СЕРПа (БАЦ) под dispak.
 test_ serp "tools/serpcheck.py tools/baccheck.py tools/mkarch.py tools/fixdate.c sim/serp-out.ref" tools/serpcheck.py
+test_ ritm "tools/ritmcheck.py tools/serpcheck.py tools/baccheck.py tools/mkarch.py tools/fixdate.c sim/ritm-out.ref" tools/ritmcheck.py
 test_ bac "tools/baccheck.py tools/mkarch.py sim/bac-out.ref" tools/baccheck.py
 test_ vdi "tools/vdicheck.sh sim/run.sh sim/vdideck.py sim/vdi-out.ref" tools/vdicheck.sh
 for d in e64 e65 e72 ek el e57 bop ev av trub dop; do
