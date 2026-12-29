@@ -112,7 +112,7 @@ EEВ1А3
          ,ATI , 7
       13 ,VTM , 2222B
          ,XTA , D025
-         ,ASN , 64+48
+         ,AEX ,
          ,XTA , D026
          ,*65 , 77777B
          ,ATX , RES
@@ -194,7 +194,7 @@ EEВ1А3
          ,ATI , 7
       13 ,VTM , 4444B
          ,XTA , D043
-         ,ASN , 64+48
+         ,AEX ,
          ,XTA , D026
          ,*65 , 77777B
          ,ATX , RES
@@ -238,7 +238,7 @@ EEВ1А3
          ,ATI , 7
       13 ,VTM , 0B
          ,XTA , D051
-         ,ASN , 64+48
+         ,AEX ,
          ,XTA , D052
          ,*65 , 77777B
          ,ATX , RES
@@ -282,7 +282,7 @@ EEВ1А3
          ,ATI , 7
       13 ,VTM , 6666B
          ,XTA , D060
-         ,ASN , 64+48
+         ,AEX ,
          ,XTA , D026
          ,*65 , 77777B
          ,ATX , RES
@@ -368,7 +368,7 @@ EEВ1А3
          ,ATI , 7
       13 ,VTM , 0B
          ,XTA , D076
-         ,ASN , 64+48
+         ,AEX ,
          ,XTA , D026
          ,*65 , 77777B
          ,ATX , RES

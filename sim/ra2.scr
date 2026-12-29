@@ -1,0 +1,14 @@
+# Пароли чужой области и две задачи, захватывающие одну область (РА): задачи - sim/radeck.py.
+СМЕ 1
+ДАТ 1912
+ВРЕ 1200
+@step 100000000
+@job ra_own.job 80000000
+@job ra_user.job 200000000
+@job ra_o5.job 80000000
+@job ra_o6.job 80000000
+@job ra_o7.job 80000000
+@job ra_hold.job 30000000
+@job ra_wait.job 600000000
+@onl
+@step 100000000

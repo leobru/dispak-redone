@@ -1,0 +1,14 @@
+# Запросы к архиву через Э63 и Э50 над областями (РА): задачи - sim/radeck.py. Том архива -
+# tools/mkarch.py.
+СМЕ 1
+ДАТ 1912
+ВРЕ 1200
+@step 100000000
+@job ra_main.job 400000000
+@job ra_o1.job 80000000
+@job ra_o2.job 80000000
+@job ra_o3.job 80000000
+@job ra_o4.job 80000000
+@job ra_o8.job 80000000
+@onl
+@step 100000000

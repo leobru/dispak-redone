@@ -41,6 +41,8 @@
 #                             архивом (bob3 - build/arch-srok, со сроком хранения; bob4 -
 #                             build/arch-taf, tools/taffull.py, с тесной ТАФ); сравниваются
 #                             и области, и каталоги архива (tools/regions.py, -k)
+#   sim/ra.scr, ra2.scr     - Э63 (запросы к архиву) и Э50 над областями: пароли, дозаказ, сдвиги,
+#                             захват двумя задачами (РА, sim/radeck.py); сравнивается то же
 #   sim/smena.scr           - установка, съем и перестановка МЛ и МД на ходу
 #   sim/vmd.scr, vmg.scr, vmgoch.scr - ВМД и ВМГ, когда задача ждет
 #                             обмена с выключенным диском или лентой
@@ -56,10 +58,10 @@
 cd "$(dirname "$0")/.." || exit 1
 top=$PWD
 all=${ONLY:-prik prik2 upr upr2 upr3 consul consul2 tele teletype ttesc tele-as tele-vidi tele-consul \
-    tele-pult-e tele-as-e tele-tmgu tele-tmgu-e tele-tmgu-d tele-tmgu-r tele-as-r pz gru pe kz mars mars2 bob bob1 bob2 bob3 bob4 bon per per2 per3 per4 pertele dn dn2 pusk pusk2 ep rasp rob prn prng prnes es smena janus svyaz bens vmd vmg vmgoch}
+    tele-pult-e tele-as-e tele-tmgu tele-tmgu-e tele-tmgu-d tele-tmgu-r tele-as-r pz gru pe kz mars mars2 bob bob1 bob2 bob3 bob4 ra ra2 bon per per2 per3 per4 pertele dn dn2 pusk pusk2 ep rasp rob prn prng prnes es smena janus svyaz bens vmd vmg vmgoch}
 [ "$1" != --list ] || { echo $all; exit 0; }
 dir() { [ "$1" = prik ] && echo "$top/sim/run" || echo "$top/build/run-$1"; }
-case " $all " in *" per"*|*" dn"*|*" mars "*|*" bob"*)
+case " $all " in *" per"*|*" dn"*|*" mars "*|*" bob"*|*" ra "*|*" ra2 "*)
     arch=$top/build/arch${IMAGE:+-image}
     mkdir -p build/tmp
     python3 tools/mkarch.py --image "${IMAGE:-build/2053.bin}" --out $arch > build/tmp/mkarch.log || {
@@ -84,7 +86,7 @@ for s in $all; do
     i=$((i + 1))
     rm -f $(dir $s)/failed
     IMAGE=$image; [ $s != rasp ] || IMAGE=$rasp; [ $s != rob ] || IMAGE=$es; [ $s != prnes ] || IMAGE=$es2; [ $s != bens ] || IMAGE=$bens
-    ARCH=; case $s in per*|dn*|mars|bob*) ARCH=$arch ;; esac
+    ARCH=; case $s in per*|dn*|mars|bob*|ra|ra2) ARCH=$arch ;; esac
     [ $s != bob3 ] || ARCH=$arch-srok; [ $s != bob4 ] || ARCH=$arch-taf
     tty=; scr=$s; type=
     case $s in *-e) type=Э ;; *-d) type=D ;; *-r) type=Р ;; esac
@@ -120,7 +122,7 @@ for s in $all; do
     [ $s != pe ] || sed -i "s/ 0000$(printf %04o $((0$(awk '$3=="ПЕЭ50"{print $1}' build/tab/disp70.tab) + 5)))00053402 / 0000<Э50>00053402 /" $d/output.norm
     # M= в сообщениях КЗ и ОЗ зависит от того, что успел напечатать АЦПУ
     case $s in prik*|dn*|es|pe|gru|mars*|janus|svyaz|prng|vm*) sed -i 's/ M=[0-9]*$/ M=*/' $d/prik.norm ;; per*) sed -i 's/ M=[0-9]*$/ M=*/' $d/prik.norm; tools/regions.py $arch/2054.bin $d/2054.bin > $d/regions.txt ;; esac
-    case $s in bob*)
+    case $s in bob*|ra|ra2)
         sed -i 's/ M=[0-9]*$/ M=*/' $d/prik.norm
         a=$arch; [ $s != bob3 ] || a=$arch-srok
         { tools/regions.py $a/2054.bin $d/2054.bin; tools/regions.py -k $a/2054.bin $d/2054.bin; } > $d/regions.txt ;;
@@ -128,10 +130,10 @@ for s in $all; do
     if [ "$1" = --save ]; then
         cp $d/prik.norm sim/$s.ref; cp $d/output.norm sim/$s-out.ref
         [ "${s#consul}" != "$s" ] && cp $d/conslog.txt sim/$s-log.ref
-        case $s in per*|bob*) cp $d/regions.txt sim/$s-reg.ref ;; esac
+        case $s in per*|bob*|ra|ra2) cp $d/regions.txt sim/$s-reg.ref ;; esac
         continue
     fi
-    case $s in per*|bob*) diff sim/$s-reg.ref $d/regions.txt || ok=0 ;; esac
+    case $s in per*|bob*|ra|ra2) diff sim/$s-reg.ref $d/regions.txt || ok=0 ;; esac
     diff sim/$s.ref $d/prik.norm || ok=0
     [ "${s#consul}" = "$s" ] || diff sim/$s-log.ref $d/conslog.txt || ok=0
     diff sim/$s-out.ref $d/output.norm > /dev/null || {

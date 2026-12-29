@@ -41,6 +41,7 @@ MAP = {  # модуль: тесты; job (загрузка и задача) ид
     "proces": ["ev", "p-pe", "p-pz"],
     "kz": ["p-kz", "p-pe", "p-pz"], "kz1": ["p-kz", "p-pe", "p-pz", "p-mars*"],
     "perekh": ["p-per*"],
+    "ra": ["p-ra", "p-ra2", "p-bob*", "p-per*", "p-dn*", "p-mars*"],
     "arkhin": ["p-bob*", "p-per*", "p-dn*", "p-mars"],
     # разбор паспорта: стенд и задачи с необычными разделами
     "v3v4": ["pass", "bop", "p-pz", "p-pe", "p-kz", "p-per*", "p-tele", "rezarkh"],
