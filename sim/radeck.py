@@ -13,7 +13,7 @@ ra_user - чужая задача подтверждает эти пароли �
 import sys
 
 from bobdeck import Bob, new
-from e64deck import text, words
+from e64deck import GOST, text, words
 
 sys.path.insert(0, f"{sys.path[0]}/../tools")
 from regions import UPP  # noqa: E402
@@ -31,6 +31,7 @@ def scale(*nus):
 
 class Ra(Bob):
     def f(self, fn, nu=0, name=None, bits=0, old=0, new=0, rmr=0, what=""):
+        """rmr - число или имя буфера (его адрес)."""
         inf = [fn << 42 | nu << 36 | old << 24 | new << 12 | bits]
         if name == "ИДЕНТ":
             inf.append(0)
@@ -42,10 +43,10 @@ class Ra(Bob):
             lab = self.label(inf)
             self.code += ["         ,XTA , IDENT", f"         ,ATX , {lab}+1"]
             inf = None
-        self.title(title)
+        self.title("".join(c if c in GOST else "." for c in title))
         key, = words(text("КЛЮЧАР"))
-        self.code += [f"         ,XTA , {self.lit(rmr)}", "         ,AEX ,", f"         ,XTA , {self.lit(key)}",
-                      f"         ,*63 , {lab if inf is None else self.label(inf)}"]
+        self.code += ([f"      14 ,VTM , {rmr}", "         ,ITA , 14"] if isinstance(rmr, str) else [f"         ,XTA , {self.lit(rmr)}"])
+        self.code += ["         ,AEX ,", f"         ,XTA , {self.lit(key)}", f"         ,*63 , {lab if inf is None else self.label(inf)}"]
         self.answer()
 
     def answer(self):

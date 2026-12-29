@@ -1,0 +1,17 @@
+# Запросы к архиву, которые исполняет ГИДРА: права, список допущенных, сведения, имя, тома - задачи
+# sim/gidrdeck.py.
+СМЕ 1
+ДАТ 1912
+ВРЕ 1200
+@step 100000000
+@job gid_own.job 300000000
+@job gid_user.job 100000000
+@job gid_adm.job 150000000
+@job gid_o1.job 60000000
+@job gid_o2.job 60000000
+@job gid_o3.job 60000000
+@job gid_o4.job 60000000
+@job gid_o5.job 60000000
+@job gid_o6.job 60000000
+@onl
+@step 150000000
