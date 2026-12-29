@@ -1,0 +1,26 @@
+ШИФР 419997 ЗС5^
+ЛЕНТ 41(МАЛАЯ)42(ПЕЧАТЬ)^
+EEВ1А3
+*NAME BOBHOLD
+*NO LIST
+*NO LOAD
+*ASSEM
+ PROGRAM: ,NAME,
+         ,*70 , D001
+      14 ,VTM , 30000B
+      14 ,XTA ,
+         ,ATX , RES+0
+         ,*64 , D002
+         ,XTA , D003
+         ,*50 , 7700B
+         ,*74 ,
+ RES:    ,BSS , 8
+ D001:   ,LOG , 0010140000410000
+ D002:    ,   , RES
+          ,   , RES+0
+         ,LOG , 1000002040240003
+ D003:   ,LOG , 0000000000000310
+         ,END ,
+*EXECUTE
+*END FILE
+ЕКОНЕЦ

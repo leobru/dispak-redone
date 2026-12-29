@@ -92,7 +92,7 @@ only= tests=
 for s in $(tools/prikcheck.sh --list); do
     scr=${s%%-*}
     # перехват вывода - еще и том архива
-    case $s in rob|prnes) more="sim/esprn.py sim/setup.sh" ;; per*|dn*|mars|bob*) more="tools/mkarch.py tools/regions.py sim/setup.sh sim/arch.scr" ;; *) more= ;; esac
+    case $s in rob|prnes) more="sim/esprn.py sim/setup.sh" ;; per*|dn*|mars|bob*) more="tools/mkarch.py tools/taffull.py tools/regions.py sim/setup.sh sim/arch.scr" ;; *) more= ;; esac
     need p-$s sim/prik.sh $more sim/$scr.scr "sim/$s.ref" "sim/$s-*.ref" && only="$only $s" tests="$tests p-$s"
 done
 [ -z "$only" ] || [ -n "$list" ] || ONLY=$only run prik "$tests" tools/prikcheck.sh

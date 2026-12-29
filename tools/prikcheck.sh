@@ -36,9 +36,10 @@
 #   sim/dn.scr, dn2.scr     - упрятывание и восстановление, контрольная точка (ДНЕПР,
 #                             sim/dndeck.py) с тем же архивом
 #   sim/mars.scr            - задача-МАРС и ее клиент (sim/marsdeck.py) с тем же архивом
-#   sim/bob.scr, bob1.scr ... bob3.scr - области по логическим номерам, индивидуальная область,
+#   sim/bob.scr, bob1.scr ... bob4.scr - области по логическим номерам, индивидуальная область,
 #                             передача подчиненной, смена даты (АРХИН, sim/bobdeck.py) с тем же
-#                             архивом (bob3 - build/arch-srok, со сроком хранения); сравниваются
+#                             архивом (bob3 - build/arch-srok, со сроком хранения; bob4 -
+#                             build/arch-taf, tools/taffull.py, с тесной ТАФ); сравниваются
 #                             и области, и каталоги архива (tools/regions.py, -k)
 #   sim/smena.scr           - установка, съем и перестановка МЛ и МД на ходу
 #   sim/vmd.scr, vmg.scr, vmgoch.scr - ВМД и ВМГ, когда задача ждет
@@ -55,7 +56,7 @@
 cd "$(dirname "$0")/.." || exit 1
 top=$PWD
 all=${ONLY:-prik prik2 upr upr2 upr3 consul consul2 tele teletype ttesc tele-as tele-vidi tele-consul \
-    tele-pult-e tele-as-e tele-tmgu tele-tmgu-e tele-tmgu-d tele-tmgu-r tele-as-r pz gru pe kz mars mars2 bob bob1 bob2 bob3 bon per per2 per3 per4 pertele dn dn2 pusk pusk2 ep rasp rob prn prng prnes es smena janus svyaz bens vmd vmg vmgoch}
+    tele-pult-e tele-as-e tele-tmgu tele-tmgu-e tele-tmgu-d tele-tmgu-r tele-as-r pz gru pe kz mars mars2 bob bob1 bob2 bob3 bob4 bon per per2 per3 per4 pertele dn dn2 pusk pusk2 ep rasp rob prn prng prnes es smena janus svyaz bens vmd vmg vmgoch}
 [ "$1" != --list ] || { echo $all; exit 0; }
 dir() { [ "$1" = prik ] && echo "$top/sim/run" || echo "$top/build/run-$1"; }
 case " $all " in *" per"*|*" dn"*|*" mars "*|*" bob"*)
@@ -63,7 +64,8 @@ case " $all " in *" per"*|*" dn"*|*" mars "*|*" bob"*)
     mkdir -p build/tmp
     python3 tools/mkarch.py --image "${IMAGE:-build/2053.bin}" --out $arch > build/tmp/mkarch.log || {
         cat build/tmp/mkarch.log; echo "### PRIK FAILED (ARCH)"; exit 1; }
-    python3 tools/mkarch.py --out $arch --aging $arch-srok || exit 1 ;;
+    python3 tools/mkarch.py --out $arch --aging $arch-srok || exit 1
+    tools/taffull.py $arch $arch-taf || exit 1 ;;
 esac
 rasp=$top/build/rasp${IMAGE:+-image}.bin
 case " $all " in *" rasp "*) python3 tools/mkrasp.py "${IMAGE:-build/2053.bin}" $rasp || { echo "### PRIK FAILED (RASP)"; exit 1; } ;; esac
@@ -83,7 +85,7 @@ for s in $all; do
     rm -f $(dir $s)/failed
     IMAGE=$image; [ $s != rasp ] || IMAGE=$rasp; [ $s != rob ] || IMAGE=$es; [ $s != prnes ] || IMAGE=$es2; [ $s != bens ] || IMAGE=$bens
     ARCH=; case $s in per*|dn*|mars|bob*) ARCH=$arch ;; esac
-    [ $s != bob3 ] || ARCH=$arch-srok
+    [ $s != bob3 ] || ARCH=$arch-srok; [ $s != bob4 ] || ARCH=$arch-taf
     tty=; scr=$s; type=
     case $s in *-e) type=Э ;; *-d) type=D ;; *-r) type=Р ;; esac
     case $s in tele-*) tty=${s#tele-}; tty=${tty%-?}; scr=tele ;; teletype|ttesc) tty=tt ;; janus|svyaz) tty=as ;; esac
