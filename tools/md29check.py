@@ -59,10 +59,9 @@ def ritm(image):
 def ritm_check():
     d = f"{TOP}/build/run-ritm29"
     text = open(f"{d}/prik.txt", encoding="utf-8", errors="replace").read()
-    if "CДBИГE" not in text:
-        yield "РИТМ: на З 2101 123 нет ответа ОШ. В СДВИГЕ"
-    # на 29 Мбайт зона делится на 040 - ошибка РИТМа, не исправлена (errors.md): надо 0100, а не 2
-    for v, want in (("2101", [2]), ("2102", [0o123])):
+    if "CДBИГE" in text:
+        yield "РИТМ: на ЗАП отвечено ОШ. В СДВИГЕ"
+    for v, want in (("2101", [0o100, 0o123]), ("2102", [0o123])):
         disk = load(f"{d}/{v}.bin")
         have = [z for z in range(-PHYS, len(disk) // ZONE - PHYS) if any(zone(disk, z))]
         print(f"РИТМ: на {v} записаны зоны {[f'{z:o}' for z in have]}")

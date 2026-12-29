@@ -115,6 +115,7 @@ test_ gen "tools/gencheck.py tools/mkarch.py sim/gen-out.ref" tools/gencheck.py
 # Редактор СЕРПа (БАЦ) под dispak.
 test_ serp "tools/serpcheck.py tools/baccheck.py tools/mkarch.py tools/fixdate.c sim/serp-out.ref" tools/serpcheck.py
 test_ ritm "tools/ritmcheck.py tools/serpcheck.py tools/baccheck.py tools/mkarch.py tools/fixdate.c sim/ritm-out.ref" tools/ritmcheck.py
+test_ ritmfuzz "tools/ritmfuzz.py tools/ritmcheck.py tools/serpcheck.py tools/baccheck.py tools/mkarch.py tools/fixdate.c" tools/ritmfuzz.py
 test_ bac "tools/baccheck.py tools/mkarch.py sim/bac-out.ref" tools/baccheck.py
 test_ md29 "tools/md29check.py sim/md29deck.py sim/ritm29.scr sim/prik.sh sim/prik.ini" tools/md29check.py
 test_ vdi "tools/vdicheck.sh sim/run.sh sim/vdideck.py sim/vdi-out.ref" tools/vdicheck.sh
