@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Сборка программы "ИТОГ" (статистика по задачам) со своим СЧЕТом.
+"""Сборка программы "ИТОГ" (статистика по задачам) из объектных модулей ИТОГ, НАСТР и СЧЕТ.
 
-    tools/itoglink.py ВЫХОД.bin [ОБЪЕКТ.bin]
+    tools/itoglink.py ВЫХОД.bin
 
-Исходник есть только у СЧЕТа, поэтому в сборку ОС (rvs.src) он не входит. Объектный модуль берется с рабочего
-диска сборки (или из файла), остальное - с томов: готовые зоны ИТОГа и НАСТРа - 2153:407-411, их объектные
-модули, откуда известны метки и ссылки на СЧЕТ, - 2113:1272. ВЫХОД - шесть зон, как они идут в области.
-    tools/itoglink.py --check  - проверка самой компоновки: старый СЧЕТ (2113:1300) должен дать зоны 2153:407-414
+Модули берутся с рабочего диска сборки. ВЫХОД - шесть зон, как они идут в области: ИТОГ - лист 0, НАСТР - две зоны
+с 2000, СЧЕТ - три зоны на том же месте; сколько зон читать, записано в ИТОГе. Рядом, в ВЫХОД.bin.addr, - где в них
+слово ВЛЭВМ (ЭВМ, для которой программа настроена). В сборку ОС (rvs.src) программа не входит.
+    tools/itoglink.py --check  - проверка самого сборщика: старые модули (2113:1272, 1274, 1300) должны дать
+                                 готовую программу 2153:407-414 слово в слово
 """
 import os
 import subprocess
@@ -91,34 +92,34 @@ def put(mem, a, half):
     mem[i] = mem[i] & ~(0xffffff << sh) | half << sh
 
 
-def link(schet):
-    """Зоны 407-414: резидент со ссылками на этот СЧЕТ, НАСТР и СЧЕТ."""
-    itog = Module(dump(2113, 0o1272, 2))
-    image = dump(2153, 0o407, 3)
-    old = Module(dump(2113, 0o1300, 5)).entries
-    for a, (_, _, terms) in itog.half.items():
-        if any(k == "E" and itog.externs[x] in old for _, k, x in terms):
-            put(image, a, itog.value(a, schet.entries))
-    mem = [0] * (ORG + 3 * 1024)
-    assert schet.org == ORG and schet.len <= 3 * 1024, (schet.org, schet.len)
-    for a in schet.half:
-        put(mem, a, schet.value(a, itog.entries))
-    return image + mem[ORG:]
+PLACE = (("ИТОГ", 0, 1, 0o1272, 2), ("НАСТР", 1, 2, 0o1274, 4), ("СЧЕТ", 3, 3, 0o1300, 5))  # зона, зон, старый объект
+
+
+def link(mods):
+    """Шесть зон программы; ссылка ищется в том модуле, где есть такой вход."""
+    syms = {k: v for m in mods for k, v in m.entries.items()}
+    image = [0] * (6 * 1024)
+    for m, (nam, zone, n, _, _) in zip(mods, PLACE):
+        org = ORG if zone else 0
+        assert m.name == nam and m.org == max(org, 1), (m.name, m.org)
+        assert m.org + m.len <= org + n * 1024, f"{nam}: не помещается, {m.len:o}"
+        for a in m.half:
+            put(image, a + 2 * (zone * 1024 - org), m.value(a, syms))
+    return image
 
 
 def main():
     if sys.argv[1:] == ["--check"]:
-        new, ready = link(Module(dump(2113, 0o1300, 5))), dump(2153, 0o407, 6)
-        code = {a >> 1 for a in Module(dump(2113, 0o1300, 5)).half}
-        bad = [i for i, (x, y) in enumerate(zip(new, ready)) if x != y and (i < 3 * 1024 or i - 1024 in code)]
+        mods = [Module(dump(2113, z, n)) for *_, z, n in PLACE]
+        new, ready = link(mods), dump(2153, 0o407, 6)
+        code = {(a >> 1) + zone * 1024 - (ORG if zone else 0) for m, (_, zone, *_) in zip(mods, PLACE) for a in m.half}
+        bad = [i for i in sorted(code) if new[i] != ready[i]]
         print("### ITOG LINK", "OK" if not bad else "DIFFERS " + " ".join(f"{i:o}" for i in bad[:20]))
         return bool(bad)
-    if len(sys.argv) > 2:
-        obj = words(Path(sys.argv[2]).read_bytes())
-    else:
-        loc = next(x.split() for x in (ROOT / "build/modloc.txt").read_text().splitlines() if x.upper().startswith("СЧЕТ "))
-        obj = dump(2222, int(loc[1], 8), int(loc[2], 8))
-    Path(sys.argv[1]).write_bytes(b"".join(w.to_bytes(6, "big") for w in link(Module(obj))))
+    loc = {x[0].upper(): x[1:] for x in map(str.split, (ROOT / "build/modloc.txt").read_text().splitlines()) if len(x) > 2}
+    mods = [Module(dump(2222, int(loc[nam][0], 8), int(loc[nam][1], 8))) for nam, *_ in PLACE]
+    Path(sys.argv[1]).write_bytes(b"".join(w.to_bytes(6, "big") for w in link(mods)))
+    Path(sys.argv[1] + ".addr").write_text(f"{mods[1].entries['ВЛЭВМ']:o}\n")
 
 
 if __name__ == "__main__":

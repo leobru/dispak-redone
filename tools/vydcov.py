@@ -4,16 +4,19 @@
     tools/vydcov.py [ЛИСТИНГ]       по умолчанию build/lst/vydach1.lst
     tools/vydcov.py nak [ЛИСТИНГ]   НАКОПЛ после tools/vydcheck.sh nak
     tools/vydcov.py zad [ЛИСТИНГ]   НАКЗАД после tools/vydcheck.sh zad
-    tools/vydcov.py itog [ЛИСТИНГ]  СЧЕТ после tools/itogcheck.sh
+    tools/vydcov.py itog [ЛИСТИНГ]  СЧЕТ после tools/itogcheck.sh (общие с НАСТРом адреса засчитаны обоим)
+    tools/vydcov.py ито, нас        ИТОГ - после него же, НАСТР - после NOSCHET=1 tools/itogcheck.sh
 """
 import re
 import sys
 
 name, module, first = "vyd", "vydach1", "ВЫДУС"
-OTHER = {"nak": ("nakopl", "НАК "), "zad": ("nakzad", "ПОДГОТ"), "itog": ("schet", "НАЧНАК")}
+OTHER = {"nak": ("nakopl", "НАК "), "zad": ("nakzad", "ПОДГОТ"), "itog": ("schet", "НАЧНАК"),
+         "ито": ("itog", "ПБ"), "нас": ("nastr", "НАСТ")}
 if sys.argv[1:2] and sys.argv[1] in OTHER:
     name = sys.argv.pop(1)
     module, first = OTHER[name]
+    name = {"ито": "itog", "нас": "itog"}.get(name, name)
 cov = {}
 for ln in open(f"build/{name}/cov"):
     cov.setdefault(int(ln[:5], 8), set()).update(set(ln[7:9]) - {" ", "\n"})
