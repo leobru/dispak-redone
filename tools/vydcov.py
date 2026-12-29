@@ -4,12 +4,13 @@
     tools/vydcov.py [ЛИСТИНГ]       по умолчанию build/lst/vydach1.lst
     tools/vydcov.py nak [ЛИСТИНГ]   НАКОПЛ после tools/vydcheck.sh nak
     tools/vydcov.py zad [ЛИСТИНГ]   НАКЗАД после tools/vydcheck.sh zad
+    tools/vydcov.py itog [ЛИСТИНГ]  СЧЕТ после tools/itogcheck.sh
 """
 import re
 import sys
 
 name, module, first = "vyd", "vydach1", "ВЫДУС"
-OTHER = {"nak": ("nakopl", "НАК "), "zad": ("nakzad", "ПОДГОТ")}
+OTHER = {"nak": ("nakopl", "НАК "), "zad": ("nakzad", "ПОДГОТ"), "itog": ("schet", "НАЧНАК")}
 if sys.argv[1:2] and sys.argv[1] in OTHER:
     name = sys.argv.pop(1)
     module, first = OTHER[name]
