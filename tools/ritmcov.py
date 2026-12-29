@@ -8,7 +8,7 @@ import re
 import sys
 
 done = {}
-for f in glob.glob("build/ritm/*/cov"):
+for f in glob.glob("build/ritm/*/cov*"):
     for ln in open(f):
         done.setdefault(int(ln[:5], 8), set()).update(set(ln[7:9]) & set("LR"))
 label, total, missed, runs, last = "", 0, 0, {}, None
