@@ -80,6 +80,8 @@ def main():
             out = f"{work}/hit{i}.raw"
             env = dict(os.environ, BESM6=simulator(), COVER_TAB=f"{work}/table", COVER_OUT=out,
                        TTY=tty, TYPE=kind)
+            if os.path.basename(scen) == "bob3.scr" and env.get("ARCH"):
+                env["ARCH"] += "-srok"      # как в tools/prikcheck.sh
             if len(scens) > 1:
                 env["RUNDIR"] = f"{TOP}/build/run-cover-{mod}-{i}"
             runs.append((spec, out, subprocess.Popen([f"{TOP}/sim/prik.sh", os.path.abspath(scen)],

@@ -1,0 +1,16 @@
+# Области по логическим номерам (АРХИН: Э62, Э72; задачи - sim/bobdeck.py). Том архива -
+# tools/mkarch.py.
+СМЕ 1
+ДАТ 1912
+ВРЕ 1200
+@step 100000000
+@job bob_none.job 60000000
+@job bob_alien.job 60000000
+@job bob_a.job 200000000
+@job bob_two.job 150000000
+@job bob_o1.job 80000000
+@job bob_o2.job 80000000
+@job bob_o3.job 80000000
+@job bob_o4.job 80000000
+@onl
+@step 100000000

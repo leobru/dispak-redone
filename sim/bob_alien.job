@@ -1,0 +1,23 @@
+ШИФР 419998 ЗС5^
+ЛЕНТ 41(ТЕКСТ/419997-ЗП)^
+EEВ1А3
+*NAME BOBALIEN
+*NO LIST
+*NO LOAD
+*ASSEM
+ PROGRAM: ,NAME,
+         ,*70 , D001
+      14 ,VTM , 30000B
+      14 ,XTA ,
+         ,ATX , RES+0
+         ,*64 , D002
+         ,*74 ,
+ RES:    ,BSS , 8
+ D001:   ,LOG , 0010140000410002
+ D002:    ,   , RES
+          ,   , RES+0
+         ,LOG , 1000002040240003
+         ,END ,
+*EXECUTE
+*END FILE
+ЕКОНЕЦ

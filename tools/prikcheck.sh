@@ -36,6 +36,10 @@
 #   sim/dn.scr, dn2.scr     - упрятывание и восстановление, контрольная точка (ДНЕПР,
 #                             sim/dndeck.py) с тем же архивом
 #   sim/mars.scr            - задача-МАРС и ее клиент (sim/marsdeck.py) с тем же архивом
+#   sim/bob.scr, bob1.scr ... bob3.scr - области по логическим номерам, индивидуальная область,
+#                             передача подчиненной, смена даты (АРХИН, sim/bobdeck.py) с тем же
+#                             архивом (bob3 - build/arch-srok, со сроком хранения); сравниваются
+#                             и области, и каталоги архива (tools/regions.py, -k)
 #   sim/smena.scr           - установка, съем и перестановка МЛ и МД на ходу
 #   sim/vmd.scr, vmg.scr, vmgoch.scr - ВМД и ВМГ, когда задача ждет
 #                             обмена с выключенным диском или лентой
@@ -51,14 +55,15 @@
 cd "$(dirname "$0")/.." || exit 1
 top=$PWD
 all=${ONLY:-prik prik2 upr upr2 upr3 consul consul2 tele teletype ttesc tele-as tele-vidi tele-consul \
-    tele-pult-e tele-as-e tele-tmgu tele-tmgu-e tele-tmgu-d tele-tmgu-r tele-as-r pz gru pe kz mars mars2 bon per per2 per3 per4 pertele dn dn2 pusk pusk2 ep rasp rob prn prng prnes es smena janus svyaz bens vmd vmg vmgoch}
+    tele-pult-e tele-as-e tele-tmgu tele-tmgu-e tele-tmgu-d tele-tmgu-r tele-as-r pz gru pe kz mars mars2 bob bob1 bob2 bob3 bon per per2 per3 per4 pertele dn dn2 pusk pusk2 ep rasp rob prn prng prnes es smena janus svyaz bens vmd vmg vmgoch}
 [ "$1" != --list ] || { echo $all; exit 0; }
 dir() { [ "$1" = prik ] && echo "$top/sim/run" || echo "$top/build/run-$1"; }
-case " $all " in *" per"*|*" dn"*|*" mars "*)
+case " $all " in *" per"*|*" dn"*|*" mars "*|*" bob"*)
     arch=$top/build/arch${IMAGE:+-image}
     mkdir -p build/tmp
     python3 tools/mkarch.py --image "${IMAGE:-build/2053.bin}" --out $arch > build/tmp/mkarch.log || {
-        cat build/tmp/mkarch.log; echo "### PRIK FAILED (ARCH)"; exit 1; } ;;
+        cat build/tmp/mkarch.log; echo "### PRIK FAILED (ARCH)"; exit 1; }
+    python3 tools/mkarch.py --out $arch --aging $arch-srok || exit 1 ;;
 esac
 rasp=$top/build/rasp${IMAGE:+-image}.bin
 case " $all " in *" rasp "*) python3 tools/mkrasp.py "${IMAGE:-build/2053.bin}" $rasp || { echo "### PRIK FAILED (RASP)"; exit 1; } ;; esac
@@ -77,7 +82,8 @@ for s in $all; do
     i=$((i + 1))
     rm -f $(dir $s)/failed
     IMAGE=$image; [ $s != rasp ] || IMAGE=$rasp; [ $s != rob ] || IMAGE=$es; [ $s != prnes ] || IMAGE=$es2; [ $s != bens ] || IMAGE=$bens
-    ARCH=; case $s in per*|dn*|mars) ARCH=$arch ;; esac
+    ARCH=; case $s in per*|dn*|mars|bob*) ARCH=$arch ;; esac
+    [ $s != bob3 ] || ARCH=$arch-srok
     tty=; scr=$s; type=
     case $s in *-e) type=Э ;; *-d) type=D ;; *-r) type=Р ;; esac
     case $s in tele-*) tty=${s#tele-}; tty=${tty%-?}; scr=tele ;; teletype|ttesc) tty=tt ;; janus|svyaz) tty=as ;; esac
@@ -112,13 +118,18 @@ for s in $all; do
     [ $s != pe ] || sed -i "s/ 0000$(printf %04o $((0$(awk '$3=="ПЕЭ50"{print $1}' build/tab/disp70.tab) + 5)))00053402 / 0000<Э50>00053402 /" $d/output.norm
     # M= в сообщениях КЗ и ОЗ зависит от того, что успел напечатать АЦПУ
     case $s in prik*|dn*|es|pe|gru|mars*|janus|svyaz|prng|vm*) sed -i 's/ M=[0-9]*$/ M=*/' $d/prik.norm ;; per*) sed -i 's/ M=[0-9]*$/ M=*/' $d/prik.norm; tools/regions.py $arch/2054.bin $d/2054.bin > $d/regions.txt ;; esac
+    case $s in bob*)
+        sed -i 's/ M=[0-9]*$/ M=*/' $d/prik.norm
+        a=$arch; [ $s != bob3 ] || a=$arch-srok
+        { tools/regions.py $a/2054.bin $d/2054.bin; tools/regions.py -k $a/2054.bin $d/2054.bin; } > $d/regions.txt ;;
+    esac
     if [ "$1" = --save ]; then
         cp $d/prik.norm sim/$s.ref; cp $d/output.norm sim/$s-out.ref
         [ "${s#consul}" != "$s" ] && cp $d/conslog.txt sim/$s-log.ref
-        case $s in per*) cp $d/regions.txt sim/$s-reg.ref ;; esac
+        case $s in per*|bob*) cp $d/regions.txt sim/$s-reg.ref ;; esac
         continue
     fi
-    case $s in per*) diff sim/$s-reg.ref $d/regions.txt || ok=0 ;; esac
+    case $s in per*|bob*) diff sim/$s-reg.ref $d/regions.txt || ok=0 ;; esac
     diff sim/$s.ref $d/prik.norm || ok=0
     [ "${s#consul}" = "$s" ] || diff sim/$s-log.ref $d/conslog.txt || ok=0
     diff sim/$s-out.ref $d/output.norm > /dev/null || {

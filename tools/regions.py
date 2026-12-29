@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Что записано в области архива: зоны тома, изменившиеся за прогон.
 
-    tools/regions.py [-t] ТОМ_ДО ТОМ_ПОСЛЕ      напр. build/arch/2054.bin build/run-per/2054.bin
+    tools/regions.py [-t] [-k] ТОМ_ДО ТОМ_ПОСЛЕ      напр. build/arch/2054.bin build/run-per/2054.bin
 
-Каталоги архива (зоны до 050) не показываются. Слова печатаются восьмерично,
+Каталоги архива (зоны до 050) показываются только с -k: изменившиеся слова
+первых экземпляров (зона/слово, было, стало), без журнала; области тогда не
+показываются. Слова печатаются восьмерично,
 с -t - по одному и знаками УПП; даты, времена, сумматор в
 строке КОНЕЦ ЗАДАЧИ и имена областей по времени (АДДММЧЧММ) закрыты (*)
 и в тексте УПП, и в кодах АЦПУ (БАЦ А: код УПП + 1).
@@ -23,7 +25,26 @@ def load(name):
     return [x & M48 for x in struct.unpack(f"<{len(d) // 8}Q", d)]
 
 
+def catalogs(a, b):
+    runs = []       # зона, слово, шаг, число, было, стало: одинаковые изменения через равный шаг
+    for z in (4, 5, 6, 7, 0o10, 0o12, 0o13):
+        for i in range(8, ZONE):
+            old, new, w = a[z * ZONE + i], b[z * ZONE + i], i - 8
+            if old == new:
+                continue
+            r = runs[-1] if runs else None
+            if r and r[0] == z and r[4:] == [old, new] and (r[3] == 1 or w == r[1] + r[2] * r[3]):
+                r[2] = r[2] if r[3] > 1 else w - r[1]
+                r[3] += 1
+            else:
+                runs.append([z, w, 0, 1, old, new])
+    for z, w, step, n, old, new in runs:
+        print(f"{z:02o}/{w:04o} {old:016o} {new:016o}" + (f" и еще {n - 1} через {step}" if n > 1 else ""))
+
+
 def main():
+    if sys.argv[1] == "-k":
+        return catalogs(load(sys.argv[2]), load(sys.argv[3]))
     show = sys.argv[1] == "-t"
     if show:
         del sys.argv[1]

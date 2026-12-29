@@ -110,6 +110,29 @@ def blank(vol):
     return w
 
 
+def aging(src, out, days=3):
+    """Копия готовых дисков, где работает выталкивание по сроку хранения (проверяет РСМДАТ в АРХИНе,
+    sim/bob3.scr): срок - слово 5 зоны 0, у областей - вторичный том (Е19 в ХОЗ) и разные даты."""
+    os.makedirs(out, exist_ok=True)
+    shutil.copy(os.path.join(src, "2053.bin"), out)
+    w = load(os.path.join(src, "2054.bin"))
+    for dub in (0, 0o10):
+        z = (4 + dub) * ZONE + 8
+        w[z + 5] = w[z + 5] & ~0o77777777 | days
+        checksum(w, 4 + dub)
+        z = (5 + dub) * ZONE + 8                            # первая зона ГК
+        recs = [r for q in range(0o30, 1000, 0o50) for r in (z + q, z + q + 0o15, z + q + 0o32)
+                if r + 0o13 < z + 1024 and w[r + 3] & 0xFFFF]
+        dates = [(0o31451, 0), (0o31451, 0), (0o02070, 0), (0o14110, 0o31441), (0o61421, 0), (0o31351, 0o44410)]
+        for n, r in enumerate(recs):                        # последнее обращение и запись: ДД.ММ.Г
+            a, b = dates[n % len(dates)]
+            w[r + 2] |= 1 << 18
+            if n > 0:
+                w[r + 0o12] = w[r + 0o12] & 0xFFFF | a << 33 | b << 18 | (n == 4) << 15
+        checksum(w, 5 + dub)
+    save(os.path.join(out, "2054.bin"), w)
+
+
 def generate(out, dialog, log, options=(), timeout=30):
     """Сеанс «Сервиса архива» с дисками из out/disks; ложь - не уложился во время."""
     open(os.path.join(out, "archive.b6"), "w").write(DECK)
@@ -132,7 +155,12 @@ def main():
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--image", default="build/2053.bin")
     ap.add_argument("--out", default="build/arch")
+    ap.add_argument("--aging", metavar="КАТАЛОГ",
+                    help="только сделать в нем копию --out с работающим сроком хранения")
     a = ap.parse_args()
+    if a.aging:
+        aging(a.out, a.aging)
+        return 0
     vol = str(VOLUME)
     disks = os.path.join(a.out, "disks")
     os.makedirs(disks, exist_ok=True)
