@@ -10,7 +10,10 @@
 показываются. Слова печатаются восьмерично,
 с -t - по одному и знаками УПП; даты, времена, сумматор в
 строке КОНЕЦ ЗАДАЧИ и имена областей по времени (АДДММЧЧММ) закрыты (*)
-и в тексте УПП, и в кодах АЦПУ (БАЦ А: код УПП + 1).
+и в тексте УПП, и в кодах АЦПУ (БАЦ А: код УПП + 1). Если сумматор и РМР в
+кодах АЦПУ сжаты (повторы), длина их разная: они вырезаются, хвост зоны
+сдвигается на место, а слово 0 (длина текста) закрывается. После Э64
+(печать) это случайный остаток, он зависит от времени ответа архива.
 """
 import re
 import struct
@@ -56,6 +59,19 @@ def whole(b):
         print(f"{z:02o}/{w:04o} {x:016o}" + (f" x {n}" if n > 1 else ""))
 
 
+def cut(codes):
+    """Вырезать сжатые сумматор и РМР из строки КОНЕЦ ЗАДАЧИ в кодах АЦПУ."""
+    prn = "".join(UPP[c - 1] if 1 <= c < len(UPP) + 1 else "·" for c in codes)
+    m = re.search(r"КОНЕЦ·ЗАДАЧИ·([+-][^А]{1,60}?)··АП", prn)
+    if not m or re.fullmatch(r"[+-]\d{12}⏨.{4}[0-7]{16}", m[1]):
+        return codes, False
+    codes = codes[:m.start(1)] + codes[m.end(1):]
+    fill = max(re.finditer(rb"\0+", codes), key=lambda f: f.end() - f.start()).start()
+    tail = codes[fill - 24:fill].replace(b"\0", b"")        # конец текста - без нулей выравнивания по слову
+    pad = m.end(1) - m.start(1) + 24 - len(tail)
+    return codes[:fill - 24] + tail + bytes(pad) + codes[fill:], True
+
+
 def main():
     if sys.argv[1] == "-n":
         return whole(load(sys.argv[2]))
@@ -70,11 +86,13 @@ def main():
         if old == new:
             continue
         print(f"### зона {z:o}")
-        codes = b"".join(w.to_bytes(6, "big") for w in new)
+        codes, short = cut(b"".join(w.to_bytes(6, "big") for w in new))
+        new = [int.from_bytes(codes[i:i + 6], "big") for i in range(0, len(codes), 6)]
         text, prn = ("".join(UPP[c - k] if k <= c < len(UPP) + k else "·" for c in codes) for k in (0, 1))
         hide = [False] * len(text)
         for m in [m for t in (text, prn) for m in re.finditer(r"\d\d\.\d\d\.\d\d|А\d{6,8}|\d\d\.\d\d\*|[+-]\d{12}⏨.{4}[0-7]{16}", t)]:
             hide[m.start():m.end()] = [True] * (m.end() - m.start())
+        hide[:6] = [short or h for h in hide[:6]]
         out = ["*" * 16 if any(hide[i * 6:i * 6 + 6]) else format(w, "016o") for i, w in enumerate(new)]
         if show:
             shown = "".join("*" if h else c for h, c in zip(hide, text))
