@@ -8,13 +8,14 @@
     tools/vydcov.py ито, нас        ИТОГ - после него же, НАСТР - после NOSCHET=1 tools/itogcheck.sh
     tools/vydcov.py mes [ЛИСТИНГ]   МЕС86 после tools/mescheck.sh
     tools/vydcov.py bud [ЛИСТИНГ]   БЮДЖЕТ после tools/budcheck.sh
+    tools/vydcov.py met [ЛИСТИНГ]   МЕТКИ после tools/metcheck.sh
 """
 import re
 import sys
 
 name, module, first = "vyd", "vydach1", "ВЫДУС"
 OTHER = {"nak": ("nakopl", "НАК "), "zad": ("nakzad", "ПОДГОТ"), "itog": ("schet", "НАЧНАК"),
-         "ито": ("itog", "ПБ"), "нас": ("nastr", "НАСТ"), "mes": ("mes86", "ПБ"), "bud": ("budget", "СЛЦ ")}
+         "ито": ("itog", "ПБ"), "нас": ("nastr", "НАСТ"), "mes": ("mes86", "ПБ"), "bud": ("budget", "СЛЦ "), "met": ("metki", "НАЧАЛО РЖА")}
 if sys.argv[1:2] and sys.argv[1] in OTHER:
     name = sys.argv.pop(1)
     module, first = OTHER[name]
@@ -26,6 +27,8 @@ code, cur = False, 0
 for ln in open(sys.argv[1] if len(sys.argv) > 1 else f"build/lst/{module}.lst", encoding="utf-8"):
     m = re.match(r".{24,26}([0-7]{5}| {5}) ([0-7]{2}) ([0-7]{2,3}) +([0-7]{4,5}) ", ln)
     if not m:
+        if m := re.match(r".{24,26}([0-7]{5}) [0-7]{2} ", ln):  # слово начато дополнением до метки
+            cur = int(m[1], 8)
         continue
     cur, half = (int(m[1], 8), "L") if m[1].strip() else (cur, "R")
     code = code or first in ln
