@@ -7,13 +7,14 @@
     tools/vydcov.py itog [ЛИСТИНГ]  СЧЕТ после tools/itogcheck.sh (общие с НАСТРом адреса засчитаны обоим)
     tools/vydcov.py ито, нас        ИТОГ - после него же, НАСТР - после NOSCHET=1 tools/itogcheck.sh
     tools/vydcov.py mes [ЛИСТИНГ]   МЕС86 после tools/mescheck.sh
+    tools/vydcov.py bud [ЛИСТИНГ]   БЮДЖЕТ после tools/budcheck.sh
 """
 import re
 import sys
 
 name, module, first = "vyd", "vydach1", "ВЫДУС"
 OTHER = {"nak": ("nakopl", "НАК "), "zad": ("nakzad", "ПОДГОТ"), "itog": ("schet", "НАЧНАК"),
-         "ито": ("itog", "ПБ"), "нас": ("nastr", "НАСТ"), "mes": ("mes86", "ПБ")}
+         "ито": ("itog", "ПБ"), "нас": ("nastr", "НАСТ"), "mes": ("mes86", "ПБ"), "bud": ("budget", "СЛЦ ")}
 if sys.argv[1:2] and sys.argv[1] in OTHER:
     name = sys.argv.pop(1)
     module, first = OTHER[name]
