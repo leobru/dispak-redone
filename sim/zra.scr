@@ -3,7 +3,7 @@
 СМЕ 1
 ДАТ 1912
 ВРЕ 1200
-@simh attach -e md03 ../fmt/2153.bin
+@simh attach -e md03 ../zra-2153.bin
 @simh set mg40 capkb=100
 @simh attach -n mg40 blank.tap
 @step 60000000

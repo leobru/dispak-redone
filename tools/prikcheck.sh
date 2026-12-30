@@ -89,7 +89,7 @@ es2=$top/build/es2${IMAGE:+-image}.bin
 case " $all " in *" prnes "*) python3 sim/esprn.py "${IMAGE:-build/2053.bin}" $es2 01 || { echo "### PRIK FAILED (ES)"; exit 1; } ;; esac
 bens=$top/build/bens${IMAGE:+-image}.bin
 case " $all " in *" bens "*) python3 sim/rpg.py --bits 35,37 "${IMAGE:-build/2053.bin}" $bens || { echo "### PRIK FAILED (BENS)"; exit 1; } ;; esac
-case " $all " in *" zra "*) mkdir -p build/fmt; python3 sim/fmtdeck.py "${IMAGE:-build/2053.bin}" build/fmt/2153.bin || { echo "### PRIK FAILED (FMT)"; exit 1; } ;; esac
+case " $all " in *" zra "*) python3 sim/fmtdeck.py "${IMAGE:-build/2053.bin}" build/zra-2153.bin || { echo "### PRIK FAILED (FMT)"; exit 1; } ;; esac
 image=$IMAGE
 export TIMEOUT=${TIMEOUT:-600}
 limit=$((2 * ${JOBS:-$((($(nproc) + 1) / 2))}))
