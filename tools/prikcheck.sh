@@ -56,6 +56,8 @@
 #   sim/svyaz.scr           - СВЯЗЬ: перехват и возврат ПРП (TTY=as)
 #   sim/bens.scr            - графопостроитель Бенсон (БЕНСОН); образ с CALCOMP БЭСМ build/bens.bin
 #                             (с IMAGE - build/bens-image.bin) делает sim/rpg.py
+#   sim/zra.scr             - ЗРА на ленту ЕС-5017 (ПРИК3, ЕСМЛ); том 2153 с программой разметки делает
+#                             sim/fmtdeck.py
 #   sim/mars2.scr           - МАРС кончается раньше клиента, без архива
 #   tools/prikcheck.sh         - прогон и сравнение
 #   tools/prikcheck.sh --save  - прогон и запись эталонов
@@ -64,7 +66,7 @@
 cd "$(dirname "$0")/.." || exit 1
 top=$PWD
 all=${ONLY:-prik prik2 upr upr2 upr3 consul consul2 tele teletype ttesc tele-as tele-vidi tele-consul \
-    tele-pult-e tele-as-e tele-tmgu tele-tmgu-e tele-tmgu-d tele-tmgu-r tele-as-r pz gru pe kz mars mars2 bob bob1 bob2 bob3 bob4 ra ra2 gid gidt gid2 gid3 gid4 trax trax2 trax3 trax4 bon per per2 per3 per4 pertele dn dn2 pusk pusk2 ep rasp rob prn prng prnes es smena janus svyaz bens vmd vmg vmgoch}
+    tele-pult-e tele-as-e tele-tmgu tele-tmgu-e tele-tmgu-d tele-tmgu-r tele-as-r pz gru pe kz mars mars2 bob bob1 bob2 bob3 bob4 ra ra2 gid gidt gid2 gid3 gid4 trax trax2 trax3 trax4 bon per per2 per3 per4 pertele dn dn2 pusk pusk2 ep rasp rob prn prng prnes es smena janus svyaz bens vmd vmg vmgoch zra}
 [ "$1" != --list ] || { echo $all; exit 0; }
 dir() { [ "$1" = prik ] && echo "$top/sim/run" || echo "$top/build/run-$1"; }
 case " $all " in *" per"*|*" dn"*|*" mars "*|*" bob"*|*" ra "*|*" ra2 "*|*" gid"*|*" trax"*)
@@ -87,6 +89,7 @@ es2=$top/build/es2${IMAGE:+-image}.bin
 case " $all " in *" prnes "*) python3 sim/esprn.py "${IMAGE:-build/2053.bin}" $es2 01 || { echo "### PRIK FAILED (ES)"; exit 1; } ;; esac
 bens=$top/build/bens${IMAGE:+-image}.bin
 case " $all " in *" bens "*) python3 sim/rpg.py --bits 35,37 "${IMAGE:-build/2053.bin}" $bens || { echo "### PRIK FAILED (BENS)"; exit 1; } ;; esac
+case " $all " in *" zra "*) mkdir -p build/fmt; python3 sim/fmtdeck.py "${IMAGE:-build/2053.bin}" build/fmt/2153.bin || { echo "### PRIK FAILED (FMT)"; exit 1; } ;; esac
 image=$IMAGE
 export TIMEOUT=${TIMEOUT:-600}
 limit=$((2 * ${JOBS:-$((($(nproc) + 1) / 2))}))

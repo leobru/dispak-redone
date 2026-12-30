@@ -1,0 +1,61 @@
+### BOOTED
+  PEC:  1710
+
+
+#### СМЕ 1
+СМЕ 1
+ ECTЬ
+
+
+#### ДАТ 1912
+ДАТ 1912
+ ДATA:*
+
+
+#### ВРЕ 1200
+ВРЕ 1200
+ ДATA:* BPEMЯ:*
+ CM1П:00.00.ЭBM-3  ДATA:* BPEMЯ:*  000.00
+
+%SIM-INFO: MG40: creating new file: blank.tap
+%SIM-INFO: MG40: Tape Image 'blank.tap' scanned as SIMH format
+%SIM-INFO: MG40: blank ES tape
+  2153 - 03
+ ПP.MГ - 40
+
+
+#### ЗРА 1234 40
+ЗРА 1234 40
+ PAЗM HA 40:ПEPEBECTИ У-BО B ABTОHОMHЫЙ PEЖИM
+
+
+
+#### ЗРА 1234 40
+ЗРА 1234 40
+ PAЗM HA 40:ПPОГP.PAЗMETKИ EЩE HE BЫБPAHA B PEШEHИE
+
+
+#### РЗЕ
+РЗЕ
+ Ф001-7 419922000000
+ ECTЬ
+ ПОCT.MЛ EC5017 HAPAЗM.
+
+
+
+#### ЗРА 1234 50
+ЗРА 1234 50
+ PAЗM HA 50:PAЗMETKA HA ДAHHОM HAПPABЛEHИИ ЗAПPEЩEHA
+
+
+#### ЗРА 1234 40
+ЗРА 1234 40
+ PAЗM.1234HA 40. BKЛ.MГ
+
+
+#### ЗРА 1235 40
+ЗРА 1235 40
+ PAЗM HA 40:ДИP-BA ЗPA УЖE ПPИHЯTA K ИCПОЛHEHИЮ
+
+
+Goodbye
