@@ -28,7 +28,7 @@ make build > build.log 2>&1 || { tail -20 build.log; echo "### BUILD FAILED"; ex
 bad=$(grep -L 'ОШИБОК=0000' build/lst/*.lst)
 [ -z "$bad" ] || { echo "### ASSEMBLY ERRORS: $bad"; exit 1; }
 grep -E 'differs' build.log | sed 's/\x1b\[[0-9;]*m//g'
-REWRITTEN=$REWRITTEN,resurs,e64,v3v4,v6v7,v1k,avrasp,pchkz,puskach,skor1,skor2,dnepr,bop1,robot,trubka,esml,ukachka,rpipl,vydins,vydach1,sbor80,pechat,e60,e60d,slojka,smena1,smena2,smena3,esuvvk,kachka,spoe67,doprez,espi80,espl,bop,kit,vektor,gnus,nrkod,pgs,osa,gruppa,plan,plan2,vyzovd,svyaz,io,clock,uchet,gp1,gp4,gp2,gp3,benson,dudka,pibesm,plbesm,obraz,nereza,arfa,arkhin,ra,gidra,trakh,nakopl,nakzad,itog,nastr,schet,mes86,gen,siprog,bac,serp5,serp3,serp4,serp2,serp,nrot,disp70:0577
+REWRITTEN=$REWRITTEN,resurs,e64,v3v4,v6v7,v1k,avrasp,pchkz,puskach,skor1,skor2,dnepr,bop1,robot,trubka,esml,ukachka,rpipl,vydins,vydach1,sbor80,pechat,e60,e60d,slojka,smena1,smena2,smena3,esuvvk,kachka,spoe67,doprez,espi80,espl,bop,kit,vektor,gnus,nrkod,pgs,osa,gruppa,plan,plan2,vyzovd,svyaz,io,clock,uchet,gp1,gp4,gp2,gp3,benson,dudka,pibesm,plbesm,obraz,nereza,arfa,arkhin,ra,gidra,trakh,nakopl,nakzad,itog,nastr,schet,mes86,ustsnya,gen,siprog,bac,serp5,serp3,serp4,serp2,serp,nrot,disp70:0577
 tools/labels.py --check labels.base --allow $REWRITTEN || { echo "### LABELS MOVED"; exit 1; }
 # SIMH сам подает СМЕ и ВРЕ, только если цикл ЖДУ и МГРП на этих адресах (besm6_cpu.c, check_initial_setup).
 for a in 04440.кцжт1 01455.мгрп; do
@@ -126,6 +126,8 @@ test_ vdi "tools/vdicheck.sh sim/run.sh sim/vdideck.py sim/vdi-out.ref" tools/vd
 for d in e64 e65 e72 ek el e57 bop ev av trub dop sp; do
     test_ $d "tools/deckcheck.sh sim/run.sh sim/${d}deck.py sim/$d-out.ref" deck $d
 done
+# УСТСНЯ (признак архивного тома): программа берется с рабочего диска сборки.
+test_ ust "tools/deckcheck.sh sim/run.sh sim/ustdeck.py tools/itoglink.py sim/ust-out.ref src/ustsnya.be" deck ust
 test_ e60 "tools/deckcheck.sh sim/run.sh sim/e60deck.py sim/e60-out.ref" deck e60
 # Перекодировка карт УПДК (Э60Д): образ с УПДК ДА.
 test_ upd "tools/deckcheck.sh sim/run.sh sim/esprn.py sim/upddeck.py sim/upd-out.ref" deck upd
