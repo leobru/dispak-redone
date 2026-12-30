@@ -133,6 +133,8 @@ def cases(z):
         half(z, 0, 0o1001, True, 0o21 << 8 | 5)
         z[0o21][at(5)], z[0o21][at(5, 1)] = 1, 0o21 << 8 | 10
     yield "ahead", ahead
+    yield "cycle", lambda z: half(z, 0o21, 2, True, 0o22 << 8 | z[0o21][2] >> 24 & 0o377)
+    yield "cycle1", lambda z: half(z, 0o22, 2, True, 0o22 << 8 | z[0o22][2] >> 24 & 0o377)
 
 
 def spoil(z, r):
