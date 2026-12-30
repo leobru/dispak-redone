@@ -140,7 +140,8 @@ for s in $all; do
     [ $s != gidt ] || sed -i -E 's/\b(05[0-7]{9})?7[0-7]{4}\b/\17****/g' $d/output.norm
     case $s in trax*) sed -i 's/ M=[0-9]*$/ M=*/' $d/prik.norm; tools/archtrax.py $d/2056.bin > $d/trace.txt ;; esac
     # в распечатке архива - адреса внутри ТРАХа: отдельно, в конце слова и в команде врезки (ПБ)
-    case $s in trax*) sed -i -E 's/\b(16000072000|030)?6[67][0-7]{3}(02200000)?\b/\16****\2/g' $d/output.norm ;; esac
+    # и слово 0672 (ИПЗСОБ+6): его младшие разряды - остаток, меняется от образа к образу
+    case $s in trax*) sed -i -E 's/\b16000072000[0-7]{5}\b/16000072000*****/; s/\b(16000072000|030)?6[67][0-7]{3}(02200000)?\b/\16****\2/g' $d/output.norm ;; esac
     case $s in bob*|ra|ra2|gid*)
         sed -i 's/ M=[0-9]*$/ M=*/' $d/prik.norm
         a=$arch; [ $s != bob3 ] || a=$arch-srok
