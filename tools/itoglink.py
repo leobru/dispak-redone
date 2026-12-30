@@ -8,6 +8,7 @@
 слово ВЛЭВМ (ЭВМ, для которой программа настроена). В сборку ОС (rvs.src) программа не входит.
     tools/itoglink.py --check  - проверка самого сборщика: старые модули (2113:1272, 1274, 1300) должны дать
                                  готовую программу 2153:407-414 слово в слово
+    tools/itoglink.py --one МОДУЛЬ ЗОН ВЫХОД.bin - самостоятельная программа из одного модуля с адреса 1 (МЕС86)
 """
 import os
 import subprocess
@@ -116,7 +117,17 @@ def main():
         bad = [i for i in sorted(code) if new[i] != ready[i]]
         print("### ITOG LINK", "OK" if not bad else "DIFFERS " + " ".join(f"{i:o}" for i in bad[:20]))
         return bool(bad)
+    one = sys.argv.pop(1) == "--one" if sys.argv[1] == "--one" else False
     loc = {x[0].upper(): x[1:] for x in map(str.split, (ROOT / "build/modloc.txt").read_text().splitlines()) if len(x) > 2}
+    if one:
+        nam, zones, out = sys.argv[1:]
+        m = Module(dump(2222, int(loc[nam][0], 8), int(loc[nam][1], 8)))
+        assert m.org + m.len <= int(zones) * 1024, f"{nam}: не помещается, {m.len:o}"
+        image = [0] * (int(zones) * 1024)
+        for a in m.half:
+            put(image, a, m.value(a, {}))
+        Path(out).write_bytes(b"".join(w.to_bytes(6, "big") for w in image))
+        return 0
     mods = [Module(dump(2222, int(loc[nam][0], 8), int(loc[nam][1], 8))) for nam, *_ in PLACE]
     Path(sys.argv[1]).write_bytes(b"".join(w.to_bytes(6, "big") for w in link(mods)))
     Path(sys.argv[1] + ".addr").write_text(f"{mods[1].entries['ВЛЭВМ']:o}\n")
