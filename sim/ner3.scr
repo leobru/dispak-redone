@@ -1,0 +1,14 @@
+# НЕРЕЗА: область на вторичном томе - бюджеты, уничтожение; много бюджетов и томов (sim/nerdeck.py). Диски - tools/archvt.py.
+СМЕ 1
+ДАТ 1912
+ВРЕ 1200
+@simh detach md02
+@simh ! cp $ARCH/2055.bin .
+@step 100000000
+@simh attach -e md02 2055.bin
+@step 100000000
+@job gid_adm.job 100000000
+@job ner_vt.job 300000000
+@job ner_lot.job 800000000
+@onl
+@step 100000000

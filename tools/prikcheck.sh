@@ -45,6 +45,7 @@
 #                             захват двумя задачами (РА, sim/radeck.py); сравнивается то же
 #   sim/gid.scr, gidt.scr   - права, сведения и имена областей, тома; диалог архива с терминала,
 #                             его останов и запуск (ГИДРА, sim/gidrdeck.py)
+#   sim/ner.scr, ner2, ner3 - бюджеты, администраторы, уничтожение, новый том (НЕРЕЗА, sim/nerdeck.py)
 #   sim/obr.scr, obr2, obr3 - области и каталоги, длина, раздробленный том, упрятывание (ОБРАЗ, sim/obrdeck.py)
 #   sim/gid2.scr ... gid4.scr - вторичный том: выталкивание и возврат области, запуск после
 #                             обрыва; диски делает tools/archvt.py в build/arch-vt*
@@ -67,17 +68,17 @@
 cd "$(dirname "$0")/.." || exit 1
 top=$PWD
 all=${ONLY:-prik prik2 upr upr2 upr3 consul consul2 tele teletype ttesc tele-as tele-vidi tele-consul \
-    tele-pult-e tele-as-e tele-tmgu tele-tmgu-e tele-tmgu-d tele-tmgu-r tele-as-r pz gru pe kz mars mars2 bob bob1 bob2 bob3 bob4 ra ra2 obr obr2 obr3 gid gidt gid2 gid3 gid4 trax trax2 trax3 trax4 bon per per2 per3 per4 pertele dn dn2 pusk pusk2 ep rasp rob prn prng prnes es smena janus svyaz bens vmd vmg vmgoch zra}
+    tele-pult-e tele-as-e tele-tmgu tele-tmgu-e tele-tmgu-d tele-tmgu-r tele-as-r pz gru pe kz mars mars2 bob bob1 bob2 bob3 bob4 ra ra2 obr obr2 obr3 ner ner2 ner3 gid gidt gid2 gid3 gid4 trax trax2 trax3 trax4 bon per per2 per3 per4 pertele dn dn2 pusk pusk2 ep rasp rob prn prng prnes es smena janus svyaz bens vmd vmg vmgoch zra}
 [ "$1" != --list ] || { echo $all; exit 0; }
 dir() { [ "$1" = prik ] && echo "$top/sim/run" || echo "$top/build/run-$1"; }
-case " $all " in *" per"*|*" dn"*|*" mars "*|*" bob"*|*" ra "*|*" ra2 "*|*" obr"*|*" gid"*|*" trax"*)
+case " $all " in *" per"*|*" dn"*|*" mars "*|*" bob"*|*" ra "*|*" ra2 "*|*" obr"*|*" ner"*|*" gid"*|*" trax"*)
     arch=$top/build/arch${IMAGE:+-image}
     mkdir -p build/tmp
     python3 tools/mkarch.py --image "${IMAGE:-build/2053.bin}" --out $arch > build/tmp/mkarch.log || {
         cat build/tmp/mkarch.log; echo "### PRIK FAILED (ARCH)"; exit 1; }
     python3 tools/mkarch.py --out $arch --aging $arch-srok || exit 1
     tools/taffull.py $arch $arch-taf || exit 1
-    case " $all " in *" gid"[234]" "*|*" trax4 "*) python3 tools/archvt.py $arch || { echo "### PRIK FAILED (ARCH-VT)"; exit 1; } ;; esac
+    case " $all " in *" gid"[234]" "*|*" ner3 "*|*" trax4 "*) python3 tools/archvt.py $arch || { echo "### PRIK FAILED (ARCH-VT)"; exit 1; } ;; esac
     case " $all " in *" trax"*) python3 tools/mkarch.py --out $arch --trace $arch-trax || exit 1 ;; esac
     case " $all " in *" trax4 "*)
         python3 tools/mkarch.py --out $arch-vt --trace $arch-trax-vt && cp $arch-vt/2055.bin $arch-trax-vt/ || exit 1 ;; esac ;;
@@ -100,9 +101,9 @@ for s in $all; do
     i=$((i + 1))
     rm -f $(dir $s)/failed
     IMAGE=$image; [ $s != rasp ] || IMAGE=$rasp; [ $s != rob ] || IMAGE=$es; [ $s != prnes ] || IMAGE=$es2; [ $s != bens ] || IMAGE=$bens
-    ARCH=; case $s in per*|dn*|mars|bob*|ra|ra2|obr*|gid*) ARCH=$arch ;; trax4) ARCH=$arch-trax-vt ;; trax*) ARCH=$arch-trax ;; esac
+    ARCH=; case $s in per*|dn*|mars|bob*|ra|ra2|obr*|ner*|gid*) ARCH=$arch ;; trax4) ARCH=$arch-trax-vt ;; trax*) ARCH=$arch-trax ;; esac
     [ $s != bob3 ] || ARCH=$arch-srok; [ $s != bob4 ] || ARCH=$arch-taf
-    case $s in gid2) ARCH=$arch-vt ;; gid[34]) ARCH=$arch-vt$((${s#gid} - 2)) ;; esac
+    case $s in gid2|ner3) ARCH=$arch-vt ;; gid[34]) ARCH=$arch-vt$((${s#gid} - 2)) ;; esac
     tty=; scr=$s; type=
     case $s in *-e) type=Э ;; *-d) type=D ;; *-r) type=Р ;; esac
     case $s in tele-*) tty=${s#tele-}; tty=${tty%-?}; scr=tele ;; teletype|ttesc) tty=tt ;; janus|svyaz) tty=as ;; gidt|trax3) tty=vidi ;; esac
@@ -132,7 +133,7 @@ for s in $all; do
     # время счета - в тиках
     case $s in per*) sed -i -E 's/^(ВРЕМЯ СЧЕТА HH.MM.SS +)[0-7]+$/\1*/' $d/output.norm ;; esac
     # сумматор и РМР после Э64 не определены (в dn* - и от момента контрольной точки)
-    case $s in rob|prn*|dn*) sed -i -E 's/^( КОНЕЦ ЗАДАЧИ +).*/\1*/' $d/output.norm ;; esac
+    case $s in rob|prn*|dn*|ner*) sed -i -E 's/^( КОНЕЦ ЗАДАЧИ +).*/\1*/' $d/output.norm ;; esac
     # в распечатке ИПЗ - адрес возврата в резидент (ПЕЭ50+5)
     [ $s != pe ] || sed -i "s/ 0000$(printf %04o $((0$(awk '$3=="ПЕЭ50"{print $1}' build/tab/disp70.tab) + 5)))00053402 / 0000<Э50>00053402 /" $d/output.norm
     # M= в сообщениях КЗ и ОЗ зависит от того, что успел напечатать АЦПУ
@@ -143,11 +144,17 @@ for s in $all; do
     # в распечатке архива - адреса внутри ТРАХа: отдельно, в конце слова и в команде врезки (ПБ)
     # и слово 0672 (ИПЗСОБ+6): его младшие разряды - остаток, меняется от образа к образу
     case $s in trax*) sed -i -E 's/\b16000072000[0-7]{5}\b/16000072000*****/; s/\b(16000072000|030)?6[67][0-7]{3}(02200000)?\b/\16****\2/g' $d/output.norm ;; esac
-    case $s in bob*|ra|ra2|obr*|gid*)
+    case $s in bob*|ra|ra2|obr*|ner*|gid*)
         sed -i 's/ M=[0-9]*$/ M=*/' $d/prik.norm
         a=$arch; [ $s != bob3 ] || a=$arch-srok
-        case $s in gid2) a=$arch-vt ;; gid[34]) a=$arch-vt$((${s#gid} - 2)) ;; esac
+        case $s in gid2|ner3) a=$arch-vt ;; gid[34]) a=$arch-vt$((${s#gid} - 2)) ;; esac
         { tools/regions.py $a/2054.bin $d/2054.bin; tools/regions.py -k $a/2054.bin $d/2054.bin; } > $d/regions.txt ;;
+    esac
+    # строка о конце задачи бывает разорвана на времени; новый том 2055 - целиком (в ner3 - что изменилось)
+    case $s in ner*) perl -0pi -e 's/ \d\d\s*\.\d\d(\s+M=)/ HH.MM$1/g' $d/prik.norm ;; esac
+    case $s in
+    ner2) tools/regions.py -n $d/2055.bin >> $d/regions.txt ;;
+    ner3) { tools/regions.py $a/2055.bin $d/2055.bin; tools/regions.py -k $a/2055.bin $d/2055.bin; } >> $d/regions.txt ;;
     esac
     # образ упрятанной задачи зависит от всей системы: из областей - только номера зон
     case $s in obr3) sed -i '/^[0-7]\{4\} /d' $d/regions.txt ;;
@@ -155,10 +162,10 @@ for s in $all; do
     if [ "$1" = --save ]; then
         cp $d/prik.norm sim/$s.ref; cp $d/output.norm sim/$s-out.ref
         [ "${s#consul}" != "$s" ] && cp $d/conslog.txt sim/$s-log.ref
-        case $s in per*|bob*|ra|ra2|obr*|gid*) cp $d/regions.txt sim/$s-reg.ref ;; trax*) cp $d/trace.txt sim/$s-tr.ref ;; esac
+        case $s in per*|bob*|ra|ra2|obr*|ner*|gid*) cp $d/regions.txt sim/$s-reg.ref ;; trax*) cp $d/trace.txt sim/$s-tr.ref ;; esac
         continue
     fi
-    case $s in per*|bob*|ra|ra2|obr*|gid*) diff sim/$s-reg.ref $d/regions.txt || ok=0 ;; trax*) diff sim/$s-tr.ref $d/trace.txt || ok=0 ;; esac
+    case $s in per*|bob*|ra|ra2|obr*|ner*|gid*) diff sim/$s-reg.ref $d/regions.txt || ok=0 ;; trax*) diff sim/$s-tr.ref $d/trace.txt || ok=0 ;; esac
     diff sim/$s.ref $d/prik.norm || ok=0
     [ "${s#consul}" = "$s" ] || diff sim/$s-log.ref $d/conslog.txt || ok=0
     diff sim/$s-out.ref $d/output.norm > /dev/null || {

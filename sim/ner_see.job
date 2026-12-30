@@ -1,0 +1,357 @@
+ШИФР 419997 ЗС5^
+ВРЕМ 500^
+EEВ1А3
+*NAME NERSEE
+*NO LIST
+*NO LOAD
+*ASSEM
+ PROGRAM: ,NAME,
+         ,*64 , D002
+ P000:   ,XTA ,
+       1 ,VTM , -1023
+ Q000: 1,ATX , PAGE+1023
+       1 ,VLM , Q000
+      14 ,VTM , PAGE+1023
+         ,ITA , 14
+         ,ASN , 64+10
+         ,ASN , 64-30
+         ,AOX , D003
+         ,ATX , ZINF
+         ,XTA ,
+         ,AEX ,
+         ,XTA , D004
+         ,*63 , ZINF
+         ,ATX , RES
+         ,ITA , 14
+         ,ATX , RES+1
+         ,*64 , D005
+         ,XTA ,
+       1 ,VTM , -1023
+      14 ,VTM , PAGE+1023
+         ,ITA , 14
+         ,ASN , 64+10
+         ,ASN , 64-10
+         ,ATI , 2
+       1 ,UTM , 1023
+       2 ,UTM , 0
+         ,XTA ,
+       1 ,VTM , -1023
+ S000: 2,ARX , 0
+       2 ,UTM , 1
+       1 ,VLM , S000
+         ,ATX , RES
+         ,*64 , D006
+         ,*64 , D008
+ P001:   ,XTA ,
+       1 ,VTM , -1023
+ Q001: 1,ATX , PAGE+1023
+       1 ,VLM , Q001
+      14 ,VTM , PAGE+1023
+         ,ITA , 14
+         ,ASN , 64+10
+         ,ASN , 64-30
+         ,AOX , D009
+         ,ATX , ZINF
+         ,XTA ,
+         ,AEX ,
+         ,XTA , D004
+         ,*63 , ZINF
+         ,ATX , RES
+         ,ITA , 14
+         ,ATX , RES+1
+         ,*64 , D010
+         ,XTA ,
+       1 ,VTM , -1023
+      14 ,VTM , PAGE+1023
+         ,ITA , 14
+         ,ASN , 64+10
+         ,ASN , 64-10
+         ,ATI , 2
+       1 ,UTM , 1023
+       2 ,UTM , 0
+         ,XTA ,
+       1 ,VTM , -1023
+ S001: 2,ARX , 0
+       2 ,UTM , 1
+       1 ,VLM , S001
+         ,ATX , RES
+         ,*64 , D011
+         ,*64 , D013
+ P002:   ,XTA ,
+       1 ,VTM , -1023
+ Q002: 1,ATX , PAGE+1023
+       1 ,VLM , Q002
+      14 ,VTM , PAGE+1023
+         ,ITA , 14
+         ,ASN , 64+10
+         ,ASN , 64-30
+         ,AOX , D014
+         ,ATX , ZINF
+         ,XTA ,
+         ,AEX ,
+         ,XTA , D004
+         ,*63 , ZINF
+         ,ATX , RES
+         ,ITA , 14
+         ,ATX , RES+1
+         ,*64 , D015
+         ,XTA ,
+       1 ,VTM , -1023
+      14 ,VTM , PAGE+1023
+         ,ITA , 14
+         ,ASN , 64+10
+         ,ASN , 64-10
+         ,ATI , 2
+       1 ,UTM , 1023
+       2 ,UTM , 0
+         ,XTA ,
+       1 ,VTM , -1023
+ S002: 2,ARX , 0
+       2 ,UTM , 1
+       1 ,VLM , S002
+         ,ATX , RES
+         ,*64 , D016
+         ,*64 , D018
+ P003:   ,XTA ,
+       1 ,VTM , -1023
+ Q003: 1,ATX , PAGE+1023
+       1 ,VLM , Q003
+      14 ,VTM , PAGE+1023
+         ,ITA , 14
+         ,ASN , 64+10
+         ,ASN , 64-30
+         ,AOX , D019
+         ,ATX , ZINF
+         ,XTA ,
+         ,AEX ,
+         ,XTA , D004
+         ,*63 , ZINF
+         ,ATX , RES
+         ,ITA , 14
+         ,ATX , RES+1
+         ,*64 , D020
+         ,XTA ,
+       1 ,VTM , -1023
+      14 ,VTM , PAGE+1023
+         ,ITA , 14
+         ,ASN , 64+10
+         ,ASN , 64-10
+         ,ATI , 2
+       1 ,UTM , 1023
+       2 ,UTM , 0
+         ,XTA ,
+       1 ,VTM , -1023
+ S003: 2,ARX , 0
+       2 ,UTM , 1
+       1 ,VLM , S003
+         ,ATX , RES
+         ,*64 , D021
+         ,*64 , D023
+ P004:   ,XTA ,
+       1 ,VTM , -1023
+ Q004: 1,ATX , PAGE+1023
+       1 ,VLM , Q004
+      14 ,VTM , PAGE+1023
+         ,ITA , 14
+         ,ASN , 64+10
+         ,ASN , 64-30
+         ,AOX , D024
+         ,ATX , ZINF
+         ,XTA ,
+         ,AEX ,
+         ,XTA , D004
+         ,*63 , ZINF
+         ,ATX , RES
+         ,ITA , 14
+         ,ATX , RES+1
+         ,*64 , D025
+         ,XTA ,
+       1 ,VTM , -1023
+      14 ,VTM , PAGE+1023
+         ,ITA , 14
+         ,ASN , 64+10
+         ,ASN , 64-10
+         ,ATI , 2
+       1 ,UTM , 1023
+       2 ,UTM , 0
+         ,XTA ,
+       1 ,VTM , -1023
+ S004: 2,ARX , 0
+       2 ,UTM , 1
+       1 ,VLM , S004
+         ,ATX , RES
+         ,*64 , D026
+         ,*64 , D028
+ P005:   ,XTA ,
+       1 ,VTM , -1023
+ Q005: 1,ATX , PAGE+1023
+       1 ,VLM , Q005
+      14 ,VTM , PAGE+1023
+         ,ITA , 14
+         ,ASN , 64+10
+         ,ASN , 64-30
+         ,AOX , D029
+         ,ATX , ZINF
+         ,XTA ,
+         ,AEX ,
+         ,XTA , D004
+         ,*63 , ZINF
+         ,ATX , RES
+         ,ITA , 14
+         ,ATX , RES+1
+         ,*64 , D030
+         ,XTA ,
+       1 ,VTM , -1023
+      14 ,VTM , PAGE+1023
+         ,ITA , 14
+         ,ASN , 64+10
+         ,ASN , 64-10
+         ,ATI , 2
+       1 ,UTM , 1023
+       2 ,UTM , 0
+         ,XTA ,
+       1 ,VTM , -1023
+ S005: 2,ARX , 0
+       2 ,UTM , 1
+       1 ,VLM , S005
+         ,ATX , RES
+         ,*64 , D031
+         ,*64 , D033
+ P006:   ,XTA ,
+       1 ,VTM , -1023
+ Q006: 1,ATX , PAGE+1023
+       1 ,VLM , Q006
+      14 ,VTM , PAGE+1023
+         ,ITA , 14
+         ,ASN , 64+10
+         ,ASN , 64-30
+         ,AOX , D034
+         ,ATX , ZINF
+         ,XTA ,
+         ,AEX ,
+         ,XTA , D004
+         ,*63 , ZINF
+         ,ATX , RES
+         ,ITA , 14
+         ,ATX , RES+1
+         ,*64 , D035
+         ,XTA ,
+       1 ,VTM , -1023
+      14 ,VTM , PAGE+1023
+         ,ITA , 14
+         ,ASN , 64+10
+         ,ASN , 64-10
+         ,ATI , 2
+       1 ,UTM , 1023
+       2 ,UTM , 0
+         ,XTA ,
+       1 ,VTM , -1023
+ S006: 2,ARX , 0
+       2 ,UTM , 1
+       1 ,VLM , S006
+         ,ATX , RES
+         ,*64 , D036
+         ,*74 ,
+ RES:    ,BSS , 8
+ IDENT:  ,BSS , 1
+ BUF:    ,BSS , 16
+ CODES:  ,BSS , 64
+ LIST:   ,BSS , 96
+ PAGE:   ,BSS , 2047
+ ZINF:   ,BSS , 1
+ D001:   ,LOG , 1440000103636006
+         ,LOG , 0060740601207400
+         ,LOG , 3640741703607417
+ D002:    ,   , D001
+          ,   , D001
+         ,LOG , 0000000040000000
+ D003:   ,LOG , 6500000000000000
+ D004:   ,LOG , 1242547515620060
+ D005:    ,   , RES
+          ,   , RES+1
+         ,LOG , 1000002040240003
+ D006:    ,   , RES
+          ,   , RES+0
+         ,LOG , 1000002040240003
+ D007:   ,LOG , 1440000203636006
+         ,LOG , 0060740601207401
+         ,LOG , 3640741703607417
+ D008:    ,   , D007
+          ,   , D007
+         ,LOG , 0000000040000000
+ D009:   ,LOG , 6500000000000001
+ D010:    ,   , RES
+          ,   , RES+1
+         ,LOG , 1000002040240003
+ D011:    ,   , RES
+          ,   , RES+0
+         ,LOG , 1000002040240003
+ D012:   ,LOG , 1440000303636006
+         ,LOG , 0060740601207402
+         ,LOG , 3640741703607417
+ D013:    ,   , D012
+          ,   , D012
+         ,LOG , 0000000040000000
+ D014:   ,LOG , 6500000000000002
+ D015:    ,   , RES
+          ,   , RES+1
+         ,LOG , 1000002040240003
+ D016:    ,   , RES
+          ,   , RES+0
+         ,LOG , 1000002040240003
+ D017:   ,LOG , 1440000403636006
+         ,LOG , 0060740601207403
+         ,LOG , 3640741703607417
+ D018:    ,   , D017
+          ,   , D017
+         ,LOG , 0000000040000000
+ D019:   ,LOG , 6500000000000003
+ D020:    ,   , RES
+          ,   , RES+1
+         ,LOG , 1000002040240003
+ D021:    ,   , RES
+          ,   , RES+0
+         ,LOG , 1000002040240003
+ D022:   ,LOG , 1440000503636006
+         ,LOG , 0060740601207404
+         ,LOG , 3640741703607417
+ D023:    ,   , D022
+          ,   , D022
+         ,LOG , 0000000040000000
+ D024:   ,LOG , 6500000000000004
+ D025:    ,   , RES
+          ,   , RES+1
+         ,LOG , 1000002040240003
+ D026:    ,   , RES
+          ,   , RES+0
+         ,LOG , 1000002040240003
+ D027:   ,LOG , 1440000603636006
+         ,LOG , 0060740601207406
+         ,LOG , 3640741703607417
+ D028:    ,   , D027
+          ,   , D027
+         ,LOG , 0000000040000000
+ D029:   ,LOG , 6500000000000006
+ D030:    ,   , RES
+          ,   , RES+1
+         ,LOG , 1000002040240003
+ D031:    ,   , RES
+          ,   , RES+0
+         ,LOG , 1000002040240003
+ D032:   ,LOG , 1440000703636006
+         ,LOG , 0060740601207407
+         ,LOG , 3640741703607417
+ D033:    ,   , D032
+          ,   , D032
+         ,LOG , 0000000040000000
+ D034:   ,LOG , 6500000000000007
+ D035:    ,   , RES
+          ,   , RES+1
+         ,LOG , 1000002040240003
+ D036:    ,   , RES
+          ,   , RES+0
+         ,LOG , 1000002040240003
+         ,END ,
+*EXECUTE
+*END FILE
+ЕКОНЕЦ

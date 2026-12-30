@@ -1,0 +1,15 @@
+# Запросы к архиву, которые исполняет НЕРЕЗА: бюджеты, администраторы, смена шифра - задачи sim/nerdeck.py.
+СМЕ 1
+ДАТ 1912
+ВРЕ 1200
+@step 100000000
+@job ner_bud.job 300000000
+@job ner_bud2.job 300000000
+@job ner_low.job 60000000
+@job ner_key.job 60000000
+@job ner_sub.job 60000000
+@job ner_o1.job 30000000
+@job ner_o2.job 30000000
+@job ner_o3.job 30000000
+@onl
+@step 100000000

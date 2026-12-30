@@ -3,6 +3,8 @@
 
     tools/regions.py [-t] [-k] ТОМ_ДО ТОМ_ПОСЛЕ      напр. build/arch/2054.bin build/run-per/2054.bin
 
+    tools/regions.py -n ТОМ            новый том целиком: ненулевые слова (подряд одинаковые - одной строкой)
+
 Каталоги архива (зоны до 050) показываются только с -k: изменившиеся слова
 первых экземпляров (зона/слово, было, стало), без журнала; области тогда не
 показываются. Слова печатаются восьмерично,
@@ -42,7 +44,21 @@ def catalogs(a, b):
         print(f"{z:02o}/{w:04o} {old:016o} {new:016o}" + (f" и еще {n - 1} через {step}" if n > 1 else ""))
 
 
+def whole(b):
+    runs = []       # зона, слово, число, значение
+    for z in range(len(b) // ZONE):
+        for w, x in enumerate(b[z * ZONE + 8:(z + 1) * ZONE]):
+            if x and runs and runs[-1][3] == x and runs[-1][0] == z and runs[-1][1] + runs[-1][2] == w:
+                runs[-1][2] += 1
+            elif x:
+                runs.append([z, w, 1, x])
+    for z, w, n, x in runs:
+        print(f"{z:02o}/{w:04o} {x:016o}" + (f" x {n}" if n > 1 else ""))
+
+
 def main():
+    if sys.argv[1] == "-n":
+        return whole(load(sys.argv[2]))
     if sys.argv[1] == "-k":
         return catalogs(load(sys.argv[2]), load(sys.argv[3]))
     show = sys.argv[1] == "-t"

@@ -7,8 +7,11 @@
         АРХИВ-vt2    то же, но главный каталог уже исправлен, а отметка НОВО на 2055 не снята:
                      2054 - из более позднего снимка, 2055 - из того же, что в -vt1
 
+Готовые диски не делаются заново, пока не изменилось ничего из того, от чего они зависят (АРХИВ-vt/key).
+
 Два последних состояния - снимки томов через каждые STEP команд при выталкивании (gid2.scr без задач).
 """
+import hashlib
 import os
 import shutil
 import subprocess
@@ -34,7 +37,36 @@ def word(name, zone, n):
     return load(name)[zone * ZONE + 8 + n] & M48
 
 
+def digest(names):
+    h = hashlib.sha256()
+    for n in names:
+        with open(n, "rb") as f:
+            h.update(hashlib.file_digest(f, "sha256").digest())
+    return h.hexdigest()
+
+
+def key(arch):
+    """Сумма исходных данных и готовых дисков; пусто, если дисков нет."""
+    disks = os.environ.get("DISKS", os.path.expanduser("~/git/besm6.github.io/download/disks"))
+    h = hashlib.sha256()
+    for v in 2053, 2054:                        # без служебных слов зон: в них время изготовления
+        w = open(f"{arch}/{v}.bin", "rb").read()
+        for z in range(0, len(w), ZONE * 8):
+            h.update(w[z + 64:z + ZONE * 8])
+    src = [os.environ.get("BESM6", os.path.expanduser("~/git/besm6/simh/BIN/besm6"))]
+    src += [f"{disks}/{d}.bin" for d in ("krab2063", "sbor2048", "svs2048", "alt2048", "svs2113")]
+    src += [f"{TOP}/sim/{n}" for n in ("prik.sh", "setup.sh", "prik.ini", "boot_dispak.b6", "gidvt.scr", "gid_sec.job", "gid2.scr")]
+    src += [f"{TOP}/tools/archvt.py", f"{TOP}/tools/mkarch.py"]
+    out = [f"{arch}-vt{n}/{v}.bin" for n in ("", 1, 2) for v in (2053, 2054, 2055)]
+    return h.hexdigest() + digest(src + out) if all(map(os.path.exists, out)) else ""
+
+
 def main(arch):
+    stamp = f"{arch}-vt/key"
+    if os.path.exists(stamp):
+        if open(stamp).read() == key(arch):
+            return
+        os.remove(stamp)
     d = run(arch, "vt", f"{TOP}/sim/gidvt.scr")
     if not word(f"{d}/2054.bin", TVT, 4):
         sys.exit("том 2055 не внесен")
@@ -66,6 +98,8 @@ def main(arch):
         shutil.copy(a, f"{out}/2054.bin")
         shutil.copy(b, f"{out}/2055.bin")
     shutil.rmtree(d)
+    with open(stamp, "w") as f:
+        f.write(key(arch))
 
 
 if __name__ == "__main__":
